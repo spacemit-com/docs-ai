@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="790" viewBox="0 0 1120 790" role="img" aria-labelledby="title description">
+  <title id="title">Bianbu Agentic system architecture</title>
+  <desc id="description">Six layers: applications, Runtime and memory, capability services and tooling, AI capabilities, and the system foundation.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #17324f; }
+      .side { font-size: 14px; font-weight: 700; }
+      .side-en { font-size: 11px; fill: #657894; }
+      .card-title { font-size: 14px; font-weight: 700; }
+      .small { font-size: 11px; fill: #344d6a; }
+      .flow { font-size: 11px; fill: #536b8b; }
+      .card { fill: #fff; stroke-width: 1; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8798ad"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="790" fill="#fafbfd"/>
+  <text x="1090" y="28" text-anchor="end" font-size="12" fill="#617a9d">Bianbu Agentic System Architecture</text>
+
+  <!-- Applications -->
+  <text class="side" x="20" y="104">Applications</text>
+  <text class="side-en" x="20" y="122">agents</text>
+  <rect x="110" y="60" width="980" height="100" rx="12" fill="#eef5ff" stroke="#2f79df" stroke-width="1.6"/>
+  <rect class="card" x="130" y="83" width="220" height="54" rx="8" stroke="#a9c5ea"/>
+  <rect class="card" x="360" y="83" width="220" height="54" rx="8" stroke="#a9c5ea"/>
+  <rect class="card" x="590" y="83" width="220" height="54" rx="8" stroke="#a9c5ea"/>
+  <rect class="card" x="820" y="83" width="240" height="54" rx="8" stroke="#a9c5ea"/>
+  <text class="card-title" x="240" y="116" text-anchor="middle">Desktop Assistant Agent</text>
+  <text class="card-title" x="470" y="116" text-anchor="middle">Knowledge Q&amp;A Agent</text>
+  <text class="card-title" x="700" y="116" text-anchor="middle">Development &amp; Debugging Agent</text>
+  <text class="card-title" x="940" y="116" text-anchor="middle">Personal Memory Agent</text>
+
+  <!-- Runtime -->
+  <path d="M600 161 L600 192" stroke="#8798ad" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text class="flow" x="614" y="181">Session events · plugin pages</text>
+  <text class="side" x="20" y="253">Runtime</text>
+  <text class="side-en" x="20" y="271">harness</text>
+  <rect x="110" y="200" width="980" height="150" rx="12" fill="#f0f8f5" stroke="#359985" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect class="card" x="130" y="220" width="300" height="110" rx="8" stroke="#9ccfc2"/>
+  <rect class="card" x="450" y="220" width="300" height="110" rx="8" stroke="#9ccfc2"/>
+  <rect class="card" x="770" y="220" width="300" height="110" rx="8" stroke="#9ccfc2"/>
+  <text class="card-title" x="145" y="246">Conversation &amp; Lifecycle</text>
+  <text class="small" x="145" y="270">Session event stream · Agent lifecycle</text>
+  <text class="small" x="145" y="292">Model calls · Tool / Plugin execution</text>
+  <text class="card-title" x="465" y="246">Memory Subsystem</text>
+  <text class="small" x="465" y="270">L1 session · L2 working · L3 long-term</text>
+  <text class="small" x="465" y="292">Isolated by user, Agent &amp; memory space</text>
+  <text class="card-title" x="785" y="246">Security &amp; Sandbox</text>
+  <text class="small" x="785" y="270">Tool approval · capability synchronization</text>
+  <text class="small" x="785" y="292">Signed manifests · fail-closed</text>
+
+  <!-- Capability services and tooling -->
+  <path d="M600 351 L600 382" stroke="#8798ad" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text class="flow" x="614" y="371">Intent routing · tool calls</text>
+  <text class="side" x="20" y="440">Capability</text>
+  <text class="side" x="20" y="457">services</text>
+  <text class="side-en" x="20" y="477">services</text>
+  <text class="side" x="20" y="524">Resources &amp;</text>
+  <text class="side" x="20" y="541">tooling</text>
+  <text class="side-en" x="20" y="558">tooling</text>
+  <rect x="110" y="390" width="980" height="180" rx="12" fill="#faf6ed" stroke="#df8c22" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect class="card" x="130" y="405" width="400" height="66" rx="8" stroke="#e8bd80"/>
+  <rect class="card" x="550" y="405" width="400" height="66" rx="8" stroke="#e8bd80"/>
+  <rect class="card" x="130" y="488" width="400" height="66" rx="8" stroke="#e8bd80"/>
+  <rect class="card" x="550" y="488" width="400" height="66" rx="8" stroke="#e8bd80"/>
+  <text class="card-title" x="145" y="430">Intent Understanding &amp; Task Orchestration</text>
+  <text class="small" x="145" y="453">Intent routing · tool execution</text>
+  <text class="card-title" x="565" y="430">Local Knowledge Retrieval</text>
+  <text class="small" x="565" y="453">Semantic search · user-data RAG</text>
+  <text class="card-title" x="145" y="513">Open Skills Library</text>
+  <text class="small" x="145" y="536">Public Skills · one-click installation</text>
+  <text class="card-title" x="565" y="513">Capability Management</text>
+  <text class="small" x="565" y="536">Unified Skill / Plugin / MCP / Expert management</text>
+
+  <!-- AI capability stack -->
+  <path d="M600 571 L600 602" stroke="#8798ad" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text class="flow" x="614" y="591">Model calls · inference services</text>
+  <text class="side" x="20" y="642">AI capability</text>
+  <text class="side" x="20" y="659">stack</text>
+  <text class="side-en" x="20" y="677">AI Stack</text>
+  <rect x="110" y="610" width="980" height="90" rx="12" fill="#f5f0fa" stroke="#7b55c7" stroke-width="1.6"/>
+  <rect class="card" x="130" y="628" width="220" height="54" rx="8" stroke="#c7b2e2"/>
+  <rect class="card" x="360" y="628" width="220" height="54" rx="8" stroke="#c7b2e2"/>
+  <rect class="card" x="590" y="628" width="220" height="54" rx="8" stroke="#c7b2e2"/>
+  <rect class="card" x="820" y="628" width="240" height="54" rx="8" stroke="#c7b2e2"/>
+  <text class="card-title" x="240" y="650" text-anchor="middle">Multi-Engine Inference</text>
+  <text class="small" x="240" y="669" text-anchor="middle">Adapt to hardware and models</text>
+  <text class="card-title" x="470" y="650" text-anchor="middle">Model Lifecycle</text>
+  <text class="small" x="470" y="669" text-anchor="middle">Load · switch · unload</text>
+  <text class="card-title" x="700" y="650" text-anchor="middle">Concurrency &amp; Scheduling</text>
+  <text class="small" x="700" y="669" text-anchor="middle">Multiple models · task-aware</text>
+  <text class="card-title" x="940" y="650" text-anchor="middle">Local Model Matrix</text>
+  <text class="small" x="940" y="669" text-anchor="middle">LLM / VLM / ASR realtime / ...</text>
+
+  <!-- System foundation -->
+  <path d="M600 701 L600 722" stroke="#8798ad" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text class="side" x="20" y="754">System</text>
+  <text class="side-en" x="20" y="772">system</text>
+  <rect x="110" y="730" width="980" height="48" rx="12" fill="#f2f4f7" stroke="#8d9bb0" stroke-width="1.5"/>
+  <text x="600" y="760" text-anchor="middle" font-size="15" font-weight="700" fill="#465c78">Bianbu / Ubuntu / Debian</text>
+</svg>
