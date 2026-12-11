@@ -20,12 +20,17 @@ sidebar_position: 9
     - [yolov12](#yolov12)
     - [音频模型](#音频模型)
   - [大模型](#大模型)
-    - [测试方式](#测试方式-1)
-    - [Qwen](#qwen)
-    - [HunYuan](#hunyuan)
-    - [Llama](#llama)
+    - [K3](#k3)
+      - [测试方式](#测试方式-1)
+      - [Qwen](#qwen)
+      - [HunYuan](#hunyuan)
+      - [Llama](#llama)
+      - [Gemma](#gemma)
+      - [MiniCPM](#minicpm)
+    - [K1](#k1)
+      - [测试方式](#测试方式-2)
   - [多模态大模型](#多模态大模型)
-    - [测试方式](#测试方式-2)
+    - [测试方式](#测试方式-3)
     - [VLM](#vlm)
     - [ASR](#asr)
 
@@ -262,109 +267,197 @@ P999 Latency: 0.00730163 s
 
 ## 大模型
 
-- K3
->- llama.cpp版本：[0.1.1](https://github.com/spacemit-com/llama.cpp/releases/download/spacemit-llama.cpp.riscv64.0.1.1/spacemit-llama.cpp.riscv64.0.1.1.tar.gz)
->- OS：bianbu-4.0rc3
->- date：2026-5-26
+### K3
 
-### 测试方式
-~~~
-# 进入spacemit-llama.cpp库路径
-# cd {spacemit-llama.cpp}/
-export LD_LIBRARY_PATH=./lib/
+> - llama.cpp版本：[0.2.6](https://github.com/spacemit-com/llama.cpp/releases/download/v0.2.6/spacemit-llama.cpp.riscv64.0.2.6.tar.gz) · [SpineRuntime](https://github.com/spacemit-com/spine-runtime)
+> - OS：bianbu-4.0.8
+> - date：2026-12-07
 
-# 调整为自己的${model_path}(模型文件路径)，${num of cores}(选择跑几个核心)
-./bin/llama-bench -m ${model_path} -t ${num of cores} -p 128 -n 128 -mmp 0 -fa 1 -ub 128
+#### 测试方式
 
-# 输出信息如下
-CPU_RISCV64_SPACEMIT: tcm is available, blk_size: 393216, blk_num: 8, is_fake_tcm: 0
-CPU_RISCV64_SPACEMIT: num_cores: 16, num_perfer_cores: 8, perfer_core_arch_id: a064, exclude_main_thread: 0, use_ime1: 0, use_ime2: 1, mem_backend: HPAGE, cpu_mask: ff00, aicpu_id_offset: 8
-CPU_RISCV64_SPACEMIT: alloc_chunk: open(/dev/tcm_sync_mem) failed, errno=2
-CPU_RISCV64_SPACEMIT: failed to allocate init_barrier from shared mem, falling back to heap
-| model                          |       size |     params | backend    | threads | n_ubatch | fa | mmap |            test |                  t/s |
-| ------------------------------ | ---------: | ---------: | ---------- | ------: | -------: | -: | ---: | --------------: | -------------------: |
-| qwen3 0.6B Q4_0                | 358.78 MiB |   596.05 M | CPU        |       8 |      128 |  1 |    0 |           pp128 |        499.75 ± 0.22 |
-| qwen3 0.6B Q4_0                | 358.78 MiB |   596.05 M | CPU        |       8 |      128 |  1 |    0 |           tg128 |         53.35 ± 0.03 |
-~~~
+PP128 测量 128 个输入 token 的预填充吞吐，TG128 测量空上下文下生成 128 个 token 的吞吐。短测预热后各计时 3 次，表中取均值。
 
-### Qwen
+长测的 PP10240 测量 10,240 个输入 token 的预填充吞吐。TG128（10K 上下文）只计已有 10,240 个 token 后生成 128 个 token 的时间。长测预热后各计时 1 次。
 
-- K3
+`-lm none` 通过普通文件读取将模型权重加载到内存，关闭文件内存映射（`mmap`）和内存锁定（`mlock`）。将示例中的路径换成实际安装目录和 GGUF 文件路径。
 
-| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) | PP1280 (token/s) | TG1280 (token/s) |
-| --- | --- | --- | --- | --- | --- |
-| [qwen3-0.6B](https://www.modelscope.cn/models/unsloth/Qwen3-0.6B-GGUF/file/view/master/Qwen3-0.6B-Q4_0.gguf?status=2) | Q4_0 | 499.75 | 53.35 | - | - |
-| [qwen3-1.7B](https://www.modelscope.cn/models/unsloth/Qwen3-1.7B-GGUF/file/view/master/Qwen3-1.7B-Q4_0.gguf?status=2) | Q4_0 | 229.79 | 23.11 | - | - |
-| [qwen3-4B](https://www.modelscope.cn/models/unsloth/Qwen3-4B-GGUF/file/view/master/Qwen3-4B-Q4_0.gguf?status=2) | Q4_0 | 76.44 | 11.03 | - | - |
-| [qwen3-moe-30B-A3B](https://www.modelscope.cn/models/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/file/view/master/Qwen3-30B-A3B-Instruct-2507-Q4_0.gguf?status=2) | Q4_0 | 55.67 | 12.32 | 44.03 | 11.17
-| [qwen3.5-0.8B](https://www.modelscope.cn/models/unsloth/Qwen3.5-0.8B-GGUF/file/view/master/Qwen3.5-0.8B-Q4_0.gguf?status=2) | Q4_0 | 182.69 | 29.33 | - | - |
-| [qwen3.5-2B](https://www.modelscope.cn/models/unsloth/Qwen3.5-2B-GGUF/file/view/master/Qwen3.5-2B-Q4_0.gguf?status=2) | Q4_1 | 112.22 | 16.15 | - | - |
+```bash
+export LLAMA_CPP_DIR=/path/to/spacemit-llama.cpp.riscv64.0.2.6
+export SPINE_RUNTIME_DIR=/path/to/spine-runtime
+export MODEL_PATH=/path/to/model.gguf
+export LD_LIBRARY_PATH="$LLAMA_CPP_DIR/lib:$SPINE_RUNTIME_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export GGML_SPACEMIT_BACKEND=1
+export GGML_SPACEMIT_WORKERS=8
+export SPACEMIT_PERFER_CORE_ID=8,9,10,11,12,13,14,15
 
-### HunYuan
+# 短上下文 PP128 和 TG128
+"$LLAMA_CPP_DIR/bin/llama-bench" -m "$MODEL_PATH" --device SPACEMIT0 \
+  -t 8 -b 2048 -ub 128 -fa on -ctk f16 -ctv f16 -lm none \
+  -p 128 -n 128 -r 3 -o json
 
-- K3
+# 长上下文 PP10240
+"$LLAMA_CPP_DIR/bin/llama-bench" -m "$MODEL_PATH" --device SPACEMIT0 \
+  -t 8 -b 2048 -ub 2048 -fa on -ctk f16 -ctv f16 -lm none \
+  -p 10240 -n 0 -r 1 -o json
 
-| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) | PP1280 (token/s) | TG1280 (token/s) |
-| --- | --- | --- | --- | --- | --- |
-| [HY-MT1.5-1.8B](https://www.modelscope.cn/models/Tencent-Hunyuan/HY-MT1.5-1.8B-GGUF/resolve/master/HY-MT1.5-1.8B-Q4_K_M.gguf) | Q4_K_M | 157.81 | 20.15 | - | - |
+# 长上下文 TG128（已有 10,240 个 token）
+"$LLAMA_CPP_DIR/bin/llama-bench" -m "$MODEL_PATH" --device SPACEMIT0 \
+  -t 8 -b 2048 -ub 2048 -fa on -ctk f16 -ctv f16 -lm none \
+  -p 0 -n 128 -d 10240 -r 1 -o json
+```
 
-### Llama
+#### Qwen
 
-- K3
+| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) | PP10240 (token/s) | TG128（10K 上下文，token/s） |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Qwen3-0.6B](https://www.modelscope.cn/models/unsloth/Qwen3-0.6B-GGUF/file/view/master/Qwen3-0.6B-Q4_0.gguf?status=2) | Q4_0 | 1138.51 | 49.00 | ----- | ----- |
+| [Qwen3-1.7B](https://www.modelscope.cn/models/unsloth/Qwen3-1.7B-GGUF/file/view/master/Qwen3-1.7B-Q4_0.gguf?status=2) | Q4_0 | 516.95 | 20.41 | ----- | ----- |
+| [Qwen3-30B-A3B-Instruct-2507](https://www.modelscope.cn/models/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/file/view/master/Qwen3-30B-A3B-Instruct-2507-Q4_0.gguf?status=2) | Q4_0 | 114.35 | 11.53 | 41.66 | 4.89 |
+| [Qwen3.5-0.8B](https://www.modelscope.cn/models/unsloth/Qwen3.5-0.8B-GGUF/file/view/master/Qwen3.5-0.8B-Q4_0.gguf?status=2) | Q4_0 | 563.09 | 34.07 | ----- | ----- |
+| [Qwen3.5-2B](https://www.modelscope.cn/models/unsloth/Qwen3.5-2B-GGUF/file/view/master/Qwen3.5-2B-Q4_0.gguf?status=2) | Q4_0 | 349.17 | 18.02 | 356.28 | 15.56 |
+| [Qwen3.5-35B-A3B](https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/blob/main/Qwen3.5-35B-A3B-UD-Q4_K_XL.gguf) | UD-Q4_K_XL | 63.08 | 8.21 | 68.44 | 7.29 |
+| [Qwen3.6-35B-A3B](https://modelscope.cn/models/bartowski/Qwen_Qwen3.6-35B-A3B-GGUF/resolve/master/Qwen_Qwen3.6-35B-A3B-Q4_0.gguf?view=false) | Q4_0 | 96.93 | 10.35 | 116.24 | 8.84 |
 
-| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) | PP1280 (token/s) | TG1280 (token/s) |
-| --- | --- | --- | --- | --- | --- |
-| [llama2-7B](https://www.modelscope.cn/models/TheBloke/Llama-2-7B-GGUF/resolve/master/llama-2-7b.Q4_0.gguf) | Q4_0 | 50.40 | 7.07 | - | - |
+#### HunYuan
+
+| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) |
+| --- | --- | ---: | ---: |
+| [HY-MT1.5-1.8B-XH](https://modelscope.cn/models/shoujiekeji/HY-MT1.5-1.8B-GGUF/resolve/d642e5aee877db6215d9e931791f5dc6cc8a5305/HY-MT1.5-1.8B-XH-Q4_K_M.gguf) | Q4_K_M | 369.76 | 18.43 |
+
+#### Llama
+
+| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) |
+| --- | --- | ---: | ---: |
+| [Llama 2 7B](https://www.modelscope.cn/models/TheBloke/Llama-2-7B-GGUF/resolve/master/llama-2-7b.Q4_0.gguf) | Q4_0 | 154.16 | 5.92 |
+
+#### Gemma
+
+| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) | PP10240 (token/s) | TG128（10K 上下文，token/s） |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Gemma-4-E2B-it](https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/90f9618340396838ee7ff5b0ba2da27da62953d3/gemma-4-E2B-it-Q4_0.gguf) | Q4_0 | 242.47 | 15.48 | 247.24 | 13.56 |
+
+#### MiniCPM
+
+| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) | PP10240 (token/s) | TG128（10K 上下文，token/s） |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [MiniCPM5-2B](https://huggingface.co/bartowski/MiniCPM5-2B-GGUF/resolve/31fee0334c4ed9f1e079afe586ba30cb83e0f883/MiniCPM5-2B-Q4_0.gguf) | Q4_0 | 357.78 | 15.65 | ----- | ----- |
+| [MiniCPM5-15B-A2.5B](https://www.modelscope.cn/models/OpenBMB/MiniCPM5-15B-A2.5B-GGUF/resolve/master/MiniCPM5-15B-A2.5B-Q4_K_M.gguf) | Q4_K_M | 117.38 | 13.28 | 56.05 | 4.94 |
+
+### K1
+
+> - llama.cpp版本：[0.2.6](https://github.com/spacemit-com/llama.cpp/releases/download/v0.2.6/spacemit-llama.cpp.riscv64.0.2.6.tar.gz) · [SpineRuntime](https://github.com/spacemit-com/spine-runtime)
+> - OS：bianbu-2.2
+> - date：2026-12-07
+
+#### 测试方式
+
+PP128 和 TG128 预热后各计时 3 次，表中取均值。将示例中的路径换成实际安装目录和 GGUF 文件路径。
+
+```bash
+export LLAMA_CPP_DIR=/path/to/spacemit-llama.cpp.riscv64.0.2.6
+export SPINE_RUNTIME_DIR=/path/to/spine-runtime
+export MODEL_PATH=/path/to/model.gguf
+export LD_LIBRARY_PATH="$LLAMA_CPP_DIR/lib:$SPINE_RUNTIME_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export GGML_SPACEMIT_BACKEND=1
+GGML_SPACEMIT_WORKERS=4 SPACEMIT_PERFER_CORE_ID=0,1,2,3 \
+  "$LLAMA_CPP_DIR/bin/llama-bench" -m "$MODEL_PATH" --device SPACEMIT0 \
+  -t 4 -b 2048 -ub 128 -fa on -ctk f16 -ctv f16 -lm none \
+  -p 128 -n 128 -r 3 -o json
+```
+
+| 模型名 | 量化类型 | PP128 (token/s) | TG128 (token/s) |
+| --- | --- | ---: | ---: |
+| [Qwen3-0.6B](https://www.modelscope.cn/models/unsloth/Qwen3-0.6B-GGUF/file/view/master/Qwen3-0.6B-Q4_0.gguf?status=2) | Q4_0 | 58.27 | 11.28 |
+| [Qwen3-1.7B](https://www.modelscope.cn/models/unsloth/Qwen3-1.7B-GGUF/file/view/master/Qwen3-1.7B-Q4_0.gguf?status=2) | Q4_0 | 17.41 | 5.12 |
+| [Qwen3.5-0.8B](https://www.modelscope.cn/models/unsloth/Qwen3.5-0.8B-GGUF/file/view/master/Qwen3.5-0.8B-Q4_0.gguf?status=2) | Q4_0 | 23.42 | 6.80 |
+| [Qwen3.5-2B](https://www.modelscope.cn/models/unsloth/Qwen3.5-2B-GGUF/file/view/master/Qwen3.5-2B-Q4_0.gguf?status=2) | Q4_0 | 9.87 | 3.12 |
+| [HY-MT1.5-1.8B-XH](https://modelscope.cn/models/shoujiekeji/HY-MT1.5-1.8B-GGUF/resolve/d642e5aee877db6215d9e931791f5dc6cc8a5305/HY-MT1.5-1.8B-XH-Q4_K_M.gguf) | Q4_K_M | 13.44 | 3.98 |
+| [MiniCPM5-2B](https://huggingface.co/bartowski/MiniCPM5-2B-GGUF/resolve/31fee0334c4ed9f1e079afe586ba30cb83e0f883/MiniCPM5-2B-Q4_0.gguf) | Q4_0 | 10.95 | 3.83 |
 
 ## 多模态大模型
 
 - K3
->- llama.cpp版本：[0.1.1](https://github.com/spacemit-com/llama.cpp/releases/download/spacemit-llama.cpp.riscv64.0.1.1/spacemit-llama.cpp.riscv64.0.1.1.tar.gz)
->- 推理引擎版本: [v2.0.3](https://github.com/spacemit-com/onnxruntime/releases/download/2.0.3/spacemit-ort.riscv64.2.0.3.tar.gz)
->- OS：bianbu-4.0rc3
->- date：2026-5-26
+> - llama.cpp版本：[0.2.6](https://github.com/spacemit-com/llama.cpp/releases/download/v0.2.6/spacemit-llama.cpp.riscv64.0.2.6.tar.gz) · [SpineRuntime](https://github.com/spacemit-com/spine-runtime)
+> - 推理引擎版本：[SpacemiT ONNX Runtime 2.0.8](https://github.com/spacemit-com/onnxruntime/releases/download/2.0.8/spacemit-ort.riscv64.2.0.8.tar.gz)
+> - OS：bianbu-4.0.1
+> - date：2026-12-09
+
+- K1
+> - llama.cpp版本：[0.2.6](https://github.com/spacemit-com/llama.cpp/releases/download/v0.2.6/spacemit-llama.cpp.riscv64.0.2.6.tar.gz) · [SpineRuntime](https://github.com/spacemit-com/spine-runtime)
+> - 推理引擎版本：[SpacemiT ONNX Runtime 2.0.8](https://github.com/spacemit-com/onnxruntime/releases/download/2.0.8/spacemit-ort.riscv64.2.0.8.tar.gz)
+> - OS：bianbu-2.2
+> - date：2026-12-09
 
 ### 测试方式
 
-
-> 以qwen3vlencoder为例
+以 K3 为例，设置实际安装目录、模型目录和 GGUF 文件路径。K1 将 `LLM_THREADS` 改为 4，核心列表改为 `0,1,2,3`。
 
 ```bash
-export LD_LIBRARY_PATH=./spacemit-llama.cpp/lib:./spacemit_ort/lib
-export SPACEMIT_EP_DENSE_ACCURACY_LEVEL=1
+export LLAMA_CPP_DIR=/path/to/spacemit-llama.cpp.riscv64.0.2.6
+export ORT_DIR=/path/to/spacemit-ort.riscv64.2.0.8
+export SPINE_RUNTIME_DIR=/path/to/spine-runtime
+export LD_LIBRARY_PATH="$LLAMA_CPP_DIR/lib:$ORT_DIR/lib:$SPINE_RUNTIME_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-llama-server -m qwen3vl-30b-text-q4_1.gguf --media-backend smt --smt-config-dir ./ -ctk f16 -ctv f16 -t 8 -c 1024 --host 0.0.0.0 --port 8080 --reasoning-budget 0 --reasoning off
+export GGML_SPACEMIT_BACKEND=1
+export SPACEMIT_PERFER_CORE_ID=8,9,10,11,12,13,14,15
+MODEL_DIR=/path/to/model
+MODEL_GGUF="$MODEL_DIR/model.gguf"
+LLM_THREADS=8
+export GGML_SPACEMIT_WORKERS="$LLM_THREADS"
+
+# 仅测试 Qwen3-VL-30B-A3B 时启用下一行
+# export SPACEMIT_EP_DENSE_ACCURACY_LEVEL=1
+
+"$LLAMA_CPP_DIR/bin/llama-server" -m "$MODEL_GGUF" \
+  --media-backend smt --smt-config-dir "$MODEL_DIR" --device SPACEMIT0 -ngl 99 \
+  -t "$LLM_THREADS" -tb "$LLM_THREADS" -np 1 -c 4096 -b 2048 -ub 512 \
+  -ctk f16 -ctv f16 -fa on -lm none --reasoning off --jinja \
+  --warmup --cache-ram 0 --no-cache-prompt --host 127.0.0.1 --port 8080
 ```
-> 详细参数含义见llama.cpp.md
 
 ### VLM
 
-- K3
+表中耗时从预处理后的张量进入视觉编码器开始，到返回图像嵌入为止。视觉编码使用 SpacemiT EP，每项预热后取 3 次均值。Qwen3-VL-30B-A3B 单独加载视觉编码器测试。
 
-| 模型名 | 图像规格 | LLM 8 Core + VisionEncoder 4 Core/ms | LLM 8 Core + VisionEncoder 8 Core/ms |
-| --- | --- | --- | --- |
-| [fastvlm-0.5B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/fastvlm-mm-0.5b-q4_1.tar.gz) | 512*512 | 256.47 | 164.50 |
-| [Qwen3-VL-30B-A3B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/qwen30ba3b-mm-q4_1.tar.gz) | 768*768 | 7928.13 | 4753.55 |
-| [Qwen3.5-0.8B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/Qwen3.5-0.8B.tar.gz) | 384*384 | 340.42 | 245.61 |
-| [Qwen3.5-2B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/Qwen3.5-2B.tar.gz) | 384*384 | 901.56 | 794.03 |
-| [Qwen3.5-4B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/Qwen3.5-4B.tar.gz) | 384*384 | 904.73 | 798.71 |
+- K3（LLM 8 核）
+
+| 模型名 | 图像规格 | VisionEncoder 4 Core (ms) | VisionEncoder 8 Core (ms) |
+| --- | --- | ---: | ---: |
+| [fastvlm-0.5B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/fastvlm-mm-0.5b-q4_1.tar.gz) | 512 × 512 | 238.64 | 146.04 |
+| [Qwen3-VL-30B-A3B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/qwen30ba3b-mm-q4_1.tar.gz) | 768 × 768 | 3665.92 | 2553.65 |
+| [Qwen3.5-0.8B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/Qwen3.5-0.8B.tar.gz) | 384 × 384 | 217.81 | 160.28 |
+| [Qwen3.5-2B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/Qwen3.5-2B.tar.gz) | 384 × 384 | 602.63 | 593.70 |
+| [Qwen3.5-4B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/Qwen3.5-4B.tar.gz) | 384 × 384 | 603.96 | 581.64 |
+
+- K1（LLM 4 核）
+
+| 模型名 | 图像规格 | VisionEncoder 4 Core (ms) |
+| --- | --- | ---: |
+| [fastvlm-0.5B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/fastvlm-mm-0.5b-q4_1.tar.gz) | 512 × 512 | 2623.96 |
+| [Qwen3.5-0.8B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/Qwen3.5-0.8B.tar.gz) | 384 × 384 | 2045.49 |
+| [Qwen3.5-2B](https://archive.spacemit.com/spacemit-ai/model_zoo/vlm/Qwen3.5-2B.tar.gz) | 384 × 384 | 6582.24 |
 
 ### ASR
+
+Qwen3-ASR 和 Fun-ASR Nano 的音频编码使用 SpacemiT EP。Gemma4 ASR 使用默认的 CPU EP。
 
 - K3
 
 | 模型名 | 量化方式 | 线程配置 | RTF |
-| --- | --- | --- | --- |
-| [Qwen3-ASR 0.6B](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/qwen3-asr-0.6B-dynq-q40.tar.gz) | Q4_0 + 动态量化 ONNX | LLM 8 / AudioEncoder 4 | 0.169 |
-| [Qwen3-ASR 1.7B](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/qwen3-asr-1.7B-dynq-q40.tar.gz) | Q4_0 + 动态量化 ONNX | LLM 8 / AudioEncoder 4 | 0.329 |
-| [Fun-ASR Nano](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/fun-asr-nano-2512-qq-q4km.tar.gz) | Q4_K_M + 量化 ONNX | LLM 4 / AudioEncoder 4 | 0.247 |
-| [Gemma4 ASR E2B](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/gemma4-asr-E2B-q40.tar.gz) | Q4_0 + 量化 ONNX | llama-server 8 / AudioEncoder 默认 | 0.689（转写）/ 0.578（翻译） |
+| --- | --- | --- | ---: |
+| [Qwen3-ASR 0.6B](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/qwen3-asr-0.6B-dynq-q40.tar.gz) | Q4_0 + INT8 动态量化 ONNX | LLM 8 / AudioEncoder 4 | 0.152 |
+| [Qwen3-ASR 1.7B](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/qwen3-asr-1.7B-dynq-q40.tar.gz) | Q4_0 + INT8 动态量化 ONNX | LLM 8 / AudioEncoder 4 | 0.317 |
+| [Fun-ASR Nano](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/fun-asr-nano-2512-qq-q4km.tar.gz) | Q4_K_M + INT8 动态量化 ONNX | LLM 4 / AudioEncoder 4 | 0.183 |
+| [Gemma4 ASR E2B](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/gemma4-asr-E2B-q40.tar.gz) | Q4_0 + INT8 动态量化 ONNX | LLM 8 / ORT CPU（默认） | 1.224（转写）/ 1.194（翻译） |
 
-Qwen3-ASR 0.6B 和 1.7B 均使用 `001_zh_daily_weather.wav` 和
-`004_zh_selling_sausages.wav` 连续测试 3 轮，总音频时长 47.331 秒，总处理时间分别为
-7.977 秒和 15.572 秒。Fun-ASR Nano 使用中文、英文、日文三条音频测试，单轮总音频
-时长 28.558 秒，预热后处理时间 7.063 秒。Gemma4 ASR 中文转写使用
-`004_zh_selling_sausages.wav`，音频时长 14.158 秒，处理时间 9.758 秒；翻译使用
-日语、韩语、粤语样例连续测试 2 轮，总音频时长 34.104 秒，预热后处理时间
-19.703 秒。首个动态 ONNX encoder session 初始化请求未计入。表中 RTF 为端到端
-结果。由于测试集和任务不同，各模型的 RTF 不宜直接横向比较识别或翻译质量。
+- K1
+
+| 模型名 | 量化方式 | 线程配置 | RTF |
+| --- | --- | --- | ---: |
+| [Qwen3-ASR 0.6B](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/qwen3-asr-0.6B-dynq-q40.tar.gz) | Q4_0 + INT8 动态量化 ONNX | LLM 4 / AudioEncoder 4 | 1.050 |
+| [Qwen3-ASR 1.7B](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/qwen3-asr-1.7B-dynq-q40.tar.gz) | Q4_0 + INT8 动态量化 ONNX | LLM 4 / AudioEncoder 4 | 2.175 |
+| [Fun-ASR Nano](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/fun-asr-nano-2512-qq-q4km.tar.gz) | Q4_K_M + INT8 动态量化 ONNX | LLM 4 / AudioEncoder 4 | 1.053 |
+
+- Qwen3-ASR 转写使用两段中文音频，分别为 1.620 秒和 14.158 秒。
+- Fun-ASR Nano 转写使用中文（14.158 秒）、英语（7.176 秒）和日语（7.224 秒）音频。
+- Gemma4 ASR 转写使用 14.158 秒的中文音频。翻译使用日语（7.224 秒）、韩语（4.644 秒）和粤语（5.184 秒）音频。
