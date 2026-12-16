@@ -4,9 +4,9 @@ sidebar_position: 3
 
 **`Zvvm_spacemit` Profile**
 
-Version: 0.6
+Version: 0.7
 Status: Public Release
-Last Updated: 2026.04.13
+Last Updated: 2026.12.09
 
 ## Table of Contents
 
@@ -1165,7 +1165,7 @@ int main()
 
 ### 5.4.1 Functional Overview
 
-The high-precision reconstruction path first performs an integer dot product, then applies a floating-point scale factor, and finally accumulates into a floating-point destination:
+Each output element adds a scaled integer dot product to the old floating-point destination. Section 5.4.6 specifies where rounding occurs.
 
 $$
 C \leftarrow (A \times B) \times S + C
@@ -1190,6 +1190,8 @@ Figure 7 illustrates the computation flow of this path.
 
 ### 5.4.3 Program-Visible Semantics
 
+For both input widths, `scaled_accumulate` uses the arithmetic specified in §5.4.6.
+
 #### Int8 Path
 
 ```c
@@ -1209,14 +1211,11 @@ for (p = 0; p < (VLEN / 16); p++) {
         tmp = tmp + vs1[i + q] * vs2[j + q];
     }
 
-    vd[p] += (fp16_or_bf16)tmp * scale;
+    vd[p] = scaled_accumulate(tmp, scale, vd[p]);
 }
 ```
 
 #### Int4 Path
-
-The following semantics are derived from the current implementation.
-If future specifications provide a more precise definition, those should take precedence.
 
 ```c
 if (LMUL != 1) {
@@ -1235,7 +1234,7 @@ for (p = 0; p < (VLEN / 16); p++) {
         tmp = tmp + vs1[i + q] * vs2[j + q];
     }
 
-    vd[p] += (fp16_or_bf16)tmp * scale;
+    vd[p] = scaled_accumulate(tmp, scale, vd[p]);
 }
 ```
 
@@ -1257,10 +1256,15 @@ In the pseudocode above, `fp16_or_bf16` denotes a 16-bit floating-point format d
 
 ### 5.4.6 Arithmetic Notes
 
-- The destination accumulation type is FP16 or BF16, not Int32;
-- Accumulation is performed within the destination precision, and software shall interpret the final result as a 16-bit floating-point value;
-- `V0` / `V1` serve as scale parameter registers for the block-quantized path;
-- This is a mixed-precision path (“integer inputs + floating-point reconstruction”), not a standard integer accumulation path.
+`scaled_accumulate` multiplies the integer dot product by the selected scale factor and adds the old destination element. `MCPM.BF16` selects the format of the scale and destination.
+
+- **FP16 mode** (`MCPM.BF16 = 0`). The Int4 or Int8 dot product converts exactly to FP32. Widen the scale and old destination to FP32, perform one FP32 fused multiply-add, then narrow the result to FP16.
+- **BF16 mode** (`MCPM.BF16 = 1`). Convert the integer dot product to BF16, then multiply and add at BF16 precision.
+
+**K3 A100 FP16 implementation**
+
+- A subnormal FP16 scale or old destination is treated as zero of the same sign. Narrowing preserves subnormal FP16 results.
+- The FP32 fused multiply-add and the conversion to FP16 both round to nearest, ties to even (RNE), for all standard `frm` settings. Exceptions from both steps accrue in `fflags`.
 
 ### 5.4.7 Usage Example
 
@@ -1377,7 +1381,7 @@ int main()
 
 ### 6.1.1 Functional Overview
 
-`smt.vfwmadot` performs floating-point matrix multiplication with FP16 / BF16 inputs and FP32 accumulation:
+`smt.vfwmadot` multiplies matrices with FP16 or BF16 elements and updates an FP32 destination.
 
 $$
 C \leftarrow C + A \times B^T
@@ -1386,11 +1390,11 @@ $$
 **Figure 8** illustrates the computation flow of this path.
 
 ![Figure 8: smt.vfwmadot floating-point matrix multiplication.](images/ime_extension_png/fig7fwmadot.png)
-**Figure 8.** Computation flow of `smt.vfwmadot v16, v2, v8` under VLEN=1024, λ=8, W=2, LMUL=1.
+**Figure 8.** Computation flow of `smt.vfwmadot v16, v2, v8` under VLEN=1024, λ=4, W=2, LMUL=1.
 
 ### 6.1.2 Instruction Variants
 
-| Instruction | Assembly Format | Data Type Path | Tile | Control|
+| Instruction | Assembly Format | Data Type Path | K3 A100 tile (`M × K × N`) | Control|
 |---|---|---|---|---|
 |`smt.vfwmadot`|`smt.vfwmadot vd, vs1, vs2`|`FP16 × FP16 → FP32`<br>`BF16 × BF16 → FP32`|`8 × 8 × 8`|`MCPM.BF16`|
 
@@ -1405,18 +1409,22 @@ This instruction set **does not define** mixed-format input semantics where `A` 
 
 ### 6.1.4 Program-Visible Semantics
 
+`M × K × N` is the tile shape for the implementation. `K` is the dot-product length (see §1.5 and §2.5).
+
 ```c
 if (LMUL != 1) {
     illegal_instruction();
 }
 
-M = N = 8; K = 8;
-
-for (p = 0; p < (2 * VLEN / 32); p++) {
-    i = (p / M) * K;
+for (p = 0; p < M * N; p++) {
+    i = (p / N) * K;
     j = (p % N) * K;
-    for (q = 0; q < K; q++) {
-        vd[p] = vd[p] + (fp32)vs1[i + q] * (fp32)vs2[j + q];
+    if (MCPM.BF16 == 0) {
+        vd[p] = fp16_dot(vd[p], &vs1[i], &vs2[j], K);
+    } else {
+        for (q = 0; q < K; q++) {
+            vd[p] = vd[p] + (fp32)vs1[i + q] * (fp32)vs2[j + q];
+        }
     }
 }
 ```
@@ -1430,8 +1438,16 @@ for (p = 0; p < (2 * VLEN / 32); p++) {
 
 ### 6.1.6 Arithmetic Notes
 
-- The destination accumulation type is FP32;
-- Accumulation is performed in FP32 precision, and software shall interpret the final results as 32-bit floating-point values;
+- The destination element is FP32.
+- In FP16 mode, reduce the pairwise products together with the old FP32 destination, then round once on writeback to FP32.
+
+**K3 A100 FP16 reduction**
+
+1. Treat subnormal FP16 inputs and a subnormal old FP32 destination as zero of the same sign. For finite inputs, form eight exact products and include the old destination as the ninth term.
+2. If any term is nonzero, let `E` be the largest leading-bit exponent among the nonzero terms. Truncate each term toward zero to a multiple of `2^(E−46)`, retaining 47 significand bits at the common exponent. Discarding bits during alignment does not set `NX`.
+3. Sum the aligned terms exactly, then round to FP32 using RNE for all standard `frm` settings. An inexact final rounding sets `NX`. Exact cancellation of nonzero aligned terms yields +0. If all nine terms are zero, return −0 only when all nine are −0.
+
+A signaling NaN input, a zero multiplied by infinity, or infinite terms of opposite signs produces the canonical FP32 NaN and sets `NV`. A quiet NaN in the absence of an invalid operation produces the canonical NaN and leaves `NV` unchanged. The instruction preserves flags already set in `fflags`.
 
 ### 6.1.7 Usage Example
 
@@ -1472,18 +1488,19 @@ for (p = 0; p < (2 * VLEN / 32); p++) {
 #include <stdint.h>
 
 void gemm(const _Float16 *feature, const _Float16 *weight, float *output) {
-    __asm__ volatile(
-        "vsetvli    t0, zero, e16, m1        \n\t"
-        "vmv.v.i    v16, 0                   \n\t"
-        "vle16.v    v2, (%[A])               \n\t"
-        "vle16.v    v8, (%[B])               \n\t"
-        "smt.vfwmadot   v16, v2, v8              \n\t"
-        "vsetvli    t0, zero, e32, m2        \n\t"
-        "vse32.v    v16, (%[C])              \n\t"
-
-        :
-        : [A] "r"(feature), [ B ] "r"(weight), [ C ] "r"(output)
-        : "cc", "memory", "t0");
+  /* Start with a zero FP32 tile in v16:v17. */
+  __asm__ volatile(
+    "vsetvli               t0, zero, e32, m2, ta, ma \n\t"
+    "vmv.v.i               v16, 0                    \n\t"
+    "vsetvli               t0, zero, e16, m1, ta, ma \n\t"
+    "vle16.v               v2, (%[A])                \n\t"
+    "vle16.v               v8, (%[B])                \n\t"
+    "smt.vfwmadot          v16, v2, v8               \n\t"
+    "vsetvli               t0, zero, e32, m2, ta, ma \n\t"
+    "vse32.v               v16, (%[C])               \n\t"
+    :
+    : [A] "r" (feature), [B] "r" (weight), [C] "r" (output)
+    : "t0", "v2", "v8", "v16", "v17", "memory");
 }
 
 int main()
@@ -1538,11 +1555,11 @@ int main()
 `smt.vfwmadot1`, `smt.vfwmadot2`, and `smt.vfwmadot3` have the same computation type as `smt.vfwmadot`, but introduce a fixed sliding-window offset on the operand `A` during load.
 
 ![Figure 9: illustrates the sliding-window computation of `smt.vfwmadot1`](images/ime_extension_png/fig8fwmadotslide.png)
-**Figure 9** illustrates the sliding-window computation of `smt.vfwmadot1` under `VLEN=1024`, `λ=8`, `W=2`, `LMUL=1`.
+**Figure 9** illustrates the sliding-window computation of `smt.vfwmadot1` under `VLEN=1024`, `λ=4`, `W=2`, `LMUL=1`.
 
 ### 6.2.2 Instruction Variants
 
-| Instruction | Assembly Format | slide | Data Path | tile  | Control |
+| Instruction | Assembly Format | slide | Data Path | K3 A100 tile (`M × K × N`) | Control |
 |---|---|---|---|---|---|
 |`smt.vfwmadot1`|`smt.vfwmadot1 vd, vs1, vs2`|1|`FP16 × FP16 → FP32`<br>`BF16 × BF16 → FP32`|`8 × 8 × 8`|`MCPM.BF16`|
 |`smt.vfwmadot2`|`smt.vfwmadot2 vd, vs1, vs2`|2|`FP16 × FP16 → FP32`<br>`BF16 × BF16 → FP32`|`8 × 8 × 8`|`MCPM.BF16`|
@@ -1550,19 +1567,24 @@ int main()
 
 ### 6.2.3 Program-Visible Semantics
 
+The tile dimensions `M`, `K` and `N` are the same as in §6.1.4.
+
 ```c
 if (LMUL != 1) {
     illegal_instruction();
 }
 
-M = N = 8; K = 8;
 slide *= K;
 
-for (p = 0; p < (2 * VLEN * LMUL / 32); p++) {
-    i = (p / M) * K;
+for (p = 0; p < M * N; p++) {
+    i = (p / N) * K;
     j = (p % N) * K;
-    for (q = 0; q < K; q++) {
-        vd[p] = vd[p] + (fp32)vs1[i + q + slide] * (fp32)vs2[j + q];
+    if (MCPM.BF16 == 0) {
+        vd[p] = fp16_dot(vd[p], &vs1[i + slide], &vs2[j], K);
+    } else {
+        for (q = 0; q < K; q++) {
+            vd[p] = vd[p] + (fp32)vs1[i + q + slide] * (fp32)vs2[j + q];
+        }
     }
 }
 ```
@@ -1576,8 +1598,8 @@ for (p = 0; p < (2 * VLEN * LMUL / 32); p++) {
 
 ### 6.2.5 Arithmetic Notes
 
-- The accumulation data type is FP32;
-- The sliding distance of matrix `A` is determined by the suffix `N` in the instruction name (`vfwmadotN`), indicating a shift of `N` rows.
+- The suffix `N` in `smt.vfwmadotN` advances the input window of matrix `A` by `N` rows.
+- The selected window uses the same arithmetic as `smt.vfwmadot`. The destination element is FP32. Section 6.1.6 gives the FP16 reduction and rounding rules.
 
 ### 6.2.6 Differences from `smt.vfwmadot`
 
@@ -1654,22 +1676,23 @@ for (p = 0; p < (2 * VLEN * LMUL / 32); p++) {
 #include <stdint.h>
 
 void conv1d(const _Float16 *feature, const _Float16 *weight, float *output) {
-    __asm__ volatile(
-        "vsetvli    t0, zero, e16, m1        \n\t"
-        "vle16.v     v0, (%[A])              \n\t"
-        "addi       %[A], %[A], 8*16         \n\t"
-        "vle16.v     v1, (%[A])              \n\t"
-        "addi       %[A], %[A], 8*16         \n\t"
-        "vle16.v     v8, (%[B])              \n\t"
-        "smt.vfwmadot     v16, v0, v8            \n\t"
-        "smt.vfwmadot1    v16, v0, v8            \n\t"
-        "smt.vfwmadot2    v16, v0, v8            \n\t"
-        "vsetvli    t0, zero, e32, m2        \n\t"
-        "vse32.v    v16, (%[C])              \n\t"
-        
-        : [A] "+r"(feature), [ B ] "+r"(weight), [ C ] "+r"(output)
-        :
-        : "cc");
+  /* Start with a zero FP32 tile in v16:v17. */
+  __asm__ volatile(
+    "vsetvli               t0, zero, e32, m2, ta, ma \n\t"
+    "vmv.v.i               v16, 0                    \n\t"
+    "vsetvli               t0, zero, e16, m1, ta, ma \n\t"
+    "vle16.v               v0, (%[A])                \n\t"
+    "addi                  %[A], %[A], 8*16          \n\t"
+    "vle16.v               v1, (%[A])                \n\t"
+    "vle16.v               v8, (%[B])                \n\t"
+    "smt.vfwmadot          v16, v0, v8               \n\t"
+    "smt.vfwmadot1         v16, v0, v8               \n\t"
+    "smt.vfwmadot2         v16, v0, v8               \n\t"
+    "vsetvli               t0, zero, e32, m2, ta, ma \n\t"
+    "vse32.v               v16, (%[C])               \n\t"
+    : [A] "+&r" (feature)
+    : [B] "r" (weight), [C] "r" (output)
+    : "t0", "v0", "v1", "v8", "v16", "v17", "memory");
 }
 
 int main()
@@ -1770,10 +1793,12 @@ For data layout transformation instructions, the `imm2` field selects the interl
 
 | `imm2` | `pack_len` | Description                                  |
 | ------ | ---------- | -------------------------------------------- |
-| `00`   | 32-bit     | Narrow and interleave/pack in 32-bit blocks  |
-| `01`   | 64-bit     | Narrow and interleave/pack in 64-bit blocks  |
-| `10`   | 128-bit    | Narrow and interleave/pack in 128-bit blocks |
-| `11`   | 256-bit    | Narrow and interleave/pack in 256-bit blocks |
+| `00`   | 64-bit     | Narrow and interleave 64-bit input blocks    |
+| `01`   | 128-bit    | Narrow and interleave 128-bit input blocks   |
+| `10`   | 256-bit    | Narrow and interleave 256-bit input blocks   |
+| `11`   | 512-bit    | Narrow and interleave 512-bit input blocks   |
+
+Each register contributes one `pack_len`-bit input block at a time. The narrowed block from `vs1` occupies the first half of the output block, and the narrowed block from `vs2` occupies the second half.
 
 For all data layout transformation instructions, if `pack_len > VLEN × LMUL`, the instruction **shall raise an illegal instruction exception**.
 
@@ -1783,7 +1808,7 @@ To describe narrowing operations, the following auxiliary functions are defined.
 
 ### `CLIP(x)`
 
-`CLIP(x)` denotes **truncation** to the target element width, retaining only the LSB:
+`CLIP(x)` denotes **truncation** to the target element width, retaining its least significant `EEW` bits.
 
 ```c
 CLIP_EEW(x) = x & ((1 << EEW) - 1)
@@ -1809,19 +1834,13 @@ SCLIP_EEW(x) =
                              x
 ```
 
-If the implementation interprets source elements as unsigned values, unsigned saturation rules shall be applied accordingly.
-
-In this specification, `SCLIP()` is used to express the semantic behavior of “saturate first, then narrow.”
+`smt.vnspack.vv` and `smt.vnspack4.vv` interpret each source element as a signed two’s-complement integer. The narrowing instructions preserve the incoming `vxsat` value, including when one or more elements saturate.
 
 ## 7.3 `smt.vpack.vv`
 
-`smt.vpack.vv` interleaves elements from `vs1` and `vs2` into the destination register `vd` according to the specified `pack_len`.
+`smt.vpack.vv` interleaves `pack_len`-bit blocks from `vs1` and `vs2`. The array `vd` spans the destination registers `Vd` and `Vd+1`, in that order. Each block contains `n = pack_len / SEW` elements.
 
 ```c
-if (pack_len > VLEN * LMUL) {
-    illegal_instruction();
-}
-
 switch (imm2) {
     case 0: pack_len = SEW;     break;
     case 1: pack_len = 128;     break;
@@ -1829,15 +1848,20 @@ switch (imm2) {
     case 3: pack_len = 512;     break;
 }
 
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
+if (pack_len > VLEN * LMUL) {
+    illegal_instruction();
+}
 
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[2 * p * pack_len / SEW + i] = vs1[q + i];
+n = pack_len / SEW;
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    q = p * n;
+
+    for (i = 0; i < n; i++) {
+        vd[2 * q + i] = vs1[q + i];
     }
 
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[2 * p * pack_len / SEW + pack_len / SEW + i] = vs2[q + i];
+    for (i = 0; i < n; i++) {
+        vd[2 * q + n + i] = vs2[q + i];
     }
 }
 ```
@@ -1860,19 +1884,15 @@ add     a0, a0, matrix_row_stride
 vsetvli  t0, x0, e64, m1, tu, mu
 smt.vpack.vv v8, v0, v1, 0             // abab
 smt.vpack.vv v10, v2, v3, 0            // cdcd
-smt.vpack.vv v4, v8, v10, 0            // abcd
-smt.vpack.vv v6, v9, v11, 0            // abcd
+smt.vpack.vv v4, v8, v10, 1            // abcd
+smt.vpack.vv v6, v9, v11, 1            // abcd
 ```
 
 ## 7.4 `smt.vupack.vv`
 
-`smt.vupack.vv` performs the inverse transformation of an interleaved layout, splitting the stream back into an expanded destination layout.
+`smt.vupack.vv` writes alternating blocks from each source to `Vd` (`vd0`) and `Vd+1` (`vd1`). In each destination register, the first half comes from `vs1` and the second half from `vs2`.
 
 ```c
-if (pack_len > VLEN * LMUL) {
-    illegal_instruction();
-}
-
 switch (imm2) {
     case 0: pack_len = SEW;     break;
     case 1: pack_len = 128;     break;
@@ -1880,160 +1900,134 @@ switch (imm2) {
     case 3: pack_len = 512;     break;
 }
 
-for (p = 0; p < (VLEN * LMUL / (pack_len * 2)); p++) {
-    q = 2 * p * pack_len;
+if (pack_len > VLEN * LMUL) {
+    illegal_instruction();
+}
 
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len + i] = vs1[q / SEW + i];
-        vd+1[p * pack_len + i] = vs1[q / SEW + pack_len / SEW + i];
-        vd[(VLEN/SEW)/2 + p * pack_len + i] = vs2[q / SEW + i];
-        vd+1[(VLEN/SEW)/2 + p * pack_len + i] = vs2[q / SEW + pack_len / SEW + i];
+n = pack_len / SEW;
+half = (VLEN * LMUL / SEW) / 2;
+for (p = 0; p < half / n; p++) {
+    dst = p * n;
+    src = 2 * dst;
+
+    for (i = 0; i < n; i++) {
+        vd0[dst + i]        = vs1[src + i];
+        vd1[dst + i]        = vs1[src + n + i];
+        vd0[half + dst + i] = vs2[src + i];
+        vd1[half + dst + i] = vs2[src + n + i];
     }
 }
 ```
 
 ## 7.5 `smt.vnpack.vv` and `smt.vnspack.vv`
 
-Both instructions narrow the input elements to half of the original element width, and then interleave the results into the destination according to `pack_len`.
+Both instructions narrow each `2 × SEW`-bit source element to a `SEW`-bit destination element, then interleave the results according to `pack_len`. The supported `SEW` values are 8, 16 and 32. At `SEW=64`, both instructions raise an illegal instruction exception for every `imm2`. All source indices refer to the original register contents.
 
 ### 7.5.1 `smt.vnpack.vv`
 
-`smt.vnpack.vv` truncates the lower half of each input element and then performs interleaving:
+`smt.vnpack.vv` retains the low `SEW` bits of each input element.
 
 ```c
-if (pack_len > VLEN * LMUL) {
+pack_len = 64 << imm2;
+if ((SEW != 8 && SEW != 16 && SEW != 32) || pack_len > VLEN * LMUL) {
     illegal_instruction();
 }
 
-switch (imm2) {
-    case 0: pack_len = 32;      break;
-    case 1: pack_len = 64;      break;
-    case 2: pack_len = 128;     break;
-    case 3: pack_len = 256;     break;
-}
-
-SEW = 2 * SEW;
-
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len / (SEW/2) + i] = CLIP(vs1[q + i]);
-    }
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len / (SEW/2) + pack_len / SEW + i] = CLIP(vs2[q + i]);
+n = pack_len / (2 * SEW);
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    src = p * n;
+    dst = 2 * src;
+    for (i = 0; i < n; i++) {
+        vd[dst + i]     = CLIP_SEW(vs1[src + i]);
+        vd[dst + n + i] = CLIP_SEW(vs2[src + i]);
     }
 }
 ```
 
 ### 7.5.2 `smt.vnspack.vv`
 
-`smt.vnspack.vv` performs saturating narrowing prior to interleaving:
+`smt.vnspack.vv` clamps each signed input to the signed `SEW`-bit range before interleaving.
 
 ```c
-if (pack_len > VLEN * LMUL) {
+pack_len = 64 << imm2;
+if ((SEW != 8 && SEW != 16 && SEW != 32) || pack_len > VLEN * LMUL) {
     illegal_instruction();
 }
 
-switch (imm2) {
-    case 0: pack_len = 32;      break;
-    case 1: pack_len = 64;      break;
-    case 2: pack_len = 128;     break;
-    case 3: pack_len = 256;     break;
-}
-
-SEW = 2 * SEW;
-
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len / (SEW/2) + i] = SCLIP(vs1[q + i]);
-    }
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len / (SEW/2) + pack_len / SEW + i] = SCLIP(vs2[q + i]);
+n = pack_len / (2 * SEW);
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    src = p * n;
+    dst = 2 * src;
+    for (i = 0; i < n; i++) {
+        vd[dst + i]     = SCLIP_SEW(vs1[src + i]);
+        vd[dst + n + i] = SCLIP_SEW(vs2[src + i]);
     }
 }
 ```
 
 ## 7.6 `smt.vnpack4.vv` and `smt.vnspack4.vv`
 
-- `smt.vnpack4.vv`: nibble-level packing for 4-bit outputs;
-- `smt.vnspack4.vv`: nibble-level saturating packing for 4-bit outputs.
+- `smt.vnpack4.vv` truncates source bytes to four bits and packs them in pairs.
+- `smt.vnspack4.vv` applies signed saturation before packing each pair.
 
-These instructions can be viewed as the half-byte (nibble) counterparts of `smt.vnpack.vv` / `smt.vnspack.vv`, intended for preparing low-bitwidth data such as Int4.
+For `SEW` values of 8, 16, 32 and 64, both instructions operate on source bytes. The pseudocode indexes all three registers in bytes and reads the original source values.
 
 ### 7.6.1 `smt.vnpack4.vv`
 
-`smt.vnpack4.vv` shall first truncate each source element to 4 bits, then interleave at granularity `pack_len`, and pack every two 4-bit values into one byte in the destination.
+`smt.vnpack4.vv` retains the low four bits of each source byte.
 
 ```c
+pack_len = 64 << imm2;
 if (pack_len > VLEN * LMUL) {
     illegal_instruction();
 }
 
-switch (imm2) {
-    case 0: pack_len = 32;      break;
-    case 1: pack_len = 64;      break;
-    case 2: pack_len = 128;     break;
-    case 3: pack_len = 256;     break;
-}
+n = pack_len / 8;
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    base = p * n;
+    for (i = 0; i < n / 2; i++) {
+        j = base + 2 * i;
+        lo = CLIP_4(vs1[j]);
+        hi = CLIP_4(vs1[j + 1]);
+        vd[base + i] = lo | (hi << 4);
 
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
-    out = 0;
-
-    for (i = 0; i < pack_len / 8; i++) {
-        lo = CLIP_4(vs1[q / SEW + 2*i + 0]);
-        hi = CLIP_4(vs1[q / SEW + 2*i + 1]);
-        vd[out++] = lo | (hi << 4);
-    }
-
-    for (i = 0; i < pack_len / 8; i++) {
-        lo = CLIP_4(vs2[q / SEW + 2*i + 0]);
-        hi = CLIP_4(vs2[q / SEW + 2*i + 1]);
-        vd[out++] = lo | (hi << 4);
+        lo = CLIP_4(vs2[j]);
+        hi = CLIP_4(vs2[j + 1]);
+        vd[base + n / 2 + i] = lo | (hi << 4);
     }
 }
 ```
 
 ### 7.6.2 `smt.vnspack4.vv`
 
-`smt.vnspack4.vv` follows the same procedure as `smt.vnpack4.vv`, except that each source element shall be saturated to 4 bits prior to packing.
+`smt.vnspack4.vv` clamps each signed source byte to [−8, 7] and packs its four-bit two’s-complement representation.
 
 ```c
+pack_len = 64 << imm2;
 if (pack_len > VLEN * LMUL) {
     illegal_instruction();
 }
 
-switch (imm2) {
-    case 0: pack_len = 32;      break;
-    case 1: pack_len = 64;      break;
-    case 2: pack_len = 128;     break;
-    case 3: pack_len = 256;     break;
-}
+n = pack_len / 8;
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    base = p * n;
+    for (i = 0; i < n / 2; i++) {
+        j = base + 2 * i;
+        lo = SCLIP_4(vs1[j]) & 0xf;
+        hi = SCLIP_4(vs1[j + 1]) & 0xf;
+        vd[base + i] = lo | (hi << 4);
 
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
-    out = 0;
-
-    for (i = 0; i < pack_len / 8; i++) {
-        lo = SCLIP_4(vs1[q / SEW + 2*i + 0]);
-        hi = SCLIP_4(vs1[q / SEW + 2*i + 1]);
-        vd[out++] = lo | (hi << 4);
-    }
-
-    for (i = 0; i < pack_len / 8; i++) {
-        lo = SCLIP_4(vs2[q / SEW + 2*i + 0]);
-        hi = SCLIP_4(vs2[q / SEW + 2*i + 1]);
-        vd[out++] = lo | (hi << 4);
+        lo = SCLIP_4(vs2[j]) & 0xf;
+        hi = SCLIP_4(vs2[j + 1]) & 0xf;
+        vd[base + n / 2 + i] = lo | (hi << 4);
     }
 }
 ```
 
 ### 7.6.3 Additional Notes
 
-- `CLIP_4()` and `SCLIP_4()` denote truncation and saturating truncation to a 4-bit destination width, respectively.
-- The nibble ordering and intra-byte layout in `smt.vnpack4.vv` / `smt.vnspack4.vv` are based on current implementation references; if an implementation defines a fixed convention, that definition shall take precedence.
-- If the implementation specifies a different nibble ordering within a byte, the implementation-defined behavior shall prevail.
+- Within a source pair, the first byte supplies the low nibble and the second supplies the high nibble.
+- In each destination block, the packed bytes from `vs1` precede those from `vs2`.
 
 ## 7.7 Usage Positioning of Data Layout Transformation Instructions
 
@@ -2288,12 +2282,12 @@ Register Constraints
 
 - `Vs1`, `Vs2`, `Vd`: vector registers `0–31`
 
-`imm2[13:12]` selects interleave granularity:
+`imm2[13:12]` selects the block size in each source before narrowing (see §7.2.1).
 
-- `00`: 32-bit granularity
-- `01`: 64-bit granularity
-- `10`: 128-bit granularity
-- `11`: 256-bit granularity
+- `00`: 64-bit input block
+- `01`: 128-bit input block
+- `10`: 256-bit input block
+- `11`: 512-bit input block
 
 Formal Encoding
 
