@@ -21,6 +21,8 @@ sidebar_position: 1
 
 表格按报告中的模型类型分组，并在每组内按模型名称排序。破折号表示详细报告没有提供该项有效数值。耗时和吞吐量单位标注在各表头中。
 
+端到端耗时取单次请求的 `total_ms` 换算为秒，从输入提交到输出完成，覆盖该任务的预处理、编码和推理或生成阶段。VLM、ASR、TTS 等模型的输入输出规模由分辨率、音频长度、token 数、音频时长和帧数等字段说明。
+
 完整测试明细见 [AI Infra 2026-12-15 发布包](https://archive.spacemit.com/spacemit-ai/ai-infra/ai-infra-20261215.tar.gz) 中的 LLAMA、EP 详细报告。
 
 ### LLAMA（64 个模型）
