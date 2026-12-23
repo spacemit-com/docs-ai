@@ -2,7 +2,7 @@ sidebar_position: 2
 
 # AI 计算软件栈列表
 
-- [SpacemiT-ONNXRuntime](onnxruntime.md)
+- [SpacemiT-ONNXRuntime（SpacemiT-EP）](onnxruntime.md)
    - [ONNXRuntime EP 加速算子](onnxruntime_ep_ops.md)
    - [ONNXRuntime EP FAQ](onnxruntime_ep_faq.md)
 - [xslim](xslim.md)
