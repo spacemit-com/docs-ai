@@ -2,16 +2,16 @@ sidebar_position: 9
 
 # ModelZoo
 >
-> ModelZoo 内模型性能数据定期更新。基础模型完整跑分、精度状态与历史趋势请实时查看 **[SpacemiT-EP 在线跑分看板](https://spacemit-com.github.io/spacemit-ep-benchmark/)**（基准仓库：[spacemit-ep-benchmark](https://github.com/spacemit-com/spacemit-ep-benchmark)），模型应用示例请参考 [ai-sdk](https://github.com/spacemit-com/ai-sdk)。
+> ModelZoo 展示核心代表模型的版本性能快照，模型应用示例请参考 [ai-sdk](https://github.com/spacemit-com/ai-sdk)。基础模型的实时最新全量数据、多后端对比与历史趋势请直接访问 **[SpacemiT-EP 在线跑分看板](https://spacemit-com.github.io/spacemit-ep-benchmark/)**（基准仓库：[spacemit-ep-benchmark](https://github.com/spacemit-com/spacemit-ep-benchmark)）。
 
 - [ModelZoo](#modelzoo)
   - [基础模型](#基础模型)
+    - [实时跑分看板直达](#实时跑分看板直达)
     - [测试方式](#测试方式)
     - [resnet](#resnet)
     - [mobilenet](#mobilenet)
     - [efficientnet](#efficientnet)
     - [vit 与 swin](#vit-与-swin)
-    - [其他经典分类模型](#其他经典分类模型)
     - [yolov5](#yolov5)
     - [yolov6](#yolov6)
     - [yolov8](#yolov8)
@@ -19,8 +19,8 @@ sidebar_position: 9
     - [yolo12](#yolo12)
     - [yolov8-seg](#yolov8-seg)
     - [yolov8-pose](#yolov8-pose)
-    - [其他视觉、多任务与 NLP 模型](#其他视觉多任务与-nlp-模型)
     - [音频模型](#音频模型)
+    - [更多任务模型实时查询](#更多任务模型实时查询)
   - [大模型](#大模型)
     - [K3](#k3)
       - [测试方式](#测试方式-1)
@@ -38,21 +38,26 @@ sidebar_position: 9
 
 ## 基础模型
 
-- **K1**
-  - 推理引擎：`spacemit-ep`（`2.1.0` 系列，基准归档 commit `88c2af09dc`；最新发布版 [2.1.0-a4](https://github.com/spacemit-com/spacemit-ep/releases/tag/2.1.0-a4)）· `ONNX Runtime 1.31.1+spacemit.a0` · [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6)
-  - 硬件 / OS：SpacemiT K1-X MUSE-Pi（GP 1800 MHz）· `Bianbu 2.2 (Kernel 6.6.63)`
-  - 归档日期：`2026-12-20`
+### 实时跑分看板直达
 
-- **K3**
-  - 推理引擎：`spacemit-ep`（`2.1.0` 系列，基准归档 commit `88c2af09dc`；最新发布版 [2.1.0-a4](https://github.com/spacemit-com/spacemit-ep/releases/tag/2.1.0-a4)）· `ONNX Runtime 1.31.1+spacemit.a0` · [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6)
-  - 硬件 / OS：SpacemiT K3 Pico ITX（GP 2200 MHz / AI 1800 MHz）· `Bianbu 4.0.1 / 4.0.2 (Kernel 6.18.3-generic)`
-  - 归档日期：`2026-12-20`
+[spacemit-ep-benchmark](https://github.com/spacemit-com/spacemit-ep-benchmark) 随 CI 归档自动发布在线交互看板，点击下方入口可直接进入对应平台与后端的最新实时数据表（支持按模型、精度、状态筛选及查看历史曲线）：
 
-> `2.1.0-a4` 在上述基线之上进一步优化了 FP16 Attention、深度卷积与动态形状内存复用。各平台与后端（`ort_default`、`epc_tile`、`k3-x100` 等）的完整 130+ 模型数据与持续归档可访问 [SpacemiT-EP 在线跑分看板](https://spacemit-com.github.io/spacemit-ep-benchmark/)。
+| 平台 / 后端 | 实时看板入口 | 说明 |
+| --- | --- | --- |
+| 全部平台总览与趋势 | [打开看板首页](https://spacemit-com.github.io/spacemit-ep-benchmark/) | 查看各平台通过率、P50 波动摘要与历史趋势曲线 |
+| K3 · Default Eager | [K3 Default 实时数据](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default#records) | ONNX Runtime + `SpacemiTExecutionProvider`（1 / 4 / 8 核） |
+| K3 · EPC AOT（TileCompiler） | [K3 EPC AOT 实时数据](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile#records) | 离线编译独立运行时（4 / 8 核，零 ORT 依赖） |
+| K1 · Default Eager | [K1 Default 实时数据](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default#records) | ONNX Runtime + `SpacemiTExecutionProvider`（1 / 4 核） |
+| K3-X100 · Default Eager | [K3-X100 实时数据](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3-x100/ort_default#records) | K3 X100 后端实时数据 |
+
+下方表格为 **`2.1.0` 系列版本快照**（取自 `2026-12-20` 归档 commit `88c2af09dc`；最新发布版 [2.1.0-a4](https://github.com/spacemit-com/spacemit-ep/releases/tag/2.1.0-a4) 在此基线上进一步优化了 FP16 Attention、深度卷积与动态形状内存复用）：
+
+- **K1**：`ONNX Runtime 1.31.1+spacemit.a0` · [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6) · SpacemiT K1-X MUSE-Pi（GP 1800 MHz）· `Bianbu 2.2 (Kernel 6.6.63)`
+- **K3**：`ONNX Runtime 1.31.1+spacemit.a0` · [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6) · SpacemiT K3 Pico ITX（GP 2200 MHz / AI 1800 MHz）· `Bianbu 4.0.1 / 4.0.2 (Kernel 6.18.3-generic)`
 
 ### 测试方式
 
-下表统一报告稳态单帧推理 **P50 延迟（ms）**（与 `spacemit-ep-benchmark` 看板口径一致）；`—` 表示当前归档未包含该配置。运行前请先安装对应平台的 [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6)。
+下表统一报告稳态单帧推理 **P50 延迟（ms）**（与在线看板口径一致）；`—` 表示当前归档未包含该配置。运行前请先安装对应平台的 [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6)。
 
 **1. Default Eager（ONNX Runtime + `SpacemiTExecutionProvider`）：**
 
@@ -80,6 +85,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 
 ### resnet
 
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=resnet#records) · [K3 EPC AOT](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile&q=resnet#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=resnet#records)
+
 - K1（Default Eager）
 
 | 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
@@ -101,6 +108,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 | resnet50 | fp32 | 224x224 | 286.39 | 106.93 | 63.26 | 92.81 | 54.20 |
 
 ### mobilenet
+
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=mobilenet#records) · [K3 EPC AOT](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile&q=mobilenet#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=mobilenet#records)
 
 - K1（Default Eager）
 
@@ -126,6 +135,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 
 ### efficientnet
 
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=efficientnet#records) · [K3 EPC AOT](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile&q=efficientnet#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=efficientnet#records)
+
 - K1（Default Eager）
 
 | 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
@@ -150,6 +161,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 
 ### vit 与 swin
 
+实时最新数据：[K3 Default（ViT）](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=vit#records) · [K3 Default（Swin）](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=swin#records) · [K1 Default（ViT）](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=vit#records) · [K1 Default（Swin）](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=swin#records)
+
 - K1（Default Eager）
 
 | 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
@@ -172,53 +185,9 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 | swin_small | int8 | 224x224 | 312.21 | 91.63 | 55.25 |
 | swin_small | fp16 | 224x224 | 184.48 | 56.31 | 34.47 |
 
-### 其他经典分类模型
-
-- K1（Default Eager）
-
-| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
-| --- | --- | --- | ---: | ---: |
-| repvgg | int8 | 224x224 | 26.73 | 9.17 |
-| repvgg | fp16 | 224x224 | 223.29 | 79.05 |
-| resnext50 | int8 | 224x224 | 137.68 | 43.87 |
-| resnext50 | fp16 | 224x224 | 710.73 | 222.75 |
-| seresnet50 | int8 | 224x224 | 107.87 | 46.32 |
-| seresnet50 | fp16 | 224x224 | 612.88 | 202.56 |
-| inception_v1 | int8 | 224x224 | 114.84 | 90.82 |
-| inception_v3 | int8 | 299x299 | 130.36 | 46.55 |
-| inception_v3 | fp16 | 299x299 | 866.51 | 265.68 |
-| inception_resnet_v2 | int8 | 299x299 | 280.60 | 98.47 |
-| inception_resnet_v2 | fp16 | 299x299 | 1848.54 | 595.47 |
-| mnasnet0_5 | int8 | 224x224 | 18.41 | 6.77 |
-| mnasnet1_0 | int8 | 224x224 | 33.11 | 11.74 |
-| shufflenet_v2_x1_0 | int8 | 224x224 | 15.07 | 6.82 |
-| shufflenet_v2_x1_0 | fp16 | 224x224 | 34.30 | 12.90 |
-| squeezenet1.0 | int8 | 224x224 | 14.93 | 5.37 |
-| squeezenet1.1 | int8 | 224x224 | 14.72 | 5.38 |
-
-- K3（Default Eager）
-
-| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) | 8 Core (ms) |
-| --- | --- | --- | ---: | ---: | ---: |
-| repvgg | int8 | 224x224 | 5.33 | 2.07 | 1.35 |
-| repvgg | fp16 | 224x224 | 8.81 | 3.45 | 2.29 |
-| resnext50 | int8 | 224x224 | 42.60 | 12.95 | 7.94 |
-| resnext50 | fp16 | 224x224 | 49.23 | 17.75 | 13.27 |
-| seresnet50 | int8 | 224x224 | 24.01 | 10.36 | 8.55 |
-| seresnet50 | fp16 | 224x224 | 35.73 | 16.84 | 14.04 |
-| inception_v1 | int8 | 224x224 | 51.07 | 44.42 | 43.26 |
-| inception_v3 | int8 | 299x299 | 34.37 | 13.79 | 12.47 |
-| inception_v3 | fp16 | 299x299 | 51.58 | 18.93 | 14.01 |
-| inception_resnet_v2 | int8 | 299x299 | 67.78 | 25.61 | 22.22 |
-| inception_resnet_v2 | fp16 | 299x299 | 86.56 | 33.85 | 26.43 |
-| mnasnet0_5 | int8 | 224x224 | 10.68 | 3.39 | 2.25 |
-| mnasnet1_0 | int8 | 224x224 | 14.27 | 4.51 | 2.89 |
-| shufflenet_v2_x1_0 | int8 | 224x224 | 6.99 | 2.98 | 2.52 |
-| shufflenet_v2_x1_0 | fp16 | 224x224 | 6.88 | 2.73 | 2.24 |
-| squeezenet1.0 | int8 | 224x224 | 3.56 | 1.25 | 0.89 |
-| squeezenet1.1 | int8 | 224x224 | 3.55 | 1.23 | 0.91 |
-
 ### yolov5
+
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=yolov5#records) · [K3 EPC AOT](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile&q=yolov5#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=yolov5#records)
 
 - K1（Default Eager）
 
@@ -244,6 +213,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 
 ### yolov6
 
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=yolov6#records) · [K3 EPC AOT](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile&q=yolov6#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=yolov6#records)
+
 - K1（Default Eager）
 
 | 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
@@ -267,6 +238,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 | yolov6m | fp16 | 640x640 | 414.90 | 124.17 | 70.43 | 133.87 | 77.90 |
 
 ### yolov8
+
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=yolov8#records) · [K3 EPC AOT](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile&q=yolov8#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=yolov8#records)
 
 - K1（Default Eager）
 
@@ -292,6 +265,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 
 ### yolo11
 
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=yolo11#records) · [K3 EPC AOT](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile&q=yolo11#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=yolo11#records)
+
 - K1（Default Eager）
 
 | 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
@@ -307,6 +282,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 | yolo11n | fp16 | 640x640 | 72.69 | 22.36 | 13.66 | 20.20 | 11.66 |
 
 ### yolo12
+
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=yolo12#records) · [K3 EPC AOT](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/epc_tile&q=yolo12#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=yolo12#records)
 
 - K1（Default Eager）
 
@@ -332,6 +309,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 
 ### yolov8-seg
 
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=segmentation_yolov8#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=segmentation_yolov8#records)
+
 - K1（Default Eager）
 
 | 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
@@ -350,6 +329,8 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 
 ### yolov8-pose
 
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=pose_yolov8#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=pose_yolov8#records)
+
 - K1（Default Eager）
 
 | 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
@@ -366,53 +347,9 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 | [yolov8s-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8s-pose.q.onnx) | int8 | 640x640 | 83.81 | 25.59 | 16.21 |
 | [yolov8m-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8m-pose.q.onnx) | int8 | 640x640 | 168.74 | 49.29 | 29.95 |
 
-### 其他视觉、多任务与 NLP 模型
-
-- K1（Default Eager）
-
-| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
-| --- | --- | --- | ---: | ---: |
-| 检测 · YOLOv8s-WorldV2 | dynq | 640x640 + [1,80,512] | 921.61 | 387.59 |
-| 检测 · RF-DETR Nano | fp16 | 384x384 | 2353.23 | 675.10 |
-| 点云检测 · CenterPoint | dynq | 30000 voxels | 2203.92 | 1175.97 |
-| 分割 · DeepLabV3+ MobileNetV3-L | fp16 | 512x512 | 990.18 | 364.26 |
-| 分割 · DeepLabV3+ ResNet-50 | int8 | 512x512 | 1146.37 | 431.76 |
-| 分割 · YOLOE-v8s-Seg | dynq | 640x640 + [1,80,512] | 994.33 | 392.14 |
-| 分割 · MobileSAM Decoder | fp16 | [1,256,28,28] + 2 pts | 119.68 | 41.97 |
-| 深度 · Depth Anything 3 Small | fp16 | 280x504 | 5050.82 | 1800.78 |
-| 双目视差 · LAS2-M | fp16 | 2 × 288x384 | — | 685.59 |
-| 跟踪 · AVTrack DeiT Depth6 | fp16 | 128x128 + 256x256 | 293.62 | 91.74 |
-| 跟踪 · MixFormer V2 | fp16 | 2×112x112 + 224x224 | 766.92 | 237.64 |
-| 特征匹配 · LightGlue | fp16 | 2×512 kpts | 2783.16 | 781.03 |
-| 人脸识别 · ArcFace MobileFaceNet | int8 | 112x112 | 18.75 | 6.87 |
-| 动作识别 · ST-GCN | dynq | 30 帧 × 14 关节 | 104.05 | 50.45 |
-| 情绪识别 · Emotion LSTM | dynq | [1,10,512] | 6.28 | 5.60 |
-| 情绪识别 · Emotion LSTM | fp16 | [1,10,512] | 8.92 | 5.98 |
-| 自然语言理解 · Laya | fp16 | Q=2, S=45 | — | 490.39 |
-
-- K3（Default Eager）
-
-| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) | 8 Core (ms) |
-| --- | --- | --- | ---: | ---: | ---: |
-| 检测 · YOLOv8s-WorldV2 | dynq | 640x640 + [1,80,512] | 399.38 | 132.60 | 86.50 |
-| 检测 · RF-DETR Nano | fp16 | 384x384 | 203.74 | 62.35 | 37.95 |
-| 点云检测 · CenterPoint | dynq | 30000 voxels | 947.16 | 378.60 | 291.65 |
-| 分割 · DeepLabV3+ MobileNetV3-L | fp16 | 512x512 | 252.01 | 80.42 | 50.32 |
-| 分割 · DeepLabV3+ ResNet-50 | int8 | 512x512 | 409.24 | 114.27 | 65.26 |
-| 分割 · YOLOE-v8s-Seg | dynq | 640x640 + [1,80,512] | 395.35 | 131.44 | 88.26 |
-| 分割 · MobileSAM Decoder | fp16 | [1,256,28,28] + 2 pts | 28.83 | 8.88 | 5.49 |
-| 深度 · Depth Anything 3 Small | fp16 | 280x504 | 1055.01 | 400.34 | 255.33 |
-| 双目视差 · LAS2-M | fp16 | 2 × 288x384 | — | 132.44 | 81.07 |
-| 跟踪 · AVTrack DeiT Depth6 | fp16 | 128x128 + 256x256 | 23.35 | 7.90 | 5.50 |
-| 跟踪 · MixFormer V2 | fp16 | 2×112x112 + 224x224 | 55.79 | 20.85 | 13.87 |
-| 特征匹配 · LightGlue | fp16 | 2×512 kpts | 174.04 | 52.32 | 33.27 |
-| 人脸识别 · ArcFace MobileFaceNet | int8 | 112x112 | 7.18 | 2.38 | 1.70 |
-| 动作识别 · ST-GCN | dynq | 30 帧 × 14 关节 | 29.80 | 12.90 | 9.49 |
-| 情绪识别 · Emotion LSTM | dynq | [1,10,512] | 1.87 | 1.12 | 0.78 |
-| 情绪识别 · Emotion LSTM | fp16 | [1,10,512] | 1.99 | 1.13 | 0.78 |
-| 自然语言理解 · Laya | fp16 | Q=2, S=45 | — | 38.99 | 31.84 |
-
 ### 音频模型
+
+实时最新数据：[K3 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=speech#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=speech#records)
 
 下表为 `Default Eager` 下的单次模型前向 **P50 延迟（ms）**（使用固定样本输入尺寸，见 `shape` 列）：
 
@@ -437,6 +374,20 @@ export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PA
 | Qwen3-ASR 1.7B Encoder Backend | dynq | T=128 | — | 182.35 | 118.87 | 88.87 |
 
 > 端到端语音 RTF 参考（`spacemit-ort 2.0.6` 历史测试口径）：MeloTTS (`dyn_int8`) K1 4 Core RTF `0.984`、K3 4 Core RTF `0.530`；SenseVoice (`dyn_int8`) K3 4 Core RTF `0.1124`、8 Core RTF `0.1380`。Qwen3-ASR / Fun-ASR Nano / Gemma4 ASR 端到端 RTF 见下方 [ASR](#asr) 章节。
+
+### 更多任务模型实时查询
+
+除上述核心代表模型外，`spacemit-ep-benchmark` 持续归档 130+ 个模型与多精度配置（含 FP32 / FP16 / INT8 / 动态量化），可按任务直接进入在线看板查看最新实测结果（含 P50 / Avg / P95、吞吐、内存占用与历史趋势）：
+
+| 任务类别 | 覆盖代表模型 | 实时看板直达 |
+| --- | --- | --- |
+| 更多图像分类 | RepVGG、ResNeXt-50、SE-ResNet-50、Inception V1/V3、Inception-ResNet V2、MnasNet、ShuffleNet V2、SqueezeNet、Swin | [K3 Default（Inception）](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=inception#records) · [RepVGG](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=repvgg#records) · [Swin](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=swin#records) |
+| 开放词表 / 查询式 / 点云检测 | YOLOv8s-WorldV2、RF-DETR Nano、CenterPoint | [K3 Default（Detection）](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=detection#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=detection#records) |
+| 语义分割与提示式分割 | DeepLabV3+（MobileNetV3-L / ResNet-50）、YOLOE-v8s-Seg、MobileSAM Decoder | [K3 Default（Segmentation）](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=segmentation#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=segmentation#records) |
+| 深度估计与双目视差 | Depth Anything 3 Small、LAS2-M | [K3 Default（Depth）](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=depth#records) · [K1 Default](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k1/ort_default&q=depth#records) |
+| 目标跟踪与特征匹配 | AVTrack DeiT Depth6、MixFormer V2、LightGlue | [LightGlue](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=lightglue#records) · [AVTrack](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=avtrack#records) · [MixFormer](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=mixformer#records) |
+| 人脸、动作、情绪与 NLP | ArcFace MobileFaceNet、ST-GCN、Emotion LSTM、Laya | [ArcFace](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=arcface#records) · [ST-GCN](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=stgcn#records) · [LSTM](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=lstm#records) · [Laya](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default&q=laya#records) |
+| 全部归档与模型清单 | 共 79 个模型 / 158 个配置 ID（含 Zipformer / Piper / MeloTTS / 视觉编码器 / ALIKED 等持续新增用例） | [全部最新用例](https://spacemit-com.github.io/spacemit-ep-benchmark/?group=k3/ort_default#records) · [模型速查表](https://github.com/spacemit-com/spacemit-ep-benchmark/blob/main/cases/README.md) |
 
 ## 大模型
 
