@@ -2,8 +2,7 @@ sidebar_position: 9
 
 # ModelZoo
 >
-> ModelZoo内模型数据定期更新，模型应用示例请参考[ai-sdk
-> ](https://github.com/spacemit-com/ai-sdk)
+> ModelZoo 内模型性能数据定期更新。基础模型完整跑分、精度状态与历史趋势请实时查看 **[SpacemiT-EP 在线跑分看板](https://spacemit-com.github.io/spacemit-ep-benchmark/)**（基准仓库：[spacemit-ep-benchmark](https://github.com/spacemit-com/spacemit-ep-benchmark)），模型应用示例请参考 [ai-sdk](https://github.com/spacemit-com/ai-sdk)。
 
 - [ModelZoo](#modelzoo)
   - [基础模型](#基础模型)
@@ -11,13 +10,16 @@ sidebar_position: 9
     - [resnet](#resnet)
     - [mobilenet](#mobilenet)
     - [efficientnet](#efficientnet)
-    - [vit](#vit)
+    - [vit 与 swin](#vit-与-swin)
+    - [其他经典分类模型](#其他经典分类模型)
     - [yolov5](#yolov5)
     - [yolov6](#yolov6)
     - [yolov8](#yolov8)
+    - [yolo11](#yolo11)
+    - [yolo12](#yolo12)
     - [yolov8-seg](#yolov8-seg)
     - [yolov8-pose](#yolov8-pose)
-    - [yolov12](#yolov12)
+    - [其他视觉、多任务与 NLP 模型](#其他视觉多任务与-nlp-模型)
     - [音频模型](#音频模型)
   - [大模型](#大模型)
     - [K3](#k3)
@@ -35,235 +37,406 @@ sidebar_position: 9
     - [ASR](#asr)
 
 ## 基础模型
-- K1
->- 推理引擎版本: spacemit-ort-2.0.6
->- OS：bianbu-3.0
->- date：2026-7-27
 
-- K3
->- 推理引擎版本: [v2.0.6](https://github.com/spacemit-com/onnxruntime/releases/download/2.0.6/spacemit-ort.riscv64.2.0.6.tar.gz)
->- OS：bianbu-4.0rc3
->- date：2026-7-27
+- **K1**
+  - 推理引擎：`spacemit-ep`（`2.1.0` 系列，基准归档 commit `88c2af09dc`；最新发布版 [2.1.0-a4](https://github.com/spacemit-com/spacemit-ep/releases/tag/2.1.0-a4)）· `ONNX Runtime 1.31.1+spacemit.a0` · [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6)
+  - 硬件 / OS：SpacemiT K1-X MUSE-Pi（GP 1800 MHz）· `Bianbu 2.2 (Kernel 6.6.63)`
+  - 归档日期：`2026-12-20`
+
+- **K3**
+  - 推理引擎：`spacemit-ep`（`2.1.0` 系列，基准归档 commit `88c2af09dc`；最新发布版 [2.1.0-a4](https://github.com/spacemit-com/spacemit-ep/releases/tag/2.1.0-a4)）· `ONNX Runtime 1.31.1+spacemit.a0` · [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6)
+  - 硬件 / OS：SpacemiT K3 Pico ITX（GP 2200 MHz / AI 1800 MHz）· `Bianbu 4.0.1 / 4.0.2 (Kernel 6.18.3-generic)`
+  - 归档日期：`2026-12-20`
+
+> `2.1.0-a4` 在上述基线之上进一步优化了 FP16 Attention、深度卷积与动态形状内存复用。各平台与后端（`ort_default`、`epc_tile`、`k3-x100` 等）的完整 130+ 模型数据与持续归档可访问 [SpacemiT-EP 在线跑分看板](https://spacemit-com.github.io/spacemit-ep-benchmark/)。
 
 ### 测试方式
-~~~
-# 进入spacemit-ort库路径
-# cd {spacemit_ort_lib}/
-export LD_LIBRARY_PATH=./lib/
 
-# 调整为自己的${model_path}(模型文件路径)，${num of cores}(选择跑几个核心)
-./bin/onnxruntime_perf_test ${model_path} -e spacemit -r 10 -x 1 -S 1 -s -c 1 -i "SPACEMIT_EP_INTRA_THREAD_NUM|${num of cores}" -I
+下表统一报告稳态单帧推理 **P50 延迟（ms）**（与 `spacemit-ep-benchmark` 看板口径一致）；`—` 表示当前归档未包含该配置。运行前请先安装对应平台的 [spine-runtime 0.7.6](https://github.com/spacemit-com/spine-runtime/releases/tag/0.7.6)。
 
-# 输出信息如下
-using SpaceMITExecutionProvider
-setting SPACEMIT_EP_INTRA_THREAD_NUM : 4
-Setting intra_op_num_threads to 1
-Session creation time cost: 0.169475 s
-First inference time cost: 109 ms
-Total inference time cost: 0.0727021 s
-Total inference requests: 10
-Average inference time cost total: 7.270205 ms
-Total inference run time: 0.0727619 s
-Number of inferences per second: 137.435
-Avg CPU usage: 62 %
-Peak working set size: 91336704 bytes
-Avg CPU usage:62
-Peak working set size:91336704
-Runs:10
-Min Latency: 0.00720383 s
-Max Latency: 0.00730163 s
-P50 Latency: 0.00727787 s
-P90 Latency: 0.00730163 s
-P95 Latency: 0.00730163 s
-P99 Latency: 0.00730163 s
-P999 Latency: 0.00730163 s
+**1. Default Eager（ONNX Runtime + `SpacemiTExecutionProvider`）：**
 
-# Average inference time cost total即单帧推理耗时
-~~~
+```bash
+# 进入解压后的 spacemit-ort.riscv64.<version> 目录
+export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export SPACEMIT_EP_LIB="$PWD/lib/libonnxruntime_ep_spacemit.so"
+
+# 将 ${model_path} 替换为 ONNX 模型路径，${num_of_cores} 设为线程数（K1: 1/4，K3: 1/4/8）
+./bin/onnxruntime_perf_test \
+    --plugin_ep_libs "spacemit_ep|$SPACEMIT_EP_LIB" \
+    --plugin_eps SpacemiTExecutionProvider \
+    --plugin_ep_options "SPACEMIT_EP_IMPL_BACKEND|default SPACEMIT_EP_INTRA_THREAD_NUM|${num_of_cores} SPACEMIT_EP_INTER_THREAD_NUM|1" \
+    -C "session.qdqisint8allowed|1 session.inter_op.allow_spinning|0 session.intra_op.allow_spinning|0 optimization.disable_specified_optimizers|WeightBiasQuantization" \
+    -x 1 -y 1 -m times -r 50 -I "${model_path}"
+```
+
+**2. EPC AOT（TileCompiler 离线编译 + 独立 EPC 运行时，无需 ONNX Runtime）：**
+
+```bash
+# 先在主机使用 tools/epc_aot/epc_cli 编译出目标线程数的 bundle，再在设备端运行：
+export LD_LIBRARY_PATH="$PWD/lib${SPERT_LIB_DIR:+:$SPERT_LIB_DIR}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+./build/riscv64/epc_model_runner --model "${bundle_dir}" --warmup 2 --runs 50
+```
 
 ### resnet
 
-- K1
+- K1（Default Eager）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms |
-| --- | --- | --- | --- | --- | --- |
-| [resnet18](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet18.q.onnx) | int8 | 224x224 | 40.68 | 22.15 | 12.99 |
-| [resnet50](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.q.onnx) | int8 | 224x224 | 95.36 | 52.89 | 32.29 |
-| [resnet50](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.fp16.onnx) | fp16 | 224x224 | 674.48 | 348.92 | 213.96 |
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [resnet18](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet18.q.onnx) | int8 | 224x224 | 38.45 | 14.38 |
+| resnet18 | fp16 | 224x224 | 269.17 | 86.33 |
+| [resnet50](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.q.onnx) | int8 | 224x224 | 95.82 | 33.46 |
+| [resnet50](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.fp16.onnx) | fp16 | 224x224 | 599.71 | 189.72 |
+| resnet50 | fp32 | 224x224 | 781.44 | 345.30 |
 
-- K3
+- K3（Default Eager / EPC AOT）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| [resnet18](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet18.q.onnx) | int8 | 224x224 | 8.00 | 4.74 | 2.90 | 2.07 |
-| [resnet50](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.q.onnx) | int8 | 224x224 | 21.00 | 12.21 | 7.72 | 5.47 |
-| [resnet50.batch4](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.b4.q.onnx) | int8 | 224x224 | 77.99 | 42.75 | 24.62 | 15.38 |
-| [resnet50](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.fp16.onnx) | fp16 | 224x224 | 37.64 | 21.95 | 14.89 | 11.36 |
+| 模型名 | type | shape | Default 1 Core (ms) | Default 4 Core (ms) | Default 8 Core (ms) | EPC AOT 4 Core (ms) | EPC AOT 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [resnet18](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet18.q.onnx) | int8 | 224x224 | 7.49 | 2.65 | 1.82 | — | — |
+| resnet18 | fp16 | 224x224 | 17.24 | 6.29 | 4.35 | — | — |
+| [resnet50](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.q.onnx) | int8 | 224x224 | 19.19 | 6.91 | 4.72 | 6.96 | 4.49 |
+| [resnet50](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/resnet/resnet50.fp16.onnx) | fp16 | 224x224 | 32.42 | 13.15 | 10.34 | 11.21 | 8.00 |
+| resnet50 | fp32 | 224x224 | 286.39 | 106.93 | 63.26 | 92.81 | 54.20 |
 
 ### mobilenet
 
-- K1
+- K1（Default Eager）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms |
-| --- | --- | --- | --- | --- | --- |
-| [mobilenet_v1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v1.q.onnx) | int8 | 224x224 | 28.99 | 15.17 | 9.14 |
-| [mobilenet_v2](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v2.q.onnx) | int8 | 224x224 | 28.83 | 17.86 | 11.81 |
-| [mobilenet_v3_small](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_small.fp16.onnx) | fp16 | 224x224 | 25.82 | 15.52 | 9.99 |
-| [mobilenet_v3_large](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_large.fp16.onnx) | fp16 | 224x224 | 65.79 | 39.79 | 25.28 |
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [mobilenet_v1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v1.q.onnx) | int8 | 224x224 | 30.09 | 10.64 |
+| mobilenet_v1 | fp16 | 224x224 | 85.71 | 27.73 |
+| [mobilenet_v2](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v2.q.onnx) | int8 | 224x224 | 33.00 | 11.46 |
+| mobilenet_v2 | fp16 | 224x224 | 59.89 | 21.09 |
+| [mobilenet_v3_small](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_small.fp16.onnx) | fp16 | 224x224 | 20.40 | 8.68 |
+| [mobilenet_v3_large](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_large.fp16.onnx) | fp16 | 224x224 | 55.90 | 21.98 |
 
-- K3
+- K3（Default Eager / EPC AOT）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- |---|
-| [mobilenet_v1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v1.q.onnx) | int8 | 224x224 | 12.67 | 7.21 | 3.91 | 2.35 |
-| [mobilenet_v2](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v2.q.onnx) | int8 | 224x224 | 17.69 | 9.92 | 5.22 | 3.26 |
-| [mobilenet_v3_small](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_small.fp16.onnx) | fp16 | 224x224 | 8.71 | 5.14 | 3.23 | 2.75 |
-| [mobilenet_v3_large](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_large.fp16.onnx) | fp16 | 224x224 | 16.59 | 9.67 | 5.95 | 4.52 |
+| 模型名 | type | shape | Default 1 Core (ms) | Default 4 Core (ms) | Default 8 Core (ms) | EPC AOT 4 Core (ms) | EPC AOT 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [mobilenet_v1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v1.q.onnx) | int8 | 224x224 | 9.78 | 3.01 | 1.86 | 2.40 | 1.58 |
+| mobilenet_v1 | fp16 | 224x224 | 8.55 | 2.97 | 2.05 | 2.44 | 1.74 |
+| [mobilenet_v2](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v2.q.onnx) | int8 | 224x224 | 11.62 | 3.62 | 2.35 | 2.90 | 1.81 |
+| mobilenet_v2 | fp16 | 224x224 | 9.67 | 3.47 | 2.44 | 2.51 | 1.71 |
+| [mobilenet_v3_small](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_small.fp16.onnx) | fp16 | 224x224 | 5.59 | 2.24 | 1.70 | — | — |
+| [mobilenet_v3_large](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/mobilenet/mobilenet_v3_large.fp16.onnx) | fp16 | 224x224 | 10.97 | 4.20 | 3.12 | — | — |
 
 ### efficientnet
 
-- K1
+- K1（Default Eager）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms |
-| --- | --- | --- | --- | --- | --- |
-| [efficientnet_v1_b0](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b0.q.onnx) | int8 | 224x224 | 80.79 | 46.10 | 29.91 |
-| [efficientnet_v1_b1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b1.q.onnx) | int8 | 224x224 | 115.95 | 66.09 | 42.71 |
-| [efficientnet_v2_s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v2_s.q.onnx) | int8 | 224x224 | 162.11 | 91.75 | 57.08 |
-| [efficientnet_v1_b0](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b0.fp16.onnx) | fp16 | 224x224 | 136.75 | 79.19 | 53.62 |
-| [efficientnet_v1_b1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b1.fp16.onnx) | fp16 | 224x224 | 193.29 | 112.98 | 78.21 |
-| [efficientnet_v2_s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v2_s.fp16.onnx) | fp16 | 224x224 | 597.90 | 323.13 | 185.05 |
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [efficientnet_v1_b0](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b0.q.onnx) | int8 | 224x224 | 68.19 | 25.38 |
+| [efficientnet_v1_b1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b1.q.onnx) | int8 | 224x224 | 96.97 | 35.56 |
+| [efficientnet_v2_s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v2_s.q.onnx) | int8 | 224x224 | 145.98 | 52.78 |
+| [efficientnet_v1_b0](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b0.fp16.onnx) | fp16 | 224x224 | 106.64 | 38.22 |
+| [efficientnet_v1_b1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b1.fp16.onnx) | fp16 | 224x224 | 150.59 | 55.03 |
+| [efficientnet_v2_s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v2_s.fp16.onnx) | fp16 | 224x224 | 491.15 | 165.47 |
 
-- K3
+- K3（Default Eager / EPC AOT）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- |---|
-| [efficientnet_v1_b0](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b0.q.onnx) | int8 | 224x224 | 40.84 | 22.51 | 12.89 | 9.85 |
-| [efficientnet_v1_b1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b1.q.onnx) | int8 | 224x224 | 63.46 | 34.46 | 19.80 | 14.75 |
-| [efficientnet_v2_s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v2_s.q.onnx) | int8 | 224x224 | 58.41 | 33.46 | 19.80 | 13.53 |
-| [efficientnet_v1_b0](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b0.fp16.onnx) | fp16 | 224x224 | 43.35 | 23.67 | 14.30 | 10.91 |
-| [efficientnet_v1_b1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b1.fp16.onnx) | fp16 | 224x224 | 63.37 | 35.19 | 20.96 | 15.63 |
-| [efficientnet_v2_s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v2_s.fp16.onnx) | fp16 | 224x224 | 82.89 | 47.68 | 29.77 | 20.67 |
+| 模型名 | type | shape | Default 1 Core (ms) | Default 4 Core (ms) | Default 8 Core (ms) | EPC AOT 4 Core (ms) | EPC AOT 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [efficientnet_v1_b0](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b0.q.onnx) | int8 | 224x224 | 21.54 | 8.20 | 6.38 | 6.15 | 4.10 |
+| [efficientnet_v1_b1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b1.q.onnx) | int8 | 224x224 | 32.17 | 12.60 | 9.95 | 9.24 | 5.95 |
+| [efficientnet_v2_s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v2_s.q.onnx) | int8 | 224x224 | 35.27 | 13.28 | 9.46 | 10.28 | 7.25 |
+| [efficientnet_v1_b0](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b0.fp16.onnx) | fp16 | 224x224 | 25.53 | 9.19 | 6.34 | 7.82 | 4.80 |
+| [efficientnet_v1_b1](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v1_b1.fp16.onnx) | fp16 | 224x224 | 36.18 | 13.67 | 9.53 | 11.07 | 6.89 |
+| [efficientnet_v2_s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/efficientnet/efficientnet_v2_s.fp16.onnx) | fp16 | 224x224 | 46.15 | 17.01 | 11.63 | 14.40 | 10.04 |
 
-### vit
+### vit 与 swin
 
-- K1
+- K1（Default Eager）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms |
-| --- | --- | --- | --- | --- | --- |
-| [vit_b_16](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/vit/vit_b_16.q.onnx) | int8 | 224x224 | 506.60 | 328.01 | 167.38 |
-| [vit_b_16](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/vit/vit_b_16.fp16.onnx) | fp16 | 224x224 | 2478.26 | 1398.33 | 765.65 |
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [vit_b_16](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/vit/vit_b_16.q.onnx) | int8 | 224x224 | 556.19 | 182.71 |
+| [vit_b_16](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/vit/vit_b_16.fp16.onnx) | fp16 | 224x224 | 2317.61 | 656.20 |
+| swin_tiny | int8 | 224x224 | 333.61 | 127.91 |
+| swin_tiny | fp16 | 224x224 | 757.94 | 227.59 |
+| swin_small | int8 | 224x224 | 527.21 | 200.02 |
+| swin_small | fp16 | 224x224 | 1389.44 | 413.48 |
 
-- K3
+- K3（Default Eager）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| [vit_b_16](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/vit/vit_b_16.q.onnx) | int8 | 224x224 | 100.90 | 56.64 | 35.19 | 23.76 |
-| [vit_b_16](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/vit/vit_b_16.fp16.onnx) | fp16 | 224x224 | 138.46 | 86.37 | 62.11 | 48.75 |
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) | 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: |
+| [vit_b_16](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/vit/vit_b_16.q.onnx) | int8 | 224x224 | 83.76 | 26.37 | 17.07 |
+| [vit_b_16](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/vit/vit_b_16.fp16.onnx) | fp16 | 224x224 | 131.77 | 45.15 | 28.65 |
+| swin_tiny | int8 | 224x224 | 203.50 | 59.18 | 34.95 |
+| swin_tiny | fp16 | 224x224 | 125.42 | 37.36 | 22.25 |
+| swin_small | int8 | 224x224 | 312.21 | 91.63 | 55.25 |
+| swin_small | fp16 | 224x224 | 184.48 | 56.31 | 34.47 |
+
+### 其他经典分类模型
+
+- K1（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| repvgg | int8 | 224x224 | 26.73 | 9.17 |
+| repvgg | fp16 | 224x224 | 223.29 | 79.05 |
+| resnext50 | int8 | 224x224 | 137.68 | 43.87 |
+| resnext50 | fp16 | 224x224 | 710.73 | 222.75 |
+| seresnet50 | int8 | 224x224 | 107.87 | 46.32 |
+| seresnet50 | fp16 | 224x224 | 612.88 | 202.56 |
+| inception_v1 | int8 | 224x224 | 114.84 | 90.82 |
+| inception_v3 | int8 | 299x299 | 130.36 | 46.55 |
+| inception_v3 | fp16 | 299x299 | 866.51 | 265.68 |
+| inception_resnet_v2 | int8 | 299x299 | 280.60 | 98.47 |
+| inception_resnet_v2 | fp16 | 299x299 | 1848.54 | 595.47 |
+| mnasnet0_5 | int8 | 224x224 | 18.41 | 6.77 |
+| mnasnet1_0 | int8 | 224x224 | 33.11 | 11.74 |
+| shufflenet_v2_x1_0 | int8 | 224x224 | 15.07 | 6.82 |
+| shufflenet_v2_x1_0 | fp16 | 224x224 | 34.30 | 12.90 |
+| squeezenet1.0 | int8 | 224x224 | 14.93 | 5.37 |
+| squeezenet1.1 | int8 | 224x224 | 14.72 | 5.38 |
+
+- K3（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) | 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: |
+| repvgg | int8 | 224x224 | 5.33 | 2.07 | 1.35 |
+| repvgg | fp16 | 224x224 | 8.81 | 3.45 | 2.29 |
+| resnext50 | int8 | 224x224 | 42.60 | 12.95 | 7.94 |
+| resnext50 | fp16 | 224x224 | 49.23 | 17.75 | 13.27 |
+| seresnet50 | int8 | 224x224 | 24.01 | 10.36 | 8.55 |
+| seresnet50 | fp16 | 224x224 | 35.73 | 16.84 | 14.04 |
+| inception_v1 | int8 | 224x224 | 51.07 | 44.42 | 43.26 |
+| inception_v3 | int8 | 299x299 | 34.37 | 13.79 | 12.47 |
+| inception_v3 | fp16 | 299x299 | 51.58 | 18.93 | 14.01 |
+| inception_resnet_v2 | int8 | 299x299 | 67.78 | 25.61 | 22.22 |
+| inception_resnet_v2 | fp16 | 299x299 | 86.56 | 33.85 | 26.43 |
+| mnasnet0_5 | int8 | 224x224 | 10.68 | 3.39 | 2.25 |
+| mnasnet1_0 | int8 | 224x224 | 14.27 | 4.51 | 2.89 |
+| shufflenet_v2_x1_0 | int8 | 224x224 | 6.99 | 2.98 | 2.52 |
+| shufflenet_v2_x1_0 | fp16 | 224x224 | 6.88 | 2.73 | 2.24 |
+| squeezenet1.0 | int8 | 224x224 | 3.56 | 1.25 | 0.89 |
+| squeezenet1.1 | int8 | 224x224 | 3.55 | 1.23 | 0.91 |
 
 ### yolov5
 
-- K1
+- K1（Default Eager）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms |
-| --- | --- | --- | --- | --- | --- |
-| [yolov5n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5n.q.onnx) | int8 | 640x640 | 242.92 | 132.91 | 79.59 |
-| [yolov5s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5s.q.onnx) | int8 | 640x640 | 465.30 | 244.70 | 142.46 |
-| [yolov5m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5m.q.onnx) | int8 | 640x640 | 959.66 | 493.48 | 273.47 |
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [yolov5n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5n.q.onnx) | int8 | 640x640 | 174.31 | 55.53 |
+| [yolov5s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5s.q.onnx) | int8 | 640x640 | 371.64 | 118.67 |
+| [yolov5m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5m.q.onnx) | int8 | 640x640 | 805.82 | 252.41 |
+| yolov5n | fp16 | 640x640 | 688.45 | 204.10 |
+| yolov5s | fp16 | 640x640 | 1894.86 | 563.44 |
+| yolov5m | fp16 | 640x640 | 4873.10 | 1407.44 |
 
-- K3
+- K3（Default Eager / EPC AOT）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| [yolov5n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5n.q.onnx) | int8 | 640x640 | 43.76 | 24.11 | 14.36 | 9.57 |
-| [yolov5s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5s.q.onnx) | int8 | 640x640 | 73.40 | 40.20 | 23.95 | 15.81 |
-| [yolov5m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5m.q.onnx) | int8 | 640x640 | 152.03 | 81.90 | 45.88 | 28.97 |
+| 模型名 | type | shape | Default 1 Core (ms) | Default 4 Core (ms) | Default 8 Core (ms) | EPC AOT 4 Core (ms) | EPC AOT 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [yolov5n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5n.q.onnx) | int8 | 640x640 | 41.62 | 12.72 | 7.73 | 12.45 | 7.51 |
+| [yolov5s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5s.q.onnx) | int8 | 640x640 | 72.03 | 21.39 | 13.05 | 20.28 | 12.24 |
+| [yolov5m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov5/yolov5m.q.onnx) | int8 | 640x640 | 149.93 | 43.40 | 26.08 | 42.26 | 25.03 |
+| yolov5n | fp16 | 640x640 | 98.55 | 28.69 | 16.82 | 25.47 | 14.03 |
+| yolov5s | fp16 | 640x640 | 157.51 | 45.95 | 26.68 | 42.74 | 23.17 |
+| yolov5m | fp16 | 640x640 | 306.65 | 89.78 | 51.16 | 84.58 | 48.60 |
 
 ### yolov6
 
-- K1
+- K1（Default Eager）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms |
-| --- | --- | --- | --- | --- | --- |
-| [yolov6n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov6/yolov6n.q.onnx) | int8 | 640x640 | 173.42 | 93.21 | 55.98 |
-| [yolov6s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov6/yolov6s.q.onnx) | int8 | 640x640 | 438.71 | 224.39 | 123.60 |
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [yolov6n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov6/yolov6n.q.onnx) | int8 | 640x640 | 139.76 | 44.02 |
+| [yolov6s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov6/yolov6s.q.onnx) | int8 | 640x640 | 387.98 | 120.49 |
+| yolov6m | int8 | 640x640 | 1204.29 | 384.20 |
+| yolov6n | fp16 | 640x640 | 994.36 | 292.36 |
+| yolov6s | fp16 | 640x640 | 3172.51 | 993.16 |
+| yolov6m | fp16 | 640x640 | 11205.00 | 3255.05 |
 
-- K3
+- K3（Default Eager / EPC AOT）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| [yolov6n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov6/yolov6n.q.onnx) | int8 | 640x640 | 31.90 | 18.04 | 10.95 | 7.53 |
-| [yolov6s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov6/yolov6s.q.onnx) | int8 | 640x640 | 65.37 | 35.98 | 21.33 | 13.42 |
+| 模型名 | type | shape | Default 1 Core (ms) | Default 4 Core (ms) | Default 8 Core (ms) | EPC AOT 4 Core (ms) | EPC AOT 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [yolov6n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov6/yolov6n.q.onnx) | int8 | 640x640 | 30.07 | 9.70 | 6.05 | 9.33 | 5.64 |
+| [yolov6s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov6/yolov6s.q.onnx) | int8 | 640x640 | 63.94 | 19.12 | 11.99 | 19.72 | 11.06 |
+| yolov6m | int8 | 640x640 | 179.85 | 51.72 | 29.82 | 55.28 | 31.38 |
+| yolov6n | fp16 | 640x640 | 48.09 | 15.08 | 9.12 | 13.81 | 8.76 |
+| yolov6s | fp16 | 640x640 | 120.98 | 36.70 | 22.09 | 32.97 | 18.68 |
+| yolov6m | fp16 | 640x640 | 414.90 | 124.17 | 70.43 | 133.87 | 77.90 |
 
 ### yolov8
-- K1
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms |
-| --- | --- | --- | --- | --- | --- |
-| [yolov8n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8n.q.onnx) | int8 | 640x640 | 233.76 | 123.09 | 73.74 |
-| [yolov8s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8s.q.onnx) | int8 | 640x640 | 515.20 | 273.62 | 150.33 |
-| [yolov8m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8m.q.onnx) | int8 | 640x640 | 1050.21 | 529.48| 298.47 |
+- K1（Default Eager）
 
-- K3
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [yolov8n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8n.q.onnx) | int8 | 640x640 | 185.49 | 62.28 |
+| [yolov8s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8s.q.onnx) | int8 | 640x640 | 405.98 | 130.82 |
+| [yolov8m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8m.q.onnx) | int8 | 640x640 | 879.17 | 276.61 |
+| yolov8n | fp16 | 640x640 | 739.09 | 221.82 |
+| yolov8s | fp16 | 640x640 | 2191.20 | 656.26 |
+| yolov8m | fp16 | 640x640 | 6060.92 | 1740.54 |
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| [yolov8n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8n.q.onnx) | int8 | 640x640 | 41.41 | 23.08 | 13.85 | 9.51 |
-| [yolov8s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8s.q.onnx) | int8 | 640x640 | 74.50 | 41.19 | 24.89 | 16.65 |
-| [yolov8m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8m.q.onnx) | int8 | 640x640 | 157.80 | 85.68 | 48.90 | 32.31 |
+- K3（Default Eager / EPC AOT）
 
-### yolov8-seg
+| 模型名 | type | shape | Default 1 Core (ms) | Default 4 Core (ms) | Default 8 Core (ms) | EPC AOT 4 Core (ms) | EPC AOT 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [yolov8n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8n.q.onnx) | int8 | 640x640 | 41.79 | 13.04 | 8.11 | 12.05 | 7.42 |
+| [yolov8s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8s.q.onnx) | int8 | 640x640 | 75.43 | 23.00 | 14.24 | 21.73 | 12.92 |
+| [yolov8m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8/yolov8m.q.onnx) | int8 | 640x640 | 159.80 | 46.61 | 27.92 | 44.94 | 26.24 |
+| yolov8n | fp16 | 640x640 | 68.08 | 21.33 | 12.77 | 18.97 | 11.13 |
+| yolov8s | fp16 | 640x640 | 134.15 | 40.34 | 24.02 | 37.93 | 21.59 |
+| yolov8m | fp16 | 640x640 | 285.25 | 83.49 | 51.35 | 82.07 | 47.18 |
 
-- K3
+### yolo11
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| [yolov8n-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8n-seg.q.onnx) | int8 | 640x640 | 61.59 | 33.57 | 19.40 | 12.75 |
-| [yolov8s-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8s-seg.q.onnx) | int8 | 640x640 | 103.27 | 56.33 | 33.24 | 21.51 |
-| [yolov8m-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8m-seg.q.onnx) | int8 | 640x640 | 204.94 | 109.94 | 61.93 | 39.61 |
+- K1（Default Eager）
 
-### yolov8-pose
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| yolo11n | int8 | 640x640 | 206.19 | 71.61 |
+| yolo11n | fp16 | 640x640 | 599.37 | 187.56 |
 
-- K3
+- K3（Default Eager / EPC AOT）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| [yolov8n-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8n-pose.q.onnx) | int8 | 640x640 | 46.42 | 26.18 | 16.16 | 11.16 |
-| [yolov8s-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8s-pose.q.onnx) | int8 | 640x640 | 81.61 | 45.33 | 27.87 | 18.64 |
-| [yolov8m-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8m-pose.q.onnx) | int8 | 640x640 | 165.60 | 90.30 | 51.75 | 33.84 |
+| 模型名 | type | shape | Default 1 Core (ms) | Default 4 Core (ms) | Default 8 Core (ms) | EPC AOT 4 Core (ms) | EPC AOT 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| yolo11n | int8 | 640x640 | 49.06 | 15.11 | 9.61 | 13.99 | 8.93 |
+| yolo11n | fp16 | 640x640 | 72.69 | 22.36 | 13.66 | 20.20 | 11.66 |
 
 ### yolo12
 
-- K1
+- K1（Default Eager）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms |
-| --- | --- | --- | --- | --- | --- |
-| [yolo12n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12n.q.onnx) | int8 | 640x640 | 365.20 | 194.36 | 118.23 |
-| [yolo12s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12s.q.onnx) | int8 | 640x640 | 795.61 | 443.95 | 246.50 |
-| [yolo12m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12m.q.onnx) | int8 | 640x640 | 1921.82 | 1004.42 | 581.78 |
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [yolo12n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12n.q.onnx) | int8 | 640x640 | 347.54 | 108.29 |
+| [yolo12s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12s.q.onnx) | int8 | 640x640 | 721.83 | 223.86 |
+| [yolo12m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12m.q.onnx) | int8 | 640x640 | 1702.37 | 549.32 |
+| yolo12n | fp16 | 640x640 | 731.77 | 226.18 |
+| yolo12s | fp16 | 640x640 | 1930.04 | 583.41 |
+| yolo12m | fp16 | 640x640 | 5226.35 | 1600.49 |
 
-- K3
+- K3（Default Eager / EPC AOT）
 
-| 模型名 | type | shape | 1 Core/ms | 2 Core/ms | 4 Core/ms | 8 Core/ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| [yolo12n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12n.q.onnx) | int8 | 640x640 | 107.56 | 57.85 | 32.55 | 21.73 |
-| [yolo12s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12s.q.onnx) | int8 | 640x640 | 191.31 | 102.05 | 56.90 | 36.24 |
-| [yolo12m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12m.q.onnx) | int8 | 640x640 | 378.55 | 200.75 | 110.23 | 69.17 |
+| 模型名 | type | shape | Default 1 Core (ms) | Default 4 Core (ms) | Default 8 Core (ms) | EPC AOT 4 Core (ms) | EPC AOT 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [yolo12n](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12n.q.onnx) | int8 | 640x640 | 84.55 | 24.76 | 15.20 | 23.10 | 13.98 |
+| [yolo12s](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12s.q.onnx) | int8 | 640x640 | 154.38 | 44.53 | 25.94 | 42.04 | 24.01 |
+| [yolo12m](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolo12/yolo12m.q.onnx) | int8 | 640x640 | 304.03 | 88.33 | 52.45 | 81.54 | 44.83 |
+| yolo12n | fp16 | 640x640 | 105.96 | 31.36 | 19.27 | 29.34 | 17.38 |
+| yolo12s | fp16 | 640x640 | 203.75 | 60.64 | 35.04 | 55.75 | 31.84 |
+| yolo12m | fp16 | 640x640 | 440.23 | 130.86 | 83.79 | 132.58 | 73.05 |
+
+### yolov8-seg
+
+- K1（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [yolov8n-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8n-seg.q.onnx) | int8 | 640x640 | 231.79 | 76.51 |
+| [yolov8s-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8s-seg.q.onnx) | int8 | 640x640 | 526.73 | 169.26 |
+| [yolov8m-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8m-seg.q.onnx) | int8 | 640x640 | 1112.93 | 347.17 |
+
+- K3（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) | 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: |
+| [yolov8n-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8n-seg.q.onnx) | int8 | 640x640 | 61.50 | 18.07 | 11.53 |
+| [yolov8s-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8s-seg.q.onnx) | int8 | 640x640 | 107.75 | 31.51 | 19.27 |
+| [yolov8m-seg](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_seg/yolov8m-seg.q.onnx) | int8 | 640x640 | 211.66 | 60.20 | 35.63 |
+
+### yolov8-pose
+
+- K1（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| [yolov8n-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8n-pose.q.onnx) | int8 | 640x640 | 199.49 | 72.01 |
+| [yolov8s-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8s-pose.q.onnx) | int8 | 640x640 | 431.82 | 144.19 |
+| [yolov8m-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8m-pose.q.onnx) | int8 | 640x640 | 908.88 | 292.56 |
+
+- K3（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) | 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: |
+| [yolov8n-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8n-pose.q.onnx) | int8 | 640x640 | 48.18 | 15.08 | 9.77 |
+| [yolov8s-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8s-pose.q.onnx) | int8 | 640x640 | 83.81 | 25.59 | 16.21 |
+| [yolov8m-pose](https://archive.spacemit.com/spacemit-ai/model_zoo/vision/yolov8_pose/yolov8m-pose.q.onnx) | int8 | 640x640 | 168.74 | 49.29 | 29.95 |
+
+### 其他视觉、多任务与 NLP 模型
+
+- K1（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) |
+| --- | --- | --- | ---: | ---: |
+| 检测 · YOLOv8s-WorldV2 | dynq | 640x640 + [1,80,512] | 921.61 | 387.59 |
+| 检测 · RF-DETR Nano | fp16 | 384x384 | 2353.23 | 675.10 |
+| 点云检测 · CenterPoint | dynq | 30000 voxels | 2203.92 | 1175.97 |
+| 分割 · DeepLabV3+ MobileNetV3-L | fp16 | 512x512 | 990.18 | 364.26 |
+| 分割 · DeepLabV3+ ResNet-50 | int8 | 512x512 | 1146.37 | 431.76 |
+| 分割 · YOLOE-v8s-Seg | dynq | 640x640 + [1,80,512] | 994.33 | 392.14 |
+| 分割 · MobileSAM Decoder | fp16 | [1,256,28,28] + 2 pts | 119.68 | 41.97 |
+| 深度 · Depth Anything 3 Small | fp16 | 280x504 | 5050.82 | 1800.78 |
+| 双目视差 · LAS2-M | fp16 | 2 × 288x384 | — | 685.59 |
+| 跟踪 · AVTrack DeiT Depth6 | fp16 | 128x128 + 256x256 | 293.62 | 91.74 |
+| 跟踪 · MixFormer V2 | fp16 | 2×112x112 + 224x224 | 766.92 | 237.64 |
+| 特征匹配 · LightGlue | fp16 | 2×512 kpts | 2783.16 | 781.03 |
+| 人脸识别 · ArcFace MobileFaceNet | int8 | 112x112 | 18.75 | 6.87 |
+| 动作识别 · ST-GCN | dynq | 30 帧 × 14 关节 | 104.05 | 50.45 |
+| 情绪识别 · Emotion LSTM | dynq | [1,10,512] | 6.28 | 5.60 |
+| 情绪识别 · Emotion LSTM | fp16 | [1,10,512] | 8.92 | 5.98 |
+| 自然语言理解 · Laya | fp16 | Q=2, S=45 | — | 490.39 |
+
+- K3（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 4 Core (ms) | 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: |
+| 检测 · YOLOv8s-WorldV2 | dynq | 640x640 + [1,80,512] | 399.38 | 132.60 | 86.50 |
+| 检测 · RF-DETR Nano | fp16 | 384x384 | 203.74 | 62.35 | 37.95 |
+| 点云检测 · CenterPoint | dynq | 30000 voxels | 947.16 | 378.60 | 291.65 |
+| 分割 · DeepLabV3+ MobileNetV3-L | fp16 | 512x512 | 252.01 | 80.42 | 50.32 |
+| 分割 · DeepLabV3+ ResNet-50 | int8 | 512x512 | 409.24 | 114.27 | 65.26 |
+| 分割 · YOLOE-v8s-Seg | dynq | 640x640 + [1,80,512] | 395.35 | 131.44 | 88.26 |
+| 分割 · MobileSAM Decoder | fp16 | [1,256,28,28] + 2 pts | 28.83 | 8.88 | 5.49 |
+| 深度 · Depth Anything 3 Small | fp16 | 280x504 | 1055.01 | 400.34 | 255.33 |
+| 双目视差 · LAS2-M | fp16 | 2 × 288x384 | — | 132.44 | 81.07 |
+| 跟踪 · AVTrack DeiT Depth6 | fp16 | 128x128 + 256x256 | 23.35 | 7.90 | 5.50 |
+| 跟踪 · MixFormer V2 | fp16 | 2×112x112 + 224x224 | 55.79 | 20.85 | 13.87 |
+| 特征匹配 · LightGlue | fp16 | 2×512 kpts | 174.04 | 52.32 | 33.27 |
+| 人脸识别 · ArcFace MobileFaceNet | int8 | 112x112 | 7.18 | 2.38 | 1.70 |
+| 动作识别 · ST-GCN | dynq | 30 帧 × 14 关节 | 29.80 | 12.90 | 9.49 |
+| 情绪识别 · Emotion LSTM | dynq | [1,10,512] | 1.87 | 1.12 | 0.78 |
+| 情绪识别 · Emotion LSTM | fp16 | [1,10,512] | 1.99 | 1.13 | 0.78 |
+| 自然语言理解 · Laya | fp16 | Q=2, S=45 | — | 38.99 | 31.84 |
 
 ### 音频模型
 
-- K1
+下表为 `Default Eager` 下的单次模型前向 **P50 延迟（ms）**（使用固定样本输入尺寸，见 `shape` 列）：
 
-| 模型名 | type | 4 Core/rtf |
-| --- | --- | --- |
-| melotts | dyn_int8  | 0.984 |
-| [sensevoice](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/sensevoice.tar.gz) | dyn_int8 | --- |
+- K1（Default Eager）
 
-- K3
+| 模型名 | type | shape | 4 Core (ms) |
+| --- | --- | --- | ---: |
+| [SenseVoice Small](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/sensevoice.tar.gz) | dynq | T=50 | 256.04 |
+| Matcha-TTS Acoustic | dynq | L=16 | 388.35 |
+| Qwen3-ASR 1.7B Encoder Frontend | dynq | [1,128,100] | 40.98 |
+| Qwen3-ASR 1.7B Encoder Backend | dynq | T=128 | 723.85 |
 
-| 模型名 | type | 4 Core/rtf | 8 Core/rtf |
-| --- | --- | --- | --- |
-| melotts | dyn_int8  | 0.530 | --- |
-| [sensevoice](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/sensevoice.tar.gz) | dyn_int8 | 0.1124 | 0.1380 |
+- K3（Default Eager）
+
+| 模型名 | type | shape | 1 Core (ms) | 2 Core (ms) | 4 Core (ms) | 8 Core (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| [SenseVoice Small](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/sensevoice.tar.gz) | dynq | T=50 | — | 109.62 | 73.76 | 57.16 |
+| Matcha-TTS Acoustic | dynq | L=16 | — | 293.34 | 203.38 | 124.69 |
+| Qwen3-ASR 0.6B Encoder Frontend | dynq | [1,128,100] | 16.01 | — | 5.84 | 3.87 |
+| Qwen3-ASR 0.6B Encoder Backend | dynq | T=128 | 117.86 | — | 45.40 | 33.35 |
+| Qwen3-ASR 1.7B Encoder Frontend | dynq | [1,128,100] | — | 8.82 | 5.96 | 3.81 |
+| Qwen3-ASR 1.7B Encoder Backend | dynq | T=128 | — | 182.35 | 118.87 | 88.87 |
+
+> 端到端语音 RTF 参考（`spacemit-ort 2.0.6` 历史测试口径）：MeloTTS (`dyn_int8`) K1 4 Core RTF `0.984`、K3 4 Core RTF `0.530`；SenseVoice (`dyn_int8`) K3 4 Core RTF `0.1124`、8 Core RTF `0.1380`。Qwen3-ASR / Fun-ASR Nano / Gemma4 ASR 端到端 RTF 见下方 [ASR](#asr) 章节。
 
 ## 大模型
 

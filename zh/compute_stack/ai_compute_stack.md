@@ -12,8 +12,8 @@ sidebar_position: 1
 
 ### 端到端模型推理
 
-* [OnnxRuntime](./ai_compute_stack/onnxruntime.md)
-  > 基于ONNXRuntime的SpacemiT推理引擎，通过使用`SpaceMITExecutionProvider`获得极致推理性能
+* [SpacemiT-EP（ONNX Runtime / EPC）](./ai_compute_stack/onnxruntime.md)
+  > 面向 SpacemiT K1/K3 的推理加速引擎，通过标准插件接口 `SpacemiTExecutionProvider` 接入 ONNX Runtime（Default Eager），同时支持离线编译为 EPC bundle 独立部署（EPC AOT），覆盖 Linux 与 OpenHarmony 系统
 
 * [XSlim](./ai_compute_stack/xslim.md)
   > 模型量化精简工具链，支持多种量化格式与量化调优策略
