@@ -31,4 +31,4 @@ sidebar_position: 3
 
 **置顶窗口** 会让快速对话保持在其他窗口前方。它与侧栏中的“置顶会话”是两种设置。
 
-[快速开始](quickstart.md) · [常见问题](faq.md) · [文档首页](index.md)
+[快速开始](quickstart.md) · [常见问题](faq.md) · [BiBit 用户指南](index.md)

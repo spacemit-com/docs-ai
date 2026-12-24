@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
 # 意图识别
@@ -211,4 +211,4 @@ sidebar_position: 4
 
 ---
 
-更多界面操作方法，请参阅 [BiBit 用户使用指南](index.md)。
+更多界面操作方法，请参阅 [BiBit 用户指南](index.md)。

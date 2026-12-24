@@ -7,14 +7,10 @@
 <rect x="448" y="88" width="414" height="42" rx="8" fill="#dff4ef"/>
 <text x="655" y="116" fill="#106553" text-anchor="middle" font-size="18" font-weight="600">应用 Demo</text>
 <path d="M36 188.5h16" fill="none" stroke="#a0aec0" stroke-width="2"/>
-<text x="59" y="194.5" fill="#154d9e" text-anchor="start" font-size="16" font-weight="600">Agent Harness</text>
-<path d="M191 188.5h15M206 161.5v54" fill="none" stroke="#a0aec0" stroke-width="2"/>
-<path d="M206 161.5h13" fill="none" stroke="#a0aec0" stroke-width="2"/>
-<text x="227" y="166.5" fill="#263a52" text-anchor="start" font-size="16" font-weight="400">平台方案说明</text>
-<path d="M206 188.5h13" fill="none" stroke="#a0aec0" stroke-width="2"/>
-<text x="227" y="193.5" fill="#263a52" text-anchor="start" font-size="16" font-weight="400">BiBit 原生 Agent</text>
-<path d="M206 215.5h13" fill="none" stroke="#a0aec0" stroke-width="2"/>
-<text x="227" y="220.5" fill="#263a52" text-anchor="start" font-size="16" font-weight="400">安全与运行时</text>
+<text x="59" y="194.5" fill="#154d9e" text-anchor="start" font-size="16" font-weight="600">Bianbu Agentic</text>
+<path d="M191 188.5h15M206 175v27M206 175h13M206 202h13" fill="none" stroke="#a0aec0" stroke-width="2"/>
+<text x="227" y="180" fill="#263a52" text-anchor="start" font-size="16" font-weight="400">BiBit 用户指南</text>
+<text x="227" y="207" fill="#263a52" text-anchor="start" font-size="16" font-weight="400">运行时管理与监控</text>
 <path d="M36 266h16" fill="none" stroke="#a0aec0" stroke-width="2"/>
 <text x="59" y="272" fill="#154d9e" text-anchor="start" font-size="16" font-weight="600">边缘视觉智能</text>
 <path d="M191 266h15M206 252.5v27" fill="none" stroke="#a0aec0" stroke-width="2"/>

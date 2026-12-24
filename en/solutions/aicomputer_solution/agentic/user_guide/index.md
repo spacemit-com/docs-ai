@@ -7,7 +7,7 @@ sidebar_position: 1
 
 <a id="top"></a>
 
-[Bianbu Agentic](../index.md) | [简体中文](../../../../../zh/solutions/aicomputer_solution/solutions/agent_harness/agentic/user_guide/index.md) | English
+[Bianbu Agentic](../index.md) | [简体中文](../../../../../zh/solutions/aicomputer_solution/solutions/bianbu_agentic/bibit/index.md) | English
 
 This guide is for anyone installing or using BiBit on Bianbu Desktop. If you have questions or suggestions, ask in the developer community. The documentation is updated regularly.
 

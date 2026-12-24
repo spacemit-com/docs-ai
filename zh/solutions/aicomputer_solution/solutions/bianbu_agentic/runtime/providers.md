@@ -6,9 +6,9 @@ sidebar_position: 2
 
 在 **设置 → 管理 → 模型列表** 中，每个模型是独立条目，包含自己的服务商地址和凭据。列表中最多有一个**当前模型**，未固定模型的专家使用这一条目。
 
-使用条件：Runtime 已连接。页面顶部显示 **Runtime 不可用** 时，先按[Runtime 管理与监控](index.md)检查扩展和服务状态。
+使用条件：Runtime 已连接。页面顶部显示 **Runtime 不可用** 时，先按[运行时管理与监控](index.md)检查扩展和服务状态。
 
-![Runtime 模型列表](../../images/runtime-model-list.png)
+![Runtime 模型列表](../images/runtime-model-list.png)
 
 ## 认识模型列表
 
@@ -32,7 +32,7 @@ sidebar_position: 2
 5. 点击 **测试连接**。成功后提示 **连接成功，找到 N 个模型，请选择一个**，随后在 **模型** 下拉里选择具体模型；失败时按提示检查地址与密钥。
 6. 点击 **添加**。若当前没有选中的模型，新条目会成为当前模型；否则，想切换时再点击新条目的 **使用**。
 
-![添加模型窗口](../../images/runtime-models-add.png)
+![添加模型窗口](../images/runtime-models-add.png)
 
 **预期结果：** 模型出现在 **全部模型** 中，只有当前模型标记为 **当前使用**。
 
@@ -55,4 +55,4 @@ sidebar_position: 2
 - 本地模型服务（Ollama、LM Studio）填设备上实际监听的地址和端口；换端口后要同步修改 **API Base**。
 - 设备上实际运行了哪些本地模型，见[本地模型](models.md)（该页只读显示状态）。
 
-[Runtime 管理与监控](index.md) · [专家](experts.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [专家](experts.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

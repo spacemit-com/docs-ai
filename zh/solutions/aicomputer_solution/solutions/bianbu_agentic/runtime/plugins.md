@@ -8,7 +8,7 @@ sidebar_position: 7
 
 使用条件：Runtime 已连接，并且插件目录位于设备本地。
 
-![Runtime 插件管理页面](../../images/runtime-plugins.png)
+![Runtime 插件管理页面](../images/runtime-plugins.png)
 
 ## 先分清两种插件
 
@@ -50,4 +50,4 @@ sidebar_position: 7
 - 插件显示在列表中不代表所有成员都可用；以卡片状态、工具目录和实际对话结果为准。
 - 更新 Runtime 或安装新插件后，如果页面仍显示旧内容，先刷新；必要时完全退出并重新打开 BiBit。
 
-[Runtime 管理与监控](index.md) · [MCP](mcp.md) · [工具](tools.md) · [技能](skills.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [MCP](mcp.md) · [工具](tools.md) · [技能](skills.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

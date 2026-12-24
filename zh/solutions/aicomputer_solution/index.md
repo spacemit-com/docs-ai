@@ -21,12 +21,12 @@ AI Computer 基于进迭时空 K 系列 RISC-V AI CPU。开发者可以按任务
 
 ## 整体架构
 
-![AI Computer 整体架构：K 系列芯片、AI Infra 软件栈、Agent Harness 与功能 SDK、场景解决方案](images/architecture.png)
+![AI Computer 整体架构：K 系列芯片、AI Infra 软件栈、Bianbu Agentic 与功能 SDK、场景解决方案](images/architecture.png)
 
 | 层次 | 核心能力 |
 | --- | --- |
 | 场景解决方案 | 提供视觉分析、语音交互、本地知识库、AI NAS 和数字人应用。 |
-| Agent Harness 与 SDK | [Bianbu Agentic](solutions/agent_harness/agentic/index.md) 管理任务、记忆和权限，[AI SDK](../../application_tools/ai-sdk.md) 提供应用接口。 |
+| [Bianbu Agentic](solutions/bianbu_agentic/index.md) 与 [AI SDK](../../application_tools/ai-sdk.md) | 管理智能体任务、记忆和权限，为应用提供模型和工具调用接口。 |
 | [AI Infra](../../application_tools/ai-infra.md) | 管理模型，调度推理引擎。 |
 | 芯片算力 | K 系列 RISC-V AI CPU 提供计算和多媒体处理能力。 |
 
@@ -38,7 +38,7 @@ AI Computer 基于进迭时空 K 系列 RISC-V AI CPU。开发者可以按任务
 
 | 任务 | 推荐方案 | 配套示例与指南 |
 | --- | --- | --- |
-| 让智能体长期运行，控制工具和文件访问权限 | [Agent Harness](solutions/agent_harness/index.md) | [BiBit 快速上手](solutions/agent_harness/agentic/user_guide/quickstart.md) |
+| 让智能体长期运行，控制工具和文件访问权限 | [Bianbu Agentic](solutions/bianbu_agentic/index.md) | [BiBit 快速上手](solutions/bianbu_agentic/bibit/quickstart.md) |
 | 实时检测多路画面，或按描述查找录像片段 | [边缘视觉智能](solutions/edge_vision/index.md) | [多路视频分析](solutions/edge_vision/multi_stream_vision.md) · [见智](solutions/edge_vision/seewise.md) |
 | 并行转写多路音频，或整理会议纪要 | [语音智能](solutions/speech/index.md) | [多路语音识别](solutions/speech/multi_stream_asr.md) · [与会](solutions/speech/yumeet.md) |
 | 把扫描件转成可编辑文档，或针对私有资料提问 | [本地知识库](solutions/knowledge_base/index.md) | [File2MD](solutions/knowledge_base/file2md.md) · [知了](solutions/knowledge_base/zenow.md) |

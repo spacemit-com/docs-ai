@@ -6,9 +6,9 @@ sidebar_position: 8
 
 **设置 → 管理 → 安全** 是 Runtime 的安全控制中心，用于管理 Agent 安全模式、工具授权、文件和网络边界、系统调用、DLP 策略与审计。这些设置会影响 Agent 能执行什么操作，修改前请确认自己理解影响范围。
 
-使用条件：页面顶部显示 **securityd 已连接**。显示 **securityd 不可用** 或 **宿主能力未提供** 时，先按[Runtime 管理与监控](index.md)中的说明检查服务，不要直接修改策略。
+使用条件：页面顶部显示 **securityd 已连接**。显示 **securityd 不可用** 或 **宿主能力未提供** 时，先按[运行时管理与监控](index.md)中的说明检查服务，不要直接修改策略。
 
-![Runtime 安全控制中心](../../images/runtime-security.png)
+![Runtime 安全控制中心](../images/runtime-security.png)
 
 ## 选择当前 Agent
 
@@ -113,4 +113,4 @@ DLP 页管理敏感信息的处理方式。每种 PII 类型只有两种动作�
 4. 一次只修改一类设置，保存并验证结果后再继续。
 5. 操作结果不明确时，先刷新或查看审计，不要连续重复提交。
 
-[Runtime 管理与监控](index.md) · [专家](experts.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [专家](experts.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

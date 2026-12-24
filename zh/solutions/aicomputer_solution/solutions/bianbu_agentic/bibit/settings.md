@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 9
 ---
 
 # 设置与权限
@@ -82,7 +82,7 @@ sidebar_position: 8
 
 插件显示 **已启用**，说明它已加载。如果该插件依赖独立服务，还需要对应服务就绪。页面提示服务未连接时，请检查该服务。
 
-Runtime 管理与监控是设置中的另一组页面，入口在侧栏的 **管理** 和 **监控** 分组；Runtime 管理扩展的安装仍在本页的 **扩展** 中完成。详细操作参阅[Runtime 管理与监控](runtime/index.md)。
+Runtime 管理与监控是设置中的另一组页面，入口在侧栏的 **管理** 和 **监控** 分组；Runtime 管理扩展的安装仍在本页的 **扩展** 中完成。详细操作参阅[运行时管理与监控](../runtime/index.md)。
 
 ## 常用快捷键速查
 
@@ -102,4 +102,4 @@ Runtime 管理与监控是设置中的另一组页面，入口在侧栏的 **管
 
 未开启 **兼容 PrtSc** 时，Print 键由桌面系统处理，不会把截图加入 BiBit。可以直接使用 **Super+Shift+S** 发起 BiBit 选区截图。
 
-[快速开始](quickstart.md) · [常见问题](faq.md) · [文档首页](index.md)
+[快速开始](quickstart.md) · [常见问题](faq.md) · [BiBit 用户指南](index.md)

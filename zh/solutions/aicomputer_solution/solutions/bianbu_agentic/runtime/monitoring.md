@@ -8,7 +8,7 @@ sidebar_position: 9
 
 使用条件：Runtime 已连接。页面每 3 秒自动刷新一次；也可以点击右上角的 **刷新** 立即读取。
 
-![Runtime 监控页面](../../images/runtime-monitoring.png)
+![Runtime 监控页面](../images/runtime-monitoring.png)
 
 ## Agent Top
 
@@ -55,4 +55,4 @@ Worker 显示错误时，先记录完整错误并查看 **日志**；不要在�
 - 有页面但没有数据时，确认当前设备已经创建专家、会话或执行任务。刚启动的 Runtime 可能还没有产生记录。
 - 日志为空不等于服务正常；结合 Runtime 状态和实际对话结果判断。
 
-[Runtime 管理与监控](index.md) · [安全](security.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [安全](security.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 ---
 
 # 能力中心
@@ -93,4 +93,4 @@ sidebar_position: 6
 
 这里的 **设置** 是能力中心页面内的页签（不是左侧栏的设置）。上传从已有自定义资源的详情发起；缺少 Key 或资源格式不符合要求时，按提示补齐后再试。
 
-[快速开始](quickstart.md) · [常见问题](faq.md) · [文档首页](index.md)
+[快速开始](quickstart.md) · [常见问题](faq.md) · [BiBit 用户指南](index.md)

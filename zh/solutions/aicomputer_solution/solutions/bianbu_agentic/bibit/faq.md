@@ -1,5 +1,5 @@
 ---
-sidebar_position: 11
+sidebar_position: 10
 ---
 
 # 常见问题
@@ -41,6 +41,6 @@ sidebar_position: 11
 
 ## 相关操作指南
 
-[对话与会话](chat.md) · [文件与资料](files.md) · [快速对话](quick-chat.md) · [能力中心](agent-hub.md) · [记忆](memory.md) · [设置与权限](settings.md) · [Runtime 管理与监控](runtime/index.md)
+[对话与会话](chat.md) · [文件与资料](files.md) · [快速对话](quick-chat.md) · [能力中心](agent-hub.md) · [记忆](memory.md) · [设置与权限](settings.md) · [运行时管理与监控](../runtime/index.md)
 
 [快速开始](quickstart.md) · [BiBit 用户指南](index.md)
