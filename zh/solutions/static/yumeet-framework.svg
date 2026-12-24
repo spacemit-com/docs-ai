@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1768" viewBox="0 0 1800 1768" role="img" aria-labelledby="title desc">
+<title id="title">与会（YuMeet）语音服务架构</title>
+<desc id="desc">与会前端通过接口访问六类语音服务。服务与示例模型上下对应，下层为推理框架和 SpacemiT IME 硬件加速单元。</desc>
+<defs>
+    <filter id="shadow" x="-12%" y="-18%" width="124%" height="145%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#21364D" flood-opacity="0.11"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#65768A"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#3F7FC4"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#CE5962"/>
+    </marker>
+    <style>
+      .page-title { font: 600 52px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #20334A; }
+      .page-subtitle { font: 400 22px "Arial", sans-serif; fill: #738399; letter-spacing: 2px; }
+      .layer-title { font: 600 38px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #34465A; }
+      .number { font: 600 22px "Arial", sans-serif; fill: #FFFFFF; text-anchor: middle;  }
+      .box-title { font: 600 38px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #25394F; text-anchor: middle; }
+      .box-sub { font: 400 32px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #405673; text-anchor: middle; }
+      .legend { font: 400 14px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #8B4C53; }
+      .layer { stroke-width: 1.6; }
+      .box { fill: #FFFFFF; stroke: #8FA0B4; stroke-width: 1.5; filter: url(#shadow); }
+      .blue-box { fill: #FFFFFF; stroke: #74A2D4; stroke-width: 1.6; filter: url(#shadow); }
+      .green-box { fill: #FFFFFF; stroke: #78AE8D; stroke-width: 1.6; filter: url(#shadow); }
+      .gold-box { fill: #FFFFFF; stroke: #D5AA55; stroke-width: 1.6; filter: url(#shadow); }
+      .red-box { fill: #FFFFFF; stroke: #D48B90; stroke-width: 1.6; filter: url(#shadow); }
+      .layer-arrow { fill: none; stroke: #7E8D9E; stroke-width: 2.6; marker-end: url(#arrow); }
+      .source-arrow { fill: none; stroke: #3F7FC4; stroke-width: 2.4; marker-end: url(#arrow-blue); }
+      .network-arrow { fill: none; stroke: #CE5962; stroke-width: 2.4; stroke-dasharray: 9 7; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+<rect width="1800" height="1768" fill="#F7F9FC"/><rect x="30" y="24" width="1740" height="1720" rx="22" fill="#EFF4FA" stroke="#BCC9D8" stroke-width="2"/>
+<text x="900" y="88" class="page-title" text-anchor="middle">与会（YuMeet）语音服务架构</text>
+<text x="900" y="126" class="page-subtitle" text-anchor="middle">YUMEET · AI SPEECH SERVER   ·   SPACEMIT K3</text>
+<g id="layer-1" transform="translate(65 156)">
+<rect width="1670" height="206" rx="16" fill="#EEE7F7" stroke="#B9A1D5" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#8868B0"/>
+<text x="50" y="51" class="number" text-anchor="middle">01</text>
+<text x="94" y="56" class="layer-title">应用层</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="30" fill="#405673">与会前端 · Vue 3 + TypeScript</text>
+<rect x="30" y="82" width="795" height="96" class="box" rx="12" style="stroke:#B9A1D5;stroke-width:2"/>
+<text x="427.5" y="142" class="box-title" text-anchor="middle">Tauri 2 桌面应用</text>
+<rect x="845" y="82" width="795" height="96" class="box" rx="12" style="stroke:#B9A1D5;stroke-width:2"/>
+<text x="1242.5" y="142" class="box-title" text-anchor="middle">Web 浏览器</text>
+</g>
+<path class="layer-arrow" d="M900 365 v34"/>
+<g id="layer-2" transform="translate(65 408)">
+<rect width="1670" height="200" rx="16" fill="#E4EFFB" stroke="#8CB3DD" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#4C86C4"/>
+<text x="50" y="51" class="number" text-anchor="middle">02</text>
+<text x="94" y="56" class="layer-title">接口层</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="30" fill="#405673">AI Speech Server</text>
+<rect x="30" y="82" width="523.3333333333334" height="90" class="box" rx="12" style="stroke:#8CB3DD;stroke-width:2"/>
+<text x="291.6666666666667" y="139" class="box-title" text-anchor="middle">HTTP</text>
+<rect x="573.3333333333334" y="82" width="523.3333333333334" height="90" class="box" rx="12" style="stroke:#8CB3DD;stroke-width:2"/>
+<text x="835" y="139" class="box-title" text-anchor="middle">WebSocket</text>
+<rect x="1116.6666666666667" y="82" width="523.3333333333334" height="90" class="box" rx="12" style="stroke:#8CB3DD;stroke-width:2"/>
+<text x="1378.3333333333335" y="139" class="box-title" text-anchor="middle">Source</text>
+</g>
+<path class="layer-arrow" d="M900 611 v34"/>
+<g id="layer-3" transform="translate(65 654)">
+<rect width="1670" height="242" rx="16" fill="#E5F3E9" stroke="#8FC39E" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#5A9A70"/>
+<text x="50" y="51" class="number" text-anchor="middle">03</text>
+<text x="94" y="56" class="layer-title">语音服务层</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="30" fill="#405673"></text>
+<rect x="30" y="82" width="251.66666666666666" height="132" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="155.83333333333331" y="136.5" class="box-title" text-anchor="middle">VAD</text>
+<text x="155.83333333333331" y="181.5" class="box-sub" text-anchor="middle">语音活动检测</text>
+<rect x="301.66666666666663" y="82" width="251.66666666666666" height="132" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="427.49999999999994" y="136.5" class="box-title" text-anchor="middle">ASR</text>
+<text x="427.49999999999994" y="181.5" class="box-sub" text-anchor="middle">语音识别</text>
+<rect x="573.3333333333333" y="82" width="251.66666666666666" height="132" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="699.1666666666666" y="136.5" class="box-title" text-anchor="middle">TTS</text>
+<text x="699.1666666666666" y="181.5" class="box-sub" text-anchor="middle">语音合成</text>
+<rect x="844.9999999999999" y="82" width="251.66666666666666" height="132" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="970.8333333333333" y="136.5" class="box-title" text-anchor="middle">KWS</text>
+<text x="970.8333333333333" y="181.5" class="box-sub" text-anchor="middle">关键词检测</text>
+<rect x="1116.6666666666665" y="82" width="251.66666666666666" height="132" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="1242.4999999999998" y="136.5" class="box-title" text-anchor="middle">Translation</text>
+<text x="1242.4999999999998" y="181.5" class="box-sub" text-anchor="middle">机器翻译</text>
+<rect x="1388.333333333333" y="82" width="251.66666666666666" height="132" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="1514.1666666666663" y="136.5" class="box-title" text-anchor="middle">Diarization</text>
+<text x="1514.1666666666663" y="181.5" class="box-sub" text-anchor="middle">说话人分离</text>
+</g>
+<path class="layer-arrow" d="M900 899 v34"/>
+<g id="layer-4" transform="translate(65 942)">
+<rect width="1670" height="280" rx="16" fill="#FFF2D5" stroke="#E1B856" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#D39A2E"/>
+<text x="50" y="51" class="number" text-anchor="middle">04</text>
+<text x="94" y="56" class="layer-title">模型引擎层</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="30" fill="#405673">各类语音服务的示例模型</text>
+<rect x="30" y="82" width="251.66666666666666" height="170" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="155.83333333333331" y="132" class="box-title" text-anchor="middle">VAD</text>
+<text x="155.83333333333331" y="177" class="box-sub" text-anchor="middle">Silero</text>
+<text x="155.83333333333331" y="221" class="box-sub" text-anchor="middle">TEN</text>
+<rect x="301.66666666666663" y="82" width="251.66666666666666" height="170" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="427.49999999999994" y="132" class="box-title" text-anchor="middle">ASR</text>
+<text x="427.49999999999994" y="177" class="box-sub" text-anchor="middle">SenseVoice</text>
+<text x="427.49999999999994" y="221" class="box-sub" text-anchor="middle">Qwen3-ASR</text>
+<rect x="573.3333333333333" y="82" width="251.66666666666666" height="170" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="699.1666666666666" y="132" class="box-title" text-anchor="middle">TTS</text>
+<text x="699.1666666666666" y="199" class="box-sub" text-anchor="middle">Matcha</text>
+<rect x="844.9999999999999" y="82" width="251.66666666666666" height="170" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="970.8333333333333" y="132" class="box-title" text-anchor="middle">KWS</text>
+<text x="970.8333333333333" y="199" class="box-sub" text-anchor="middle">Sherpa KWS</text>
+<rect x="1116.6666666666665" y="82" width="251.66666666666666" height="170" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="1242.4999999999998" y="132" class="box-title" text-anchor="middle">Translation</text>
+<text x="1242.4999999999998" y="177" class="box-sub" text-anchor="middle">Marian</text>
+<text x="1242.4999999999998" y="221" class="box-sub" text-anchor="middle">HY-MT-1.5</text>
+<rect x="1388.333333333333" y="82" width="251.66666666666666" height="170" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="1514.1666666666663" y="132" class="box-title" text-anchor="middle">Diarization</text>
+<text x="1514.1666666666663" y="199" class="box-sub" text-anchor="middle">3D-Speaker</text>
+</g>
+<path class="layer-arrow" d="M900 1225 v34"/>
+<g id="layer-5" transform="translate(65 1268)">
+<rect width="1670" height="200" rx="16" fill="#FFE9D5" stroke="#E3A263" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#D98139"/>
+<text x="50" y="51" class="number" text-anchor="middle">05</text>
+<text x="94" y="56" class="layer-title">推理框架层</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="30" fill="#405673"></text>
+<rect x="30" y="82" width="523.3333333333334" height="90" class="box" rx="12" style="stroke:#E3A263;stroke-width:2"/>
+<text x="291.6666666666667" y="139" class="box-title" text-anchor="middle">llama.cpp</text>
+<rect x="573.3333333333334" y="82" width="523.3333333333334" height="90" class="box" rx="12" style="stroke:#E3A263;stroke-width:2"/>
+<text x="835" y="139" class="box-title" text-anchor="middle">ONNX Runtime</text>
+<rect x="1116.6666666666667" y="82" width="523.3333333333334" height="90" class="box" rx="12" style="stroke:#E3A263;stroke-width:2"/>
+<text x="1378.3333333333335" y="139" class="box-title" text-anchor="middle">sherpa-onnx</text>
+</g>
+<path class="layer-arrow" d="M900 1471 v34"/>
+<g id="layer-6" transform="translate(65 1514)">
+<rect width="1670" height="200" rx="16" fill="#F9DDDE" stroke="#D98C90" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#C96167"/>
+<text x="50" y="51" class="number" text-anchor="middle">06</text>
+<text x="94" y="56" class="layer-title">硬件加速层</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="30" fill="#405673">SpacemiT K3</text>
+<rect x="30" y="82" width="1610" height="90" class="box" rx="12" style="stroke:#D98C90;stroke-width:2"/>
+<text x="835" y="139" class="box-title" text-anchor="middle">SpacemiT IME</text>
+</g>
+</svg>

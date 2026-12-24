@@ -41,7 +41,7 @@ sidebar_position: 2
 
 ### 系统架构图
 
-![启动应用](../../../static/yumeet-framework.png)
+![与会语音服务架构图](../../../static/yumeet-framework.png)
 
 
 ### 工作流程
