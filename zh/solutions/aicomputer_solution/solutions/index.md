@@ -5,7 +5,7 @@ sidebar_position: 1
 
 # 解决方案
 
-- [Agent Harness](agent_harness/index.md)　为个人助理和数字员工配置运行环境、权限与记忆。
+- [Bianbu Agentic](bianbu_agentic/index.md)　为个人助理和数字员工配置运行环境、权限与记忆。
 - [边缘视觉智能](edge_vision/index.md)　实时检测多路画面，或用自然语言回查历史录像。
 - [语音智能](speech/index.md)　并行转写多路音频，或整理带有发言人信息的会议纪要。
 - [本地知识库](knowledge_base/index.md)　提取文档内容，或基于私有资料进行检索和问答。

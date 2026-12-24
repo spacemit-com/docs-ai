@@ -8,7 +8,7 @@ sidebar_position: 6
 
 使用条件：Runtime 已连接，并且设备可以运行 MCP 所需的命令和依赖。
 
-![Runtime MCP 管理页面](../../images/runtime-mcp.png)
+![Runtime MCP 管理页面](../images/runtime-mcp.png)
 
 ## 安装或更新 MCP Server
 
@@ -53,4 +53,4 @@ sidebar_position: 6
 - 安装、更新和卸载完成后如果页面没有更新，先刷新读取实际状态，不要立即重复安装。
 - MCP Server 显示 **就绪** 代表连接成功，不代表它提供的每个工具都适合当前专家；仍需在专家配置中选择。
 
-[Runtime 管理与监控](index.md) · [插件](plugins.md) · [专家](experts.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [插件](plugins.md) · [专家](experts.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

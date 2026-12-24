@@ -8,7 +8,7 @@ sidebar_position: 3
 
 使用条件：Runtime 已连接，并且 AI Gateway 或 Bibit Intent 服务可访问。页面显示 **本地模型状态不可用** 时，按提示检查对应服务后点击 **重试**。
 
-![Runtime 本地模型状态](../../images/runtime-models.png)
+![Runtime 本地模型状态](../images/runtime-models.png)
 
 ## 页面内容
 
@@ -36,4 +36,4 @@ sidebar_position: 3
 
 本地模型由设备上的 AI Gateway 统一管理，BiBit 不会因为打开这个页面而下载模型。页面上的模型名称、位置和进度来自 Runtime 转述，实际可用性以 AI Gateway 和对话结果为准。
 
-[Runtime 管理与监控](index.md) · [专家](experts.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [专家](experts.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

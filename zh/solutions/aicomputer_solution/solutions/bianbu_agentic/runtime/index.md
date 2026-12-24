@@ -1,9 +1,9 @@
 ---
-title: Runtime 管理与监控
-sidebar_position: 10
+title: 运行时管理与监控
+sidebar_position: 2
 ---
 
-# Runtime 管理与监控
+# 运行时管理与监控
 
 <a id="top"></a>
 
@@ -15,7 +15,7 @@ Runtime（运行时）是 BiBit 背后负责执行任务的部分：它理解你
 2. 点击需要的页面。每个页面直接在右侧显示，不会离开 BiBit 的设置界面。
 3. 查看页面顶部的连接状态。出现 **Runtime 已连接** 后，再执行读取或修改操作。
 
-![BiBit 设置中的 Runtime 管理与监控入口](../../images/runtime-overview.png)
+![BiBit 设置中的 Runtime 管理与监控入口](../images/runtime-overview.png)
 
 **如果没有“管理”或“监控”分组：** 当前设备可能没有安装或启用 Runtime 管理扩展。先到 **设置 → 扩展** 查看状态，安装或启用后按提示重启 BiBit。这些页面管理的是 Runtime 的高级设置；Agent Hub 的 **能力中心** 和普通扩展安装仍在各自的入口完成。
 
@@ -42,19 +42,4 @@ Runtime（运行时）是 BiBit 背后负责执行任务的部分：它理解你
 - **操作超时不等于没有执行。** MCP、插件和目录变更可能需要较长时间；出现超时或“结果待确认”时，先刷新页面读取实际状态，再决定是否重试。
 - **安全页面面向需要调整策略的使用者。** 不确定某项设置的作用时，先保持默认值，或到开发者社区确认后再修改。
 
-[快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
-
-## 相关文档
-
-- [专家](experts.md)
-- [模型列表](providers.md)
-- [本地模型](models.md)
-- [工具](tools.md)
-- [技能](skills.md)
-- [MCP](mcp.md)
-- [插件](plugins.md)
-- [安全](security.md)
-- [Runtime 监控](monitoring.md)
-
-[Runtime 管理与监控](#top)
-[BiBit 用户指南](../index.md)
+[快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

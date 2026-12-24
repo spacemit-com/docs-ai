@@ -41,7 +41,7 @@ sidebar_position: 1
     - [典型机器人场景](../solutions/airobot_solution_list.md) 
 - [AI Computer 解决方案汇总](../solutions/aicomputer_solution/index.md)
     - [解决方案](../solutions/aicomputer_solution/solutions/index.md)
-        - [Agent Harness](../solutions/aicomputer_solution/solutions/agent_harness/index.md)
+        - [Bianbu Agentic](../solutions/aicomputer_solution/solutions/bianbu_agentic/index.md)
         - [边缘视觉智能](../solutions/aicomputer_solution/solutions/edge_vision/index.md)
         - [语音智能](../solutions/aicomputer_solution/solutions/speech/index.md)
         - [本地知识库](../solutions/aicomputer_solution/solutions/knowledge_base/index.md)

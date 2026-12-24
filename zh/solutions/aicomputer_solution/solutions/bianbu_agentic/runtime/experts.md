@@ -8,9 +8,9 @@ sidebar_position: 1
 
 在本页创建的专家使用[模型列表](providers.md)中的当前模型。已固定服务商和模型的专家仍使用其配置。BiBit 仍需先选中全局模型，才能发送新的 Runtime 对话消息。
 
-使用条件：Runtime 已连接。页面顶部显示 **Runtime 不可用** 或 **宿主能力未提供** 时，先按[Runtime 管理与监控](index.md)中的说明检查扩展和服务状态。
+使用条件：Runtime 已连接。页面顶部显示 **Runtime 不可用** 或 **宿主能力未提供** 时，先按[运行时管理与监控](index.md)中的说明检查扩展和服务状态。
 
-![专家卡片标注：专家名称与简介、已启用能力数量](../../images/runtime-experts.png)
+![专家卡片标注：专家名称与简介、已启用能力数量](../images/runtime-experts.png)
 
 图：绿色标注分别指出专家名称与简介，以及已启用的工具、技能、插件和 MCP 数量。
 
@@ -41,7 +41,7 @@ sidebar_position: 1
 4. 在 **工具**、**技能**、**插件**、**MCP** 中勾选该专家可以使用的能力。标记为 **默认能力，所有专家固定启用** 或 **专家私有能力，不可取消** 的条目是灰色的，不能取消——前者由 Runtime 配置强制启用，后者属于这个专家自己的资源包。插件提供的技能和 MCP 只列在插件栏，勾选插件即启用其全部成员。
 5. 点击 **保存**，等待保存成功提示。当前正在运行的任务不受影响。
 
-![创建或编辑专家的配置窗口](../../images/runtime-expert-editor.png)
+![创建或编辑专家的配置窗口](../images/runtime-expert-editor.png)
 
 **预期结果：** 专家出现在列表中，卡片显示能力数量，并且可以点击 **使用专家** 新建会话。
 
@@ -61,4 +61,4 @@ sidebar_position: 1
 
 专家页只负责名称、头像、简介、Soul 和能力选择。全局模型由[模型列表](providers.md)统一配置；工具是否允许调用、文件能访问哪些路径、网络是否放行等安全策略，统一在[安全](security.md)页面维护，不会因为编辑专家而自动放宽。
 
-[Runtime 管理与监控](index.md) · [模型列表](providers.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [模型列表](providers.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

@@ -8,7 +8,7 @@ sidebar_position: 5
 
 使用条件：Runtime 已连接。
 
-![Runtime 技能目录](../../images/runtime-skills.png)
+![Runtime 技能目录](../images/runtime-skills.png)
 
 ## 查看技能
 
@@ -36,4 +36,4 @@ sidebar_position: 5
 
 聊天输入区的 **临时使用技能** 只对下一条消息生效；本页和专家配置决定的是专家长期可用的技能范围。需要一次性使用某个技能时，优先使用输入区的临时技能；需要长期改变专家能力时，再编辑专家配置。
 
-[Runtime 管理与监控](index.md) · [专家](experts.md) · [工具](tools.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [专家](experts.md) · [工具](tools.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

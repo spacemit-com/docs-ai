@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 4
 ---
 
 # 文件与资料
@@ -93,4 +93,4 @@ sidebar_position: 5
 
 没有找到资料时，可换关键词、缩小问题范围，或改为一般问答。知识库参考资料不一定有独立开关，该入口并非所有版本和会话都提供。
 
-[快速开始](quickstart.md) · [常见问题](faq.md) · [文档首页](index.md)
+[快速开始](quickstart.md) · [常见问题](faq.md) · [BiBit 用户指南](index.md)

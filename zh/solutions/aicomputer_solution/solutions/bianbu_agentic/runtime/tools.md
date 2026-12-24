@@ -8,7 +8,7 @@ sidebar_position: 4
 
 使用条件：Runtime 已连接。
 
-![Runtime 工具目录](../../images/runtime-tools.png)
+![Runtime 工具目录](../images/runtime-tools.png)
 
 ## 看懂工具卡片
 
@@ -38,6 +38,6 @@ sidebar_position: 4
 
 ## 与本地工具列表的区别
 
-[BiBit 本地工具列表](../tools.md) 说明的是用户一句话操作设备时可能使用的本地工具；本页展示的是 Agent 运行时提供给专家的工具目录。两者可能名称相近，但用途和管理入口不同。要调整某个专家能不能使用工具，请编辑专家配置，而不是在本页点击启用。
+[BiBit 本地工具列表](../bibit/tools.md) 说明的是用户一句话操作设备时可能使用的本地工具；本页展示的是 Agent 运行时提供给专家的工具目录。两者可能名称相近，但用途和管理入口不同。要调整某个专家能不能使用工具，请编辑专家配置，而不是在本页点击启用。
 
-[Runtime 管理与监控](index.md) · [专家](experts.md) · [技能](skills.md) · [快速开始](../quickstart.md) · [常见问题](../faq.md) · [文档首页](../index.md)
+[运行时管理与监控](index.md) · [专家](experts.md) · [技能](skills.md) · [快速开始](../bibit/quickstart.md) · [常见问题](../bibit/faq.md) · [BiBit 用户指南](../bibit/index.md)

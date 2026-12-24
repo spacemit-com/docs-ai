@@ -5,11 +5,16 @@ sidebar_position: 1
 
 # Bianbu Agentic
 
-**Bianbu Agentic** 是进迭时空面向 SpacemiT K 系列 RISC-V 处理器开发的智能体操作系统（Agent OS）。它为智能体提供运行时、权限管理、记忆和本地检索能力。**BiBit** 是运行在 Bianbu Agentic 上的原生智能体，用户可以通过它完成桌面操作和开发任务。
+**Bianbu Agentic** 是进迭时空面向 SpacemiT K 系列 RISC-V 处理器开发的智能体操作系统（Agent OS），为个人助理、数字员工和行业智能体提供任务调度、权限管理、记忆和本地检索能力。**BiBit** 是运行在 Bianbu Agentic 上的原生智能体，用户可以通过它完成桌面操作和开发任务。
 
-## 1. Bianbu Agentic 的主要能力
+| 你想做什么 | 阅读入口 |
+| --- | --- |
+| 安装 BiBit、开始对话或查找文件 | [BiBit 用户指南](bibit/index.md) |
+| 配置模型和工具、管理安全策略或查看日志 | [运行时管理与监控](runtime/index.md) |
 
-- **任务执行**：识别用户意图，调度模型和工具，并管理会话与任务状态。
+## 1. 主要能力
+
+- **任务执行**：识别用户意图，调度模型和工具，管理会话与任务状态，并支持异常恢复。
 - **权限管理**：按智能体配置工具权限和文件访问范围，对敏感操作请求用户确认。
 - **应用开发**：开发者可以通过声明文件定义智能体，复用系统提供的记忆、检索和桌面交互能力。
 
@@ -30,7 +35,7 @@ Bianbu Agentic 按职责自上而下分成六层：应用、运行时、能力�
 | 层级 | 职责 | 主要组件 |
 | --- | --- | --- |
 | 应用 · Agent | 运行在 Agent OS 上的应用。开发者可复用系统服务和技能（Skill）开发智能体 | BiBit、知识问答 Agent、开发调试 Agent、个人记忆 Agent |
-| 运行时 · Harness | 管理智能体的生命周期和会话事件流，调度模型、工具和插件，统一执行安全策略与沙箱隔离 | bianbu-agent-runtime、bianbu-agent-security |
+| 运行时 · Runtime | 管理智能体的生命周期和会话事件流，调度模型、工具和插件，统一执行安全策略与沙箱隔离 | bianbu-agent-runtime、bianbu-agent-security |
 | 记忆子系统 | 独立守护进程，按账号、Agent、记忆空间建立命名空间，多 Agent 数据互不可见；分 L1 会话、L2 工作、L3 长期记忆 | bianbu-agent-memory |
 | 能力服务 · Services | 把底层能力包装成用户可感知的服务：意图理解与任务编排、本地知识检索；当前主要面向 Bianbu LXQt 桌面 | bibit-intent、bibit-filesearch |
 | 资源与工具 · Tooling | 支持从开放技能库安装技能，统一管理技能、插件、MCP 服务和专家 | bianbu-skill、agent-power-manager |
@@ -42,7 +47,7 @@ Bianbu Agentic 按职责自上而下分成六层：应用、运行时、能力�
 #### 2.2.1 端云协同：充分复用本地算力
 
 - **本地处理**：支持在设备上执行系统控制和文件检索等操作。所需模型和服务已在本地就绪时，相关操作可离线完成。
-- **云端处理**：复杂分析和专业问答可调用云端模型。发送文件或截图前，请确认内容适合上传。详见[意图识别](user_guide/intent.md)和[文件与资料](user_guide/files.md)。
+- **云端处理**：复杂分析和专业问答可调用云端模型。发送文件或截图前，请确认内容适合上传。详见[意图识别](bibit/intent.md)和[文件与资料](bibit/files.md)。
 - **K3 算力底座**：RISC-V CPU + AI 融合算力，统一内存，低时延运行 LLM / ASR / OCR。
 
 #### 2.2.2 安全模型：纵深防御
@@ -55,7 +60,7 @@ Bianbu Agentic 按职责自上而下分成六层：应用、运行时、能力�
 
 #### 2.2.3 运行时与模型调度
 
-Harness 编排 / Runtime 运行时 / Model 模型层三层解耦，可独立升级与替换。
+任务编排、运行时和模型服务分层实现，各层可独立升级或替换。
 
 - **生命周期**：启动、暂停、恢复、停止秒级调度，资源可控。
 - **崩溃恢复**：Checkpoint 快照恢复，支持长时连续运行。
@@ -74,6 +79,8 @@ Harness 编排 / Runtime 运行时 / Model 模型层三层解耦，可独立升�
 ## 3. 源码下载与构建
 
 ### 3.1 获取主仓源码
+
+[Bianbu Agentic 源码仓库](https://github.com/spacemit-com/bianbu-agentic)
 
 推荐递归克隆，一条命令把所有组件一起拉下来：
 
@@ -148,9 +155,9 @@ make update        # 把子模块快进到本仓库记录的提交
 
 构建与出包由各组件的 `debian/rules`、CI 和 Bianbu 镜像流水线完成，产物按 Debian 包名（例如 `bianbu-agent-securityd`、`bianbu-agent-runtime`）进入系统镜像。目标硬件方面，`bianbu-agent-runtime` 目前支持 SpacemiT K3（riscv64）；`bibit-voice`、`lxqt-schedule` 面向 K3 / Bianbu Desktop；纯前端插件与 `bianbu-skill` 与架构无关。
 
-在 K3 的 Bianbu LXQt 桌面环境中，请按 [BiBit 快速开始](user_guide/quickstart.md) 更新软件包索引并安装 `bi-bit`。无需为此执行全系统升级。
+在 K3 的 Bianbu LXQt 桌面环境中，请按 [BiBit 快速开始](bibit/quickstart.md) 更新软件包索引并安装 `bi-bit`。无需为此执行全系统升级。
 
-首次安装会自动下载本地模型。之后按需添加云端大模型的 API Key，配置方法见 [模型 Provider 配置指南](user_guide/runtime/providers.md)。
+首次安装会自动下载本地模型。之后按需添加云端大模型的 API Key，配置方法见 [模型 Provider 配置指南](runtime/providers.md)。
 
 ---
 
@@ -231,4 +238,4 @@ BiBit 自上而下构建于统一的技术底座之上：窗口、托盘、快�
 
 ---
 
-完整安装与使用说明见 [BiBit 用户指南](user_guide/index.md)，也可从[快速开始](user_guide/quickstart.md)进入。
+完整安装与使用说明见 [BiBit 用户指南](bibit/index.md)，也可从[快速开始](bibit/quickstart.md)进入。

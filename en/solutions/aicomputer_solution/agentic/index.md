@@ -21,7 +21,7 @@ Bianbu Agentic provides a system of capabilities for Agents, built around **secu
 
 Why we are building an Agent OS:
 
-- **An ecosystem gap:** Agent Harnesses and Runtimes are currently packaged inside individual applications, while desktop and mobile operating systems are also evolving toward Agent OS models. The RISC-V ecosystem still needs a practical on-device Agent foundation that makes capabilities reusable, user experiences consistent, and the ecosystem extensible.
+- **An ecosystem gap:** Agent orchestration and runtime components are currently packaged inside individual applications, while desktop and mobile operating systems are also evolving toward Agent OS models. The RISC-V ecosystem still needs a practical on-device Agent foundation that makes capabilities reusable, user experiences consistent, and the ecosystem extensible.
 - **Technical exploration:** On-device Agents are a key application for SpacemiT AI CPUs. By building an Agent OS, we can optimize on-device inference, model concurrency, memory scheduling, and hardware/software coordination, turning chip capabilities into experiences users can feel—not just numbers on a spec sheet.
 - **Real-world adoption:** We want to give developers and users an open-source Agent Runtime foundation that can be reused, referenced, and deployed across scenarios. Developers can define an Agent declaratively and focus on business logic.
 

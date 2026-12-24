@@ -1,5 +1,5 @@
 ---
-sidebar_position: 7
+sidebar_position: 8
 ---
 
 # 记忆
@@ -47,4 +47,4 @@ sidebar_position: 7
 
 对话摘要用于帮助 BiBit 衔接近期交流，默认保存 7 天，不受上述保留时长设置影响。
 
-[快速开始](quickstart.md) · [常见问题](faq.md) · [文档首页](index.md)
+[快速开始](quickstart.md) · [常见问题](faq.md) · [BiBit 用户指南](index.md)
