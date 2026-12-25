@@ -11,7 +11,7 @@ sidebar_position: 5
 
 **功能特性**
 
-![AI NAS 产品形态示意图](../../../static/aicomputer_solution/ai_nas_product.svg)
+![AI NAS 产品形态示意图](../../../static/aicomputer_solution/ai_nas_product.png)
 
 - 图像智能（分类 / 人脸 / 以图搜图）+ 视频智能（场景切割 / 摘要 / 目标检测告警）
 - 文档智能（OCR / PDF·Office 解析 / 全文检索）+ 本地问答（RAG + 多轮对话）+ 模型管理
