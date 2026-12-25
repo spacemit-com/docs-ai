@@ -21,7 +21,7 @@ AI Computer 基于进迭时空 K 系列 RISC-V AI CPU。开发者可以按任务
 
 ## 整体架构
 
-![AI Computer 整体架构：K 系列芯片、AI Infra 软件栈、Bianbu Agentic 与功能 SDK、场景解决方案](images/architecture.png)
+![AI Computer 整体架构：场景方案层、功能 SDK 层、Agent OS 与 AI Infra 软件层](images/architecture.svg)
 
 | 层次 | 核心能力 |
 | --- | --- |
