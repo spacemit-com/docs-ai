@@ -9,11 +9,9 @@ sidebar_position: 6
 
 **方案概述**　数字人（Avatar）以录音或合成语音为输入，通过人物专属模型生成与语音对应的口型，再将人物画面和语音合成为视频。视频生成在 SpacemiT K3 本地完成。
 
-## 产品形态
-
-![数字人产品形态示意图](../../images/digital_human_product.svg)
-
 **功能特性**
+
+![数字人产品形态示意图](../../../static/aicomputer_solution/digital_human_product.svg)
 
 - 内置“函姐”和“进迭小哥”两个人物，各有配套的口型模型和 750 帧画面素材，下载后即可使用。
 - 使用 SpacemiT EP 加速口型生成，使用硬件编码器输出视频。在 K3 Bianbu 上的渲染速度约为 29 FPS，高于输出视频的 25 FPS。
