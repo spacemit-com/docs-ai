@@ -9,6 +9,10 @@ sidebar_position: 4
 
 **方案概述**　把知识检索与文档解析放到设备端完成：知识侧用 RAG 链路做本地问答，文档侧用多模态解析把 PDF / Office / 图片转成可编辑 Markdown。
 
+## 产品形态
+
+![本地知识库产品形态示意图](../../images/knowledge_base_product.svg)
+
 **功能特性**
 
 - 本地多模型：LLM / Embed / Rerank 三类同时运行，RAG 全链路 + 多轮对话
