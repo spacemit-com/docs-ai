@@ -11,7 +11,7 @@ sidebar_position: 4
 
 **功能特性**
 
-![本地知识库产品形态示意图](../../../static/aicomputer_solution/knowledge_base_product.svg)
+![本地知识库产品形态示意图](../../../static/aicomputer_solution/knowledge_base_product.png)
 
 - 本地多模型：LLM / Embed / Rerank 三类同时运行，RAG 全链路 + 多轮对话
 - MinerU 版面 / OCR / 公式 / 表格 / 流程图解析

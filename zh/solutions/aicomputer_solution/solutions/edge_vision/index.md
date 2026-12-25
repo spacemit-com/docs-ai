@@ -11,7 +11,7 @@ sidebar_position: 2
 
 **功能特性**
 
-![边缘视觉智能产品形态示意图](../../../static/aicomputer_solution/edge_vision_product.svg)
+![边缘视觉智能产品形态示意图](../../../static/aicomputer_solution/edge_vision_product.png)
 
 - 4 / 9 / 12 路视频并发，VPU 硬件解码 + GPU OpenCL 前处理
 - 覆盖检测 / 人脸 / 手势 / 火焰 / 姿态 / 实例分割等多视觉特征

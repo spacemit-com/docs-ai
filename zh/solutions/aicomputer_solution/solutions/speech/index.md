@@ -11,7 +11,7 @@ sidebar_position: 3
 
 **功能特性**
 
-![语音智能产品形态示意图](../../../static/aicomputer_solution/speech_product.svg)
+![语音智能产品形态示意图](../../../static/aicomputer_solution/speech_product.png)
 
 - 1～8 路任意并发，进程级隔离；在线 Zipformer + 离线 Qwen3-ASR 两级识别
 - 目标：在线帧时延约 50 ms、离线 RTF ≤ 0.4

@@ -11,7 +11,7 @@ sidebar_position: 6
 
 **功能特性**
 
-![数字人产品形态示意图](../../../static/aicomputer_solution/digital_human_product.svg)
+![数字人产品形态示意图](../../../static/aicomputer_solution/digital_human_product.png)
 
 - 内置“函姐”和“进迭小哥”两个人物，各有配套的口型模型和 750 帧画面素材，下载后即可使用。
 - 使用 SpacemiT EP 加速口型生成，使用硬件编码器输出视频。在 K3 Bianbu 上的渲染速度约为 29 FPS，高于输出视频的 25 FPS。
