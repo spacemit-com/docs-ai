@@ -9,11 +9,9 @@ sidebar_position: 2
 
 **方案概述**　在端侧完成视频解码、前处理与目标识别，多路并发、低时延、数据不出端；CPU / VPU / GPU / AI 多种算力引擎协同，覆盖 CV、VLM 及 CV+VLM 组合应用。
 
-## 产品形态
-
-![边缘视觉智能产品形态示意图](../../images/edge_vision_product.svg)
-
 **功能特性**
+
+![边缘视觉智能产品形态示意图](../../../static/aicomputer_solution/edge_vision_product.svg)
 
 - 4 / 9 / 12 路视频并发，VPU 硬件解码 + GPU OpenCL 前处理
 - 覆盖检测 / 人脸 / 手势 / 火焰 / 姿态 / 实例分割等多视觉特征

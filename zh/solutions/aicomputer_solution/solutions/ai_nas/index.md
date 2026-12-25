@@ -9,11 +9,9 @@ sidebar_position: 5
 
 **方案概述**　在传统 NAS 上融合本地 AI 推理能力，数据留在本地即可具备图像识别、视频分析、文档解析与多模态问答，兼顾隐私保护与低延迟响应。
 
-## 产品形态
-
-![AI NAS 产品形态示意图](../../images/ai_nas_product.svg)
-
 **功能特性**
+
+![AI NAS 产品形态示意图](../../../static/aicomputer_solution/ai_nas_product.svg)
 
 - 图像智能（分类 / 人脸 / 以图搜图）+ 视频智能（场景切割 / 摘要 / 目标检测告警）
 - 文档智能（OCR / PDF·Office 解析 / 全文检索）+ 本地问答（RAG + 多轮对话）+ 模型管理
