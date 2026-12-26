@@ -4,88 +4,44 @@ sidebar_position: 2
 
 # AI Computer Solution Overview
 
-## Bianbu Agentic
+AI Computer is powered by SpacemiT K-series RISC-V AI CPUs. Developers can choose an edge solution for a specific task, try an agent application, or evaluate K3 inference performance online.
 
-**Bianbu Agentic** is an agent operating system based on SpacemiT K-series chips, providing a foundation for agents to run effectively, reliably, and securely.
+## System Architecture
 
-- [Bianbu Agentic](agentic/index.md)
+![AI Computer architecture showing scenario solutions, SDKs, Agent OS, AI Infra, and chip compute](images/architecture.svg)
 
-## AI NAS
+| Layer | Core capabilities |
+| --- | --- |
+| Scenario solutions | Vision analytics, speech interaction, local knowledge bases, AI NAS, and digital humans. |
+| [Bianbu Agentic](agentic/index.md) and AI SDK | Manage agent tasks, memory, and permissions, and provide model and tool invocation APIs. |
+| AI Infra | Manage models and schedule inference engines. |
+| Chip compute | K-series RISC-V AI CPUs provide compute and multimedia processing. |
 
-**AI NAS (AI Network Attached Storage)** is a new type of storage device that combines traditional NAS storage functionality with local AI inference capabilities.
+## Solutions and Application Demos
 
-- [AI NAS](ainas.md)
+### Scenario and Platform Solutions
 
-## Other Demos
+[Browse all solutions](solutions/index.md)
 
-### Zenow
+| Scenario | Solution | Related examples and developer guides |
+| --- | --- | --- |
+| Personal assistants, digital employees, and industry agents that need a reusable runtime on-device, with controlled data and manageable security | [Bianbu Agentic](agentic/index.md) | [BiBit quick start](agentic/user_guide/quickstart.md) |
+| Smart campuses, traffic monitoring, retail analytics, and industrial inspection need real-time analysis of multiple cameras while avoiding cloud bandwidth costs and privacy risks | [Edge Vision Intelligence](solutions/edge_vision/index.md) | [Multi-stream video analysis](multi_stream_vision.md) · [Seewise](seewise.md) |
+| Customer service, meeting transcription, and speech quality inspection need low-latency transcription across multiple streams while keeping audio on-device | [Speech Intelligence](solutions/speech/index.md) | [Multi-stream ASR](multi_stream_asr.md) · [Yumeet](yumeet.md) |
+| Private knowledge Q&A and document digitization need on-device retrieval, Q&A, and document processing with privacy and usability | [Local Knowledge Base](solutions/knowledge_base/index.md) | [File2MD](file2md.md) · [Zenow](zenow.md) |
+| Home and small-office private data hubs need storage that can understand images, videos, and documents locally and answer questions | [AI NAS](solutions/ai_nas/index.md) | [AI NAS developer guide](ainas.md) |
+| Exhibitions, showrooms, and store counters need a tangible AI character that can converse and be interrupted | [Digital Human](solutions/digital_human/index.md) | [Avatar component source](https://github.com/spacemit-com/model-zoo-avatar) |
 
-**Zenow** is a locally-run AI knowledge assistant desktop application. It supports multi-model management, intelligent conversation, knowledge base Q&A, and voice read-aloud.
+### Standalone Application Demos
 
-- [Zenow](zenow.md)
+[Browse the application demos below](#standalone-application-demos)
 
-### Yumeet
+| Scenario | Application category | Guides |
+| --- | --- | --- |
+| Try popular third-party AI applications adapted for RISC-V | AI Agent applications | [Claude Code](claude.md) · [OpenClaw](openclaw.md) · [Hermes](hermes.md) · [DeepSeek Harness](ds_harness.md) |
+| Quickly test and evaluate model inference performance with Model Zoo examples | Other application demos | [SpacemiT AI Lab](ailab.md) |
+| Create and manage digital employees on edge devices | Other application demos | [Agentforce](agentforce.md) |
 
-**Yumeet** is a locally deployed AI meeting assistant desktop application. Audio processing, transcription, translation, and summarization are all performed locally to improve meeting documentation efficiency while protecting private data. Built on a speech pipeline that includes VAD, ASR, diarization, translation, and TTS, together with LLM-based summarization, it supports real-time recording, offline audio import, meeting archiving, and retrieval.
+## Documentation Map
 
-- [Yumeet](yumeet.md)
-
-### File2MD
-
-**File2MD** is a local document-to-Markdown desktop application for K3 systems running Bianbu Desktop. It converts PDFs, Office documents, images, plain text files, and web page URLs into structured Markdown, with original-document preview, conversion history, and downloadable result packages.
-
-- [File2MD](file2md.md)
-
-### Seewise
-
-**Seewise** is an intelligent video search engine that supports local video upload and RTSP camera connectivity. It automatically analyzes video content, enabling rapid retrieval of target video segments through natural language queries.
-
-- [Seewise](seewise.md)
-
-### Agentforce
-
-**Agentforce** is an AI digital employee management platform built on Hermes Agent and OpenClaw. It provides a visual web interface for creating, managing, and interacting with multiple AI digital employees. Each digital employee has an independent personality, memory, and skill set, and can learn autonomously and execute tasks.
-
-- [Agentforce](agentforce.md)
-
-### SpacemiT AI Lab
-
-**SpacemiT AI Lab** is a web-based AI evaluation platform. Cloud-based K3 instances can be requested through the web interface, making it possible to evaluate model inference results and real performance data on the SpacemiT K3 AI CPU online without any hardware preparation, enabling a **zero-configuration, ready-to-use** evaluation experience.
-
-- [SpacemiT AI Lab](ailab.md)
-
-### Claude Code
-
-**Claude Code** is a terminal-based AI coding assistant developed by Anthropic. It can run on the SpacemiT K-series platform to support software development workflows.
-
-- [Claude Code](claude.md)
-
-### OpenClaw
-
-**OpenClaw** is an open-source AI agent developed by Austrian programmer Peter Steinberger and released in November 2025. It can run on the SpacemiT K-series platform.
-
-- [OpenClaw](openclaw.md)
-
-### Hermes
-
-**Hermes** is an open-source autonomous AI agent developed by Nous Research and released as open source in February 2026. It can run on the SpacemiT K-series platform.
-
-- [Hermes](hermes.md)
-
-### DeepSeek Harness
-
-**DeepSeek Harness** is an open-source agent runtime framework from DeepSeek. It provides a web interface that connects to cloud models for code generation, file editing, command execution, and problem fixing.
-
-- [DeepSeek Harness](ds_harness.md)
-
-### Multi-Stream Video Analysis (YOLO Demo)
-
-**Multi-Stream Video Analysis (YOLO Demo)** is a real-time video analytics application. It processes 4, 9, or 12 video streams simultaneously, using the K3 VPU, GPU, and AI inference capabilities for video decoding, image preprocessing, YOLO inference, and result display.
-
-- [Multi-Stream Video Analysis (YOLO Demo)](multi_stream_vision.md)
-
-### Multi-Stream ASR
-
-**Multi-Stream ASR** is a local real-time speech recognition application. It can process 1 to 8 audio streams simultaneously, using a streaming Zipformer for interim text and offline Qwen3-ASR for final transcription, with support for local WAV and microphone input.
-
-- [Multi-Stream ASR](multi_stream_asr.md)
+![AI Computer documentation map showing solution pages and application demos](images/directory.svg)
