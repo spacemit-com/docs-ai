@@ -19,5 +19,5 @@ sidebar_position: 2
 
 **Related demos**
 
-- [Multi-stream video analysis (YOLO)](../../multi_stream_vision.md)
-- [Seewise](../../seewise.md)
+- [Multi-stream video analysis (YOLO)](multi_stream_vision.md)
+- [Seewise](seewise.md)

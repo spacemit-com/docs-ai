@@ -29,11 +29,16 @@ This chapter provides a systematic overview of full-stack AI solutions for key d
   - [Embodied Intelligence Applications](../solutions/airobot_solution_list.md)  
   - [Typical Robot Scenarios](../solutions/airobot_solution_list.md)
 - [AI Computer Solution Overview](../solutions/aicomputer_solution/index.md)
-  - [Zenow](../solutions/aicomputer_solution/zenow.md)
-  - [Yumeet](../solutions/aicomputer_solution/yumeet.md)
-  - [Seewise](../solutions/aicomputer_solution/seewise.md)
-  - [Agentforce](../solutions/aicomputer_solution/agentforce.md)
-  - [SpacemiT AI Lab](../solutions/aicomputer_solution/ailab.md)
+    - [Solutions](../solutions/aicomputer_solution/solutions/index.md)
+        - [Bianbu Agentic](../solutions/aicomputer_solution/solutions/bianbu_agentic/index.md)
+        - [Edge Vision Intelligence](../solutions/aicomputer_solution/solutions/edge_vision/index.md)
+        - [Speech Intelligence](../solutions/aicomputer_solution/solutions/speech/index.md)
+        - [Local Knowledge Base](../solutions/aicomputer_solution/solutions/knowledge_base/index.md)
+        - [AI NAS](../solutions/aicomputer_solution/solutions/ai_nas/index.md)
+        - [Digital Human](../solutions/aicomputer_solution/solutions/digital_human/index.md)
+    - [Application Demos](../solutions/aicomputer_solution/demos/index.md)
+        - [AI Agent Applications](../solutions/aicomputer_solution/demos/ai_agent/index.md)
+        - [Other Application Demos](../solutions/aicomputer_solution/demos/other/index.md)
 
 ## 2. Application Software Stack
 

@@ -19,5 +19,5 @@ sidebar_position: 4
 
 **Related demos**
 
-- [Zenow knowledge assistant](../../zenow.md)
-- [File2MD document parsing](../../file2md.md)
+- [Zenow knowledge assistant](zenow.md)
+- [File2MD document parsing](file2md.md)

@@ -19,5 +19,5 @@ sidebar_position: 3
 
 **Related demos**
 
-- [Multi-stream ASR](../../multi_stream_asr.md)
-- [Yumeet intelligent meeting assistant](../../yumeet.md)
+- [Multi-stream ASR](multi_stream_asr.md)
+- [Yumeet intelligent meeting assistant](yumeet.md)
