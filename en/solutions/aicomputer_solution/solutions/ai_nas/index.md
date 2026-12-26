@@ -19,4 +19,4 @@ sidebar_position: 5
 
 **Related guide**
 
-- [AI NAS developer guide](../../ainas.md)
+- [AI NAS developer guide](ainas.md)

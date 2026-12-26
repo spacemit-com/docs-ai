@@ -19,4 +19,5 @@ sidebar_position: 6
 
 **Related resources**
 
+- [Digital human user guide](user_guide.md)
 - [Avatar component source](https://github.com/spacemit-com/model-zoo-avatar)
