@@ -1,19 +1,19 @@
 ---
-sidebar_position: 8
+sidebar_position: 1
 ---
 
 # SpacemiT AI Lab
 
-**SpacemiT AI Lab** is a web-based AI evaluation platform. A cloud K3 instance can be requested from a browser to evaluate model inference results and real performance data on a SpacemiT K3 AI CPU — **zero configuration, instant access**, and no hardware required.
+**SpacemiT AI Lab** lets you evaluate model inference results and performance on the SpacemiT K3. If you do not have a development board, you can request a cloud K3 instance through a browser.
 
-K3 devices also include a built-in AI Lab desktop application for downloading models and running them locally.
+When using a local K3 device, launch AI Lab from the application menu if it is preinstalled. Otherwise, follow the installation instructions below to configure the local application and gateway.
 
 ## Key Capabilities
 
 - **Cloud hardware access**: Request a cloud K3 instance and run inference directly on real hardware from a browser, with live results and performance metrics.
 - **Vision models**: Object detection, image segmentation, pose estimation, and image classification.
 - **Large language model chat**: Intelligent Q&A and text generation with streaming output.
-- **VisionLanguage Model（VLM）**： Enables image understanding and visual question answering. Users can upload an image and query it in natural language, with analysis results returned via streaming.
+- **Vision-language models (VLMs)**: Upload an image and ask questions in natural language to receive streamed analysis results.
 - **Speech recognition (ASR)**: Audio-to-text transcription with real-time microphone input.
 - **Speech synthesis (TTS)**: Text-to-speech playback.
 - **Voice activity detection (VAD)**: Speech segment detection and boundary splitting.
@@ -25,12 +25,12 @@ K3 devices also include a built-in AI Lab desktop application for downloading mo
 | --------------------- | --------- |
 | K1 Buildroot          | ❌ No        |
 | K1 OpenHarmony        | ❌ No        |
-| K1 Bianbu LXQT/GNOME  | ❌ No        |
+| K1 Bianbu LXQt/GNOME  | ❌ No        |
 | K3 Buildroot          | ❌ No        |
 | K3 OpenHarmony        | ❌ No        |
-| K3 Bianbu LXQT/GNOME  | ✅ Yes       |
+| K3 Bianbu LXQt/GNOME  | ✅ Yes       |
 
-## Architecture
+## Technical Architecture
 
 ### System Architecture Diagram
 
@@ -41,38 +41,38 @@ K3 devices also include a built-in AI Lab desktop application for downloading mo
 - **Desktop framework**: Electron 41 (RISC-V optimized build, K3 local app)
 - **Frontend**: Vanilla JavaScript + HTML5 + CSS3
 - **Backend**: SpacemiT AI Gateway (port 18790)
-- **Model inference**: ONNX Runtime (vision/speech models) + llama.cpp (LLM, VLM, SpacemiT-accelerated build)
+- **Model inference**: Vision and speech models use ONNX Runtime, while large language models and vision-language models use SpacemiT-accelerated llama.cpp.
 
 ### Dependent Services
 
 - **AI Gateway**: Unified inference gateway that exposes ASR / TTS / VAD / Vision / LLM / VLM domain APIs over HTTP/WebSocket (`/v1/asr`, `/v1/tts`, `/v1/vad`, `/v1/vision`, `/v1/chat/completions`, `/v1/vlm/chat/completions`).
-- **llama-server**: Standalone LLM / VLM  data-plane service; inference requests are proxied through AI Gateway.
+- **llama-server**: A standalone service for LLM and VLM inference requests, which are forwarded by AI Gateway.
 - **Model data source**: Latest model metadata and performance data are fetched from the SpacemiT Model Zoo.
 
 ### Workflows
 
 1. **Cloud experience**
 
-   Bianbu Cloud → Official website entry → AI Lab home page → Run online inference → View live performance data
+   Access AI Lab from the official website, request a cloud K3 instance, select a model, and view the inference results and performance metrics.
 
 2. **Local experience**
 
-   Launch the AI Lab desktop app → Local app page → Download model → Try Now → Run inference → View live performance data
+   Launch AI Lab on the development board, download and run a model, and view the local inference results and performance metrics.
 
 3. **LAN sharing**
 
-   Launch app → Copy share link → Open link in another device's browser
+   Launch the application → Copy the sharing link → Open the link in a browser on another device.
 
 ## Installation (K3 Local App)
 
 ### System Requirements
 
-- **OS**: Bianbu 4.0 rc4 or later, LXQT or GNOME desktop
+- **Operating system**: Bianbu 4.0 releases after rc4, with the LXQt or GNOME desktop environment.
 - **Hardware**: SpacemiT K3 RISC-V device
 - **Memory**: 8 GB or more recommended
 - **Storage**: At least 10 GB free space (for model downloads)
 
-### Installation
+### Installation Steps
 
 ```bash
 sudo apt update
@@ -85,10 +85,10 @@ The installer automatically configures the required systemd services and creates
 
 ```bash
 # Check AI Gateway service status
-systemctl status spacemit-ai-gateway
+systemctl status spacemit-ai-gateway --no-pager
 
 # Check the service endpoint
-curl -s localhost:18790/healthz
+curl -fsS --max-time 5 http://127.0.0.1:18790/healthz
 ```
 
 ## Quick Start
@@ -108,9 +108,7 @@ No hardware required. Access the cloud platform directly:
 ### 2) K3 Local App
 
 Search for **AI Lab** in the system application menu, then launch it.
-
-![Local entry](../../../static/ailab-start.png)
-
+   ![Local entry](../../../static/ailab-start.png)
 
 ### 3) Interface Overview
 
@@ -148,7 +146,7 @@ After entering the Model Center, the top status bar shows the remaining session 
 
 ![Release instance](../../../static/ailab-free.png)
 
-> **Privacy notice**: When an instance is released, the application automatically clears all user data generated during the session, including LLM conversation history, uploaded images, recordings, and audio temp files. All data is processed in memory only and is never persisted to disk.
+> **Cloud usage notice**: Before uploading images or audio recordings, or entering chat messages, ensure that the data is permitted to be processed in the cloud. Save any results you wish to keep before the instance is released.
 
 ### Model Center
 
@@ -176,7 +174,7 @@ Each model card shows:
 ### Downloading Models
 
 - Click **Download Model** on the model card to start the download.
-- All models are stored under `~/.cache/models/`, organized by category.
+- Local models are managed by the service. First check `~/.cache/models/` under the account running the service, then confirm the actual model directory using the service configuration and the model management page.
 
 ![Download progress](../../../static/ailab-10.png)
 
@@ -201,7 +199,7 @@ Each model card shows:
 ### Large Language Model Chat
 
 1. Find an LLM (e.g., Qwen-3-0.6B) and click **Try Now**.
-2. Type a question in the input box at the bottom. Document links can also be attached. Press Enter or click the send icon.
+2. Enter a question in the input box at the bottom. You can also attach document links. Press Enter to send your message.
 3. The model streams its response back.
 4. Click the copy button next to any message to copy the response.
 
@@ -209,40 +207,40 @@ Each model card shows:
 
 **Supported LLM models:** Qwen2.5, Qwen3, Qwen3.5 series, and more.
 
+### Vision-Language Models (VLMs)
 
-### Vision Language Model (VLM)
+Vision-language models (VLMs) can understand both images and text. Upload an image and enter a question. The model generates an answer based on the image content.
 
-A Vision Language Model (VLM) can understand both images and natural language. After uploading an image, you can ask questions in natural language, then the model analyzes the image and generates a descriptive response.
-
-1. Locate a VLM model in the model list (e.g., FastVLM-0.5B) and click **Try Now**.
+1. Select a vision-language model (e.g., FastVLM-0.5B) from the model list and click **Try Now**.
 2. Select an image source in the left sidebar:
-  - **Sample Images**: Click one of the built-in sample images.
-  - **Upload Image**: Click the upload button and select an image from your local device.( Up to three images can be previewed at a time. Click a thumbnail to switch the active image.)
+   - **Sample Images**: Click one of the built-in sample images.
+   - **Upload Image**: Click the upload button and select an image from your local device. You can preview up to three images at a time. Click a thumbnail to switch the active image.
 3. Enter your question in the prompt box (up to 200 characters), for example: "Describe the content of this image."
-4. Click **Start Visual Understanding** and wait for the model to process the image. An "Processing, please wait..." animation is displayed while inference is in progress.
+4. Click **Start Visual Understanding** and wait for the model to process the image. A “Processing, please wait...” animation appears in the right panel during inference.
 5. When inference is complete, the right panel displays:
-  - A thumbnail of the input image
-  - A streamed response rendered in Markdown with a typewriter effect
-  - Performance metrics, including **Latency, Time to First Token (TTFT), and Tokens/s**
+   - A thumbnail of the input image
+   - A streamed response rendered in Markdown with a typewriter effect
+   - Performance metrics, including **Latency, Time to First Token (TTFT), and Tokens/s**
 
 ![VLM chat](../../../static/ailab-vlm.png)
 
+
 ![VLM chat](../../../static/ailab-vlm-result.png)
 
-**Supported VLM Models**:
-|Model|Parameters|Size|Description|
-|--|--|--|--|
-|FastVLM-MM-0.5B (Q4_1) | 0.5B      | ~766 MB  |Smallest model with the fastest response time, ideal for quick validation|
-| Qwen3.5-VL-0.8B         | 0.8B      | ~932 MB  | Well-balanced performance|
-| Qwen3.5-VL-2B           | 2B        | ~2.6 GB  | Strong visual understanding capabilities|
-| Qwen3.5-VL-4B           | 4B        | ~3.9 GB  | High-accuracy image understanding|
-| Qwen3-VL-30B-A3B (Q4_1) | 30B (MoE) | ~17.6 GB | Flagship model with the strongest visual understanding capabilities|
+**Supported VLM Models:**
 
-> **Notes**
+| Model | Parameters | Size | Description |
+| --- | --- | --- | --- |
+| FastVLM-MM-0.5B (Q4_1) | 0.5B | ~766 MB | Smallest model with the fastest response time, ideal for quick validation |
+| Qwen3.5-VL-0.8B | 0.8B | ~932 MB | Well-balanced performance |
+| Qwen3.5-VL-2B | 2B | ~2.6 GB | Strong visual understanding capabilities |
+| Qwen3.5-VL-4B | 4B | ~3.9 GB | High-accuracy image understanding |
+| Qwen3-VL-30B-A3B (Q4_1) | 30B (MoE) | ~17.6 GB | Flagship model with the strongest visual understanding capabilities |
+
+> **Notes:**
 > - Only a single image is supported per inference request.
 > - Each prompt is limited to 200 characters.
-> - The model is automatically unloaded when you leave the page to free GPU memory.
-
+> - The model is automatically unloaded when you leave the page to free up memory.
 
 ### Speech Recognition (ASR)
 
@@ -283,7 +281,7 @@ View per-model performance metrics for K3 hardware at the bottom of the home pag
 | --------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | PP128 (token/s) | Prompt Processing | Speed at which the model processes input prompts, measured over the first 128 tokens. Higher is better.                |
 | TG128 (token/s) | Token Generation  | Speed at which the model generates output tokens, measured over subsequent 128 tokens. Higher is better.               |
-| RTF             | Real-Time Factor  | Ratio of processing time to audio duration. RTF < 1 means real-time capable. Lower is better.                         |
+| RTF             | Real-Time Factor  | The ratio of processing time to audio duration. An RTF below 1 means that processing takes less time than the audio duration. |
 | FPS             | Frames Per Second | Number of image frames processed per second by vision models. Higher is better.                                       |
 | Quantization    | Quantization type | Model compression precision (e.g., Q4_0, Q8_0, INT8, FP16). Lower precision means smaller size and faster speed.      |
 
@@ -292,7 +290,7 @@ View per-model performance metrics for K3 hardware at the bottom of the home pag
 Models can also be downloaded from this view:
 
 - Click the **Download** icon in the model row to start downloading.
-- Files are saved to the browser's default download directory.
+- Files downloaded through the browser can be located in its download history. For models managed by the local inference service, check the model management page. Do not rely solely on filenames to determine which cache a model belongs to.
 
 ## Advanced Features
 
@@ -318,15 +316,13 @@ LAN sharing is enabled automatically when the app starts.
 ### App fails to start
 
 ```bash
-# Check AI Gateway service status
-systemctl status spacemit-ai-gateway
-
-# Restart the service
-sudo systemctl restart spacemit-ai-gateway
-
-# Check for port conflicts
-netstat -tulpn | grep 18790
+systemctl status spacemit-ai-gateway --no-pager
+ss -ltn 'sport = :18790'
+journalctl -u spacemit-ai-gateway -n 50 --no-pager
+curl -fsS --max-time 5 http://127.0.0.1:18790/healthz
 ```
+
+If the logs indicate that a restart is required, first confirm that no other inference tasks are using the service. Then run `sudo systemctl restart spacemit-ai-gateway` and check the health endpoint again.
 
 ### Model download fails
 
@@ -346,8 +342,6 @@ netstat -tulpn | grep 18790
 - Refine your prompt by asking more specific questions.
 - Ensure the uploaded image is clear and has sufficient resolution.
 
-
-
 ### LAN sharing is not accessible from other devices
 
 - Confirm both devices are on the same local network.
@@ -362,25 +356,33 @@ journalctl -u spacemit-ai-gateway -f
 
 ### How do I uninstall the app?
 
+First, preview the list of packages to be removed and confirm that the removal will not affect any components you still need.
+
 ```bash
-sudo apt remove spacemit-ailab spacemit-ai-gateway
-# Optionally remove downloaded models
-rm -rf ~/.cache/models/
+apt-get -s remove spacemit-ailab
 ```
+
+After reviewing the list, uninstall only AI Lab.
+
+```bash
+sudo apt remove spacemit-ailab
+```
+
+Other applications may still depend on AI Gateway. Check these dependencies separately before deciding whether to remove it. When cleaning up models, first verify their origin and usage, back up any models you want to retain, and remove unnecessary files individually. Do not delete the entire shared cache directory.
 
 ## Supported Models
 
-| Type   | Representative models              | Format |
-| ------ | ---------------------------------- | ------ |
-| LLM    | Qwen2.5 / Qwen3 / Qwen3.5 series  | GGUF   |
-| Vision | YOLOv5/v8/v11 series, ResNet50     | ONNX   |
-|  VLM  | FastVLM-0.5B, Qwen3.5series, Qwen3-30B-A3B-VL|GGUF（tar.gz package）|
-| ASR    | SenseVoice, Qwen3-ASR              | tar.gz |
-| TTS    | Matcha-TTS (Chinese / English)     | tar.gz |
-| VAD    | Silero VAD                         | tar.gz |
+| Type   | Representative Models                          | Format                    |
+| ------ | ---------------------------------------------- | ------------------------- |
+| LLM    | Qwen2.5 / Qwen3 / Qwen3.5 series               | GGUF                      |
+| Vision | YOLOv5/v8/v11 series, ResNet50                 | ONNX                      |
+| VLM    | FastVLM-0.5B, Qwen3.5 series, Qwen3-30B-A3B-VL | GGUF (packaged as tar.gz) |
+| ASR    | SenseVoice, Qwen3-ASR                          | tar.gz                    |
+| TTS    | Matcha-TTS (Chinese / English)                 | tar.gz                    |
+| VAD    | Silero VAD                                     | tar.gz                    |
 
-## Support
+## Technical Support
 
-- **Official documentation**: [SpacemiT documentation](https://www.spacemit.com/community/document)
-- **Developer community**: [SpacemiT community](https://www.spacemit.com/community)
-- **Issue reporting**: Submit via the community forum or GitLab Issues
+- **Official documentation**: <https://www.spacemit.com/community/document>
+- **Developer community**: <https://www.spacemit.com/community>
+- **Issue feedback**: Submit via the community forum or GitLab Issues.

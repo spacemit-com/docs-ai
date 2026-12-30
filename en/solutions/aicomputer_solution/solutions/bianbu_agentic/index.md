@@ -5,25 +5,20 @@ sidebar_position: 1
 
 # Bianbu Agentic
 
-**Bianbu Agentic** is the native Agent OS developed by SpacemiT for its K-series RISC-V processors. It is not a large-language-model chat demo running on a development board, but a software foundation that treats Agents as system-level entities. Its 14 software components cover the Agent Runtime, memory, security, intent routing, local semantic search, desktop interaction, and more. They are organized as Git submodules, each with Debian packaging for inclusion in the Bianbu system image. The main repository is licensed under Apache-2.0.
+**Bianbu Agentic** is an agent operating system (Agent OS) developed by SpacemiT for its K-series RISC-V processors. It provides task scheduling, permission management, memory, and local retrieval capabilities for personal assistants, digital employees, and industry-specific agents. **BiBit** is a native agent running on Bianbu Agentic that enables users to perform desktop operations and development tasks.
 
-> Rather than adding an AI chat app to an operating system, Bianbu Agentic provides a Harness for Agents.
-
-To clarify how the two fit together: **Bianbu Agentic is the system foundation; BiBit is the native system-level Agent that runs on it.** This page introduces the Agent OS first, then BiBit.
-
----
+| What you want to do | Where to start |
+| --- | --- |
+| Install BiBit, start a conversation, or find files | [BiBit User Guide](bibit/index.md) |
+| Configure models and tools, manage security policies, or view logs | [Runtime Management and Monitoring](runtime/index.md) |
 
 ## 1. Key Capabilities
 
-Traditional operating systems are designed around people opening applications: processes, windows, and permissions all serve human actions. In the Agent era, actions may also be initiated by software entities that can be compromised or make mistakes and therefore need to be constrained. They need a new system foundation.
+- **Task execution:** Recognizes user intent, schedules models and tools, manages session and task states, and supports error recovery.
+- **Permission management:** Configures tool permissions and file access scopes for individual agents and requests user confirmation for sensitive operations.
+- **Application development:** Developers can define agents using declarative files and reuse the system's built-in memory, retrieval, and desktop interaction capabilities.
 
-Bianbu Agentic provides a system of capabilities for Agents, built around **security, memory, on-device/cloud coordination, and Runtime**. It runs on Bianbu and is deeply adapted to RISC-V CPU hardware.
-
-Why we are building an Agent OS:
-
-- **An ecosystem gap:** Agent orchestration and runtime components are currently packaged inside individual applications, while desktop and mobile operating systems are also evolving toward Agent OS models. The RISC-V ecosystem still needs a practical on-device Agent foundation that makes capabilities reusable, user experiences consistent, and the ecosystem extensible.
-- **Technical exploration:** On-device Agents are a key application for SpacemiT AI CPUs. By building an Agent OS, we can optimize on-device inference, model concurrency, memory scheduling, and hardware/software coordination, turning chip capabilities into experiences users can feel—not just numbers on a spec sheet.
-- **Real-world adoption:** We want to give developers and users an open-source Agent Runtime foundation that can be reused, referenced, and deployed across scenarios. Developers can define an Agent declaratively and focus on business logic.
+The main repository is licensed under Apache-2.0 and manages 14 components through Git submodules. Each component is independently packaged as a Debian package and integrated into the Bianbu system image.
 
 ---
 
@@ -35,37 +30,37 @@ Bianbu Agentic has six responsibility-based layers, from top to bottom: applicat
 
 ![Bianbu Agentic system architecture](images/agentic_framework_en.svg)
 
-*The diagram redraws the six-layer model from the Feishu document. The memory subsystem is an independent daemon; it is grouped under Runtime by responsibility and does not run inside the Runtime process.*
+The diagram groups the memory subsystem under the runtime layer to illustrate its responsibilities. In actual deployments, the memory service runs as an independent daemon.
 
 | Layer | Responsibility | Main components |
 | --- | --- | --- |
-| Applications · Agents | Applications that run on Agent OS. Developers can use the foundation and Skills to build their own Agents. | BiBit, knowledge Q&A Agent, development and debugging Agent, personal memory Agent |
-| Runtime · Harness | Manages the Agent lifecycle: session event streams, lifecycle management, model calls, and Tool/Plugin execution; centralizes security and sandboxing. | `bianbu-agent-runtime`, `bianbu-agent-security` |
+| Applications · Agents | Applications running on Agent OS. Developers can reuse system services and skills to build agents. | BiBit, knowledge Q&A Agent, development and debugging Agent, personal memory Agent |
+| Runtime | Manages agent lifecycles and session event streams, schedules models, tools, and plugins, and centrally enforces security policies and sandbox isolation. | `bianbu-agent-runtime`, `bianbu-agent-security` |
 | Memory subsystem | An independent daemon with namespaces for accounts, Agents, and memory spaces, keeping data from different Agents separate; provides L1 session, L2 working, and L3 long-term memory. | `bianbu-agent-memory` |
 | Capability services | Wraps low-level capabilities as user-facing services, including intent understanding and task orchestration, and local knowledge retrieval; currently focused mainly on the Bianbu LXQt desktop. | `bibit-intent`, `bibit-filesearch` |
-| Resources and tooling | Provides capabilities: one-click installation from the open Skills library and unified management of Skills, Plugins, MCP, and Experts. | `bianbu-skill`, `agent-power-manager` |
+| Resources and Tooling | Supports skill installation from open skill libraries and centralized management of skills, plugins, MCP services, and experts. | `bianbu-skill`, `agent-power-manager` |
 | AI capability stack | Adapts multi-engine inference to different hardware and models; manages model lifecycle, multi-model concurrency, task-aware scheduling, and on-device/cloud decisions. | `ai-sdk` |
-| System interfaces and foundation | Provides an OS foundation adapted to RISC-V, with standard interfaces for each layer. | Bianbu and other systems |
+| System Interfaces and Foundation | Provides upper-layer components with operating system interfaces adapted to RISC-V. | Bianbu and other systems |
 
-### 2.2 Key Capabilities
+### 2.2 Key Features
 
 #### 2.2.1 On-Device/Cloud Coordination: Make Full Use of Local Compute
 
-- **On-device operation:** System control, file search, intent recognition, inference, memory, and Skill execution are handled locally; they work offline and keep data on the device.
-- **Cloud fallback:** Complex reasoning, long contexts, and specialized Q&A can use the cloud when needed.
+- **On-device processing:** Operations such as system control and file retrieval can be performed on the device. These operations can run offline when the required models and services are available locally.
+- **Cloud processing:** Cloud models can be used for complex analysis and specialized Q&A. Before sending files or screenshots, confirm that their contents are suitable for upload. For details, see [Intent Recognition](bibit/intent.md) and [Files and Reference Materials](bibit/files.md).
 - **K3 compute foundation:** RISC-V CPU plus integrated AI compute, unified memory, and low-latency execution of LLMs, ASR, and OCR.
 
 #### 2.2.2 Security Model: Defense in Depth
 
-Assume an execution component may be compromised; the system provides safeguards: **authorization → isolation → boundaries → audit**.
+The system restricts the scope of agent operations through authorization, sandbox isolation, access controls, and activity auditing.
 
 - **Authorization:** Confirmation is risk-tiered from L1 to L4; L4 requires a second confirmation. Unauthorized requests are rejected.
 - **Isolation:** Each Skill runs in its own sandbox. File, CPU, memory, and network access are isolated by policy; high-risk system calls are blocked by default.
 - **Boundaries and audit:** Control and execution planes are separated, credentials are stored encrypted, audit records are tamper-resistant, and processes are cleaned up on exit.
 
-#### 2.2.3 Runtime: Leave the Complexity to the System
+#### 2.2.3 Runtime and Model Scheduling
 
-Harness orchestration, Runtime execution, and the Model layer are decoupled and can be upgraded or replaced independently.
+Task orchestration, runtime execution, and model services are implemented as separate layers. Each layer can be upgraded or replaced independently.
 
 - **Lifecycle:** Start, pause, resume, and stop Agents with second-level scheduling and controlled resource use.
 - **Crash recovery:** Restore from checkpoints to support long-running tasks.
@@ -75,7 +70,7 @@ Harness orchestration, Runtime execution, and the Model layer are decoupled and 
 
 Align with the **MCP open protocol and the SKILL.md specification**; define an Agent with a single declaration.
 
-- **Zero-change integration:** Install standard Skills directly and call existing MCP services; Plugins are signature-verified.
+- **Capability integration:** Supports installing standard skills, calling configured MCP services, and verifying plugin signatures.
 - **Three package formats:** `.expert` role packages, `.skill` capability packages, and `.agent` standalone application packages.
 - **Dependency resolution:** Local cache → private repository → public repository → built-in fallback, with clear failure reasons.
 
@@ -84,6 +79,8 @@ Align with the **MCP open protocol and the SKILL.md specification**; define an A
 ## 3. Source Code and Build
 
 ### 3.1 Get the Main Repository
+
+[Bianbu Agentic Source Repository](https://github.com/spacemit-com/bianbu-agentic)
 
 A recursive clone is recommended to fetch all components in one command:
 
@@ -158,27 +155,19 @@ The aggregation repository does not orchestrate compilation. Its responsibilitie
 
 Components are built and packaged through their `debian/rules`, CI, and the Bianbu image pipeline. Artifacts enter the system image as Debian packages, such as `bianbu-agent-securityd` and `bianbu-agent-runtime`. For target hardware, `bianbu-agent-runtime` currently supports SpacemiT K3 (`riscv64`); `bibit-voice` and `lxqt-schedule` target K3 / Bianbu Desktop; frontend-only Plugins and `bianbu-skill` are architecture-independent.
 
-Install on a K3 device running Bianbu with the LXQt desktop and a working network connection:
+On a K3 device running the Bianbu LXQt desktop environment, follow the [BiBit Quick Start](bibit/quickstart.md) to update the package index and install `bi-bit`. A full system upgrade is not required.
 
-```bash
-sudo apt update
-sudo apt upgrade
-sudo apt install bi-bit
-```
-
-The first installation automatically downloads a local model. You can add a cloud model API key as needed. See the [Model Provider Configuration Guide](runtime/providers.md). For more features and instructions, see the [BiBit Quick Start Guide](bibit/quickstart.md).
+Local models are downloaded automatically during the initial installation. You can then add an API key for a cloud-based large language model as needed. For configuration instructions, see the [Model Provider Configuration Guide](runtime/providers.md).
 
 ---
 
 ## 4. BiBit, the Native Agent
 
-BiBit is the **native system-level Agent** running on Bianbu Agentic. It ships with Bianbu and can be installed in one step. Rather than being just an LLM chat window, BiBit delegates intent recognition, task orchestration, memory, and security to the underlying Agent OS, focusing on the interaction between people and their systems.
+BiBit provides a conversational interface on the Bianbu desktop. Bianbu Agentic handles intent recognition, task scheduling, and permission management.
 
-In addition to general Agent task orchestration and handling, BiBit focuses on three areas:
-
-- **System control powered by on-device AI:** Check CPU, memory, disk, and temperature with a sentence; manage networks, Wi-Fi, Bluetooth, volume, themes, windows, and processes; bring chat, screenshots, text selection, and file imports together; and search local files semantically without uploading data to the cloud.
-- **SpacemiT Knowledge Assistant:** Built-in technical support and development/debugging Experts provide one-click references and answers from community documents, GitHub, and other resources.
-- **Extensible Agent capabilities:** Comes with development and debugging Skills, supports standard MCP and one-click installation of community Skills, and lets developers deploy their own Skills and MCP services for immediate use in BiBit.
+- **Desktop operations:** Check device status, adjust the volume or theme, manage windows, and search local files by content.
+- **Technical support:** Use built-in experts to search community documentation and development resources for troubleshooting assistance.
+- **Capability extension:** Add tools to agents through skills and MCP services.
 
 ![BiBit main window](images/chat-main-window.png)
 
@@ -186,7 +175,7 @@ In addition to general Agent task orchestration and handling, BiBit focuses on t
 
 ### 4.1 Why the Name BiBit?
 
-**Bi** comes from **Bianbu**, and **Bit** is the smallest unit of information—suggesting that BiBit helps users complete tasks bit by bit. The two B's in BiBit also echo the Bianbu brand, representing the close connection and shared growth of BiBit and Bianbu.
+In BiBit, **Bi** comes from Bianbu, and **Bit** refers to the basic unit of information.
 
 ---
 
@@ -198,9 +187,7 @@ In addition to general Agent task orchestration and handling, BiBit focuses on t
 | Audience | **Developers + system users** |
 | Core capabilities | **Task orchestration + system management + local file search** |
 | Technical approach | **On-device capabilities first + on-device/cloud coordination** |
-| Developer value | **Core value (system management + custom development)** |
-
-**In one sentence:** Bianbu Agentic OS is the Agent system foundation for developers. BiBit is the native Agent on that foundation and provides users with an interaction entry point—an “AI system steward” for everyday users and an “AI pair partner” for developers.
+| Developer capabilities | Reuse system services to develop and extend agents. |
 
 ---
 
@@ -220,25 +207,25 @@ The diagram shows the overall architecture. The current desktop version supports
 | --- | --- |
 | On-device intent recognition | Rules and on-device capabilities handle clear device-operation intents first, with low latency and an on-device loop; complex tasks are broken down automatically. |
 | System operations | Use natural language to operate files, windows, networks, volume, themes, and more; software installation, environment setup, and system configuration proceed with step-by-step confirmation and results. |
-| Local file search | On-device models support local file search using filenames, metadata, and content embeddings. Semantic search locates files in seconds; results can be opened, located in their folders, or selected for a summary. |
+| Local file search | Search for files by filename, metadata, or content. Open files, locate their directories, or request summaries. |
 | Task orchestration | Orchestrate composite tasks through Skill call chains, with visible steps, progress, and failures; cross-application operations use available tools. |
 | File parsing | Parse PDFs, Word documents, images, and other files locally; convert formats such as PDF → Markdown; make parsed results searchable and citable. |
 | Screenshot understanding | Take a quick screenshot to ask BiBit, using the image as input; preview, remove, or replace the screenshot before confirming upload. |
-| Agent Hub | Access the community Skill marketplace for one-click installation; expand the knowledge base and create custom Skills as capabilities grow. |
-| Developer support | Connect to the SpacemiT community knowledge base for one-click citations and answers; use preinstalled development and testing Skills for low-level and AI development; connect VibeCoding tools to help users develop with AI. |
+| Agent Hub | Install skills from the community, expand knowledge bases, or create custom skills. |
+| Developer support | Search the SpacemiT community knowledge base, reference technical documentation, and use built-in skills and programming tools to assist with development and testing. |
 | Schedule and reminders | Work with the system calendar to create events through conversation, receive reminders when due, and manage Do Not Disturb periods. |
 | Memory and personalization | When memory is enabled, BiBit can save a preferred name, usual preferences, and development habits, and refer to recent conversation summaries to tailor future responses. Users can set retention periods, clear memory, and import or export memory data. |
-| Security and privacy | Permission controls (risk-classified tasks with confirmation for sensitive actions), sandbox isolation (process, file, and network isolation), and privacy detection (sensitive data stays on-device). |
+| Security and privacy | Request authorization based on task risk, isolate process, file, and network access, and detect sensitive information according to configured policies. |
 
 ---
 
 ### 4.5 Typical Tasks
 
-- **Operate the system with natural language** — “Dim the screen,” “open a terminal,” or “switch to a dark theme” in one request and receive a result; installation, configuration, and Agent and Skill management proceed with step-by-step confirmation and execution.
-- **Search local files semantically** — Use filenames, metadata, and content embeddings to find “last month's documents about Agent scheduling”; open results, locate their folders, or summarize them.
-- **Make development and troubleshooting easier** — Ask “How do I create an Agent or register a Skill?” and get answers with sources from the SpacemiT Knowledge Assistant; paste an error log for analysis or run `bibit --doctor` to diagnose the environment.
-- **Automate workflows** — Orchestrate Skills: check the environment → confirm installation → verify the result; view the steps, progress, and failures of multistep tasks.
-- **Get help that knows you better over time** — When memory is enabled, BiBit can refer to saved names, preferences, and recent conversation summaries, reducing repeated explanations and making later conversations more coherent.
+- **Control the system:** Enter “Dim the screen” or “Open a terminal” and follow the prompts to confirm operations that require authorization.
+- **Find documents:** Enter “Find last month's documents about agent scheduling.” Open a file from the search results or locate its containing directory.
+- **Troubleshoot issues:** Run `bibit --doctor` to check the environment. If further analysis is required, remove credentials and personal information from the logs first.
+- **Perform multi-step tasks:** Use skills to check the runtime environment, confirm installation, and verify the results. Monitor execution progress in the conversation.
+- **Remember preferences:** When memory is enabled, BiBit can refer to your saved name, preferences, and recent conversation summaries.
 
 ---
 
@@ -250,7 +237,5 @@ The diagram shows the overall architecture. The current desktop version supports
 | CLI | `bibit` or `bibit "your question"`; `bibit --doctor` | Developer terminal |
 
 ---
-
-*BiBit ships with Bianbu. The Bianbu Agentic stack is open source, and community contributions are welcome.*
 
 For complete setup and operating instructions, see the [BiBit User Guide](bibit/index.md), or start with [Quick Start](bibit/quickstart.md).

@@ -8,7 +8,7 @@ This guide shows you how to install BiBit on Bianbu Desktop, set up a model, and
 
 ## Install BiBit
 
-If **BiBit** already appears in your application menu, skip this section. Otherwise, if you have enabled a Bianbu package repository that provides BiBit, open a terminal and run:
+If **BiBit** already appears in your application menu, skip this section. Otherwise, ensure that a Bianbu package repository providing BiBit is enabled, open a terminal, and run the following commands using an account with administrator privileges:
 
 ```bash
 sudo apt update
@@ -25,7 +25,7 @@ sudo apt install './bi-bit_<version>_riscv64.deb'
 
 1. Find and open **BiBit** in the Bianbu application menu.
 2. If BiBit is running in the background, you can also right-click its system tray icon and select **Open Main Window**. If the floating icon is visible, double-click it to open the main window.
-3. Check the connection status at the top of the window. Wait for **Bianbu Runtime connected**, or a connected status for your current assistant service, before continuing.
+3. Check the connection status at the top of the window. Wait until **Bianbu Runtime connected** (or **Connected** on some devices) appears before configuring a model or starting a conversation.
 
 If the status stays at “Starting,” “Disconnected,” or “Connection failed,” follow [Frequently Asked Questions](faq.md).
 
@@ -56,7 +56,7 @@ For custom endpoints and help with connection tests, see [Models](../runtime/pro
    > Please describe in three sentences what you can help me do.
 
 4. Press **Enter**, or click the send button at the lower right of the input box.
-5. Wait for the response to finish. Then continue the conversation with a follow-up such as “Please give me an example of how you can help with everyday office tasks.”
+5. Wait for the response to appear progressively. Once it is complete, you can ask a follow-up question in the same conversation, such as “Please give me an example of an everyday office task.”
 
 **Expected result:** Your question and the response appear in the conversation, and the conversation appears in the sidebar. Start a new chat for a different topic to keep its context separate.
 
@@ -68,18 +68,6 @@ For custom endpoints and help with connection tests, see [Models](../runtime/pro
 | Copy an answer | Wait for the answer to finish, then click the copy button below it |
 | Return to an earlier chat | Click its title in the sidebar |
 
-## What to Do Next
+## Next Steps
 
-| What you want to do | Guide |
-| --- | --- |
-| Select experts, use temporary skills, or organize conversations | [Chat and Conversation Management](chat.md) |
-| Attach files, ask about screenshots, search local files, or read references | [Files and Reference Materials](files.md) |
-| Send messages from the tray or floating icon | [Quick Chat](quick-chat.md) |
-| Install, update, or upload capabilities | [Agent Hub](agent-hub.md) |
-| Manage memory settings, clear saved memories, or export memory data | [Memory](memory.md) |
-| Change appearance, desktop integration, shortcuts, or plugins, or handle approvals | [Settings and Permissions](settings.md) |
-| Manage Runtime experts, model services, capabilities, or security, or view status | [Runtime Management and Monitoring](../runtime/index.md) |
-
-Available features may vary by version or device. Follow the interface on your device. For help, start with [Frequently Asked Questions](faq.md).
-
-[Documentation Home](index.md)
+Try [finding files with a sentence](files.md#find-files-with-a-sentence), or return to the [BiBit User Guide](index.md) to explore other tasks. If you encounter any problems, check the [FAQ](faq.md) first.

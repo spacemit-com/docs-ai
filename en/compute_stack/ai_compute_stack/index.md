@@ -2,7 +2,7 @@ sidebar_position: 2
 
 # AI Compute Stack List
 
-- [SpacemiT-ONNXRuntime](onnxruntime.md)
+- [SpacemiT-ONNXRuntime (SpacemiT-EP)](onnxruntime.md)
    - [ONNX Runtime EP Accelerated Operators](onnxruntime_ep_ops.md)
    - [ONNXRuntime EP FAQ](onnxruntime_ep_faq.md)
 - [xslim](xslim.md)

@@ -1,8 +1,10 @@
-sidebar_position: 7
+---
+sidebar_position: 2
+---
 
 # AgentForce
 
-**AgentForce** is an AI digital employee management platform built on Hermes Agent and OpenClaw. It provides a visual web interface for creating, managing, and interacting with multiple AI digital employees. Each employee has an independent personality, memory, and skill set, along with autonomous learning and task execution capabilities.
+**AgentForce** is a digital employee management platform built on Hermes Agent and OpenClaw. Through its web interface, users can create digital employees, configure their individual roles, memory, and skills, and assign tasks through conversations.
 
 ## Platform Support
 
@@ -10,10 +12,10 @@ sidebar_position: 7
 | --------------------- | --------- |
 | K1 Buildroot          | ❌ No     |
 | K1 OpenHarmony        | ❌ No     |
-| K1 Bianbu LXQT/GNOME  | ✅ Yes     |
+| K1 Bianbu LXQt/GNOME  | ✅ Yes     |
 | K3 Buildroot          | ❌ No     |
 | K3 OpenHarmony        | ❌ No     |
-| K3 Bianbu LXQT/GNOME  | ✅ Yes    |
+| K3 Bianbu LXQt/GNOME  | ✅ Yes    |
 
 ## Key Features
 
@@ -22,11 +24,11 @@ sidebar_position: 7
 - **Multi-Employee Parallelism**: Manage multiple employees simultaneously with one-click switching
 - **Streaming Conversations**: SSE-based real-time streaming responses with tool calling and approval workflows
 - **Multi-Model Support**: Compatible with OpenAI, Anthropic, MiniMax, Kimi, OpenRouter, and custom endpoints
-- **Scheduled Tasks**: Employees can run background cron jobs and push results
+- **Scheduled Tasks (coming soon)**: Employees will be able to run scheduled tasks in the background and send notifications with the results.
 - **File Management**: Built-in workspace file browser with preview, editing, and upload capabilities
 - **Autonomous Learning**: Employees automatically accumulate memories and skills across sessions
 
-## Architecture
+## Technical Architecture
 
 AgentForce uses a frontend/backend separation architecture:
 
@@ -38,7 +40,7 @@ Browser (Vue 3 + Vite frontend)
 Node.js Server (port 8881) — Static file serving + API proxy
     ↓ HTTP REST
 Python Backend (port 8787) — AgentForce WebUI
-    ↓ Python import
+    ↓ Python calls
 Hermes Agent / OpenClaw (AI Engine)
     ↓ API calls
 LLM Providers (OpenAI / Anthropic / MiniMax / etc.)
@@ -56,49 +58,51 @@ LLM Providers (OpenAI / Anthropic / MiniMax / etc.)
 
 ### Option 1: `apt` Installation (Recommended)
 
-Install directly through `apt` on Bianbu OS:
+Use APT to install AgentForce on Bianbu. After updating the package index, check that `apt-cache policy` lists a candidate version. If no candidate is available, check your system version and enabled repositories before proceeding.
 
 ```bash
 sudo apt update
+apt-cache policy bianbu-agentforce
 sudo apt install bianbu-agentforce
 ```
 
-The service starts automatically after installation. It is available in a browser at `http://127.0.0.1:8881`.
+The service starts automatically after installation. Open `http://127.0.0.1:8881` in a browser on the board.
 
 ### Option 2: Source Installation (For Developers)
 
-This method is intended for users who need to modify the codebase or contribute to development.
+This method is for developers who have access to the project repository. If you do not have access, use the APT installation method above.
 
-#### 1. Clone the Repository
+#### 1. Get the Source Code
+
+Clone the project using the repository URL provided by the maintainers. From the root of the cloned repository, switch to the `hermesClaw` branch:
 
 ```bash
-git clone git@gitlab.dc.com:bianbu/ai/agentforce.git
-cd agentforce
 git checkout hermesClaw
 ```
 
 #### 2. Install Dependencies
 
+Create a virtual environment in the project root. If `venv` is unavailable, install `python3-venv` first.
+
 ```bash
-pip3 install -r requirements.txt
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
 #### 3. Start the Service
 
+For development and debugging, start the backend locally first. If the APT-installed service is already running, do not start another instance on the same port.
+
 ```bash
-# Local access only
-python3 server.py
-
-# LAN access
-HERMES_WEBUI_HOST=0.0.0.0 python3 server.py
-
-# With access password
-HERMES_WEBUI_HOST=0.0.0.0 HERMES_WEBUI_PASSWORD=your-secret python3 server.py
+python server.py
 ```
+
+By default, the backend listens only on the local machine on port 8787. If LAN access is necessary, stop the current process, set an access password, and restrict access before restarting the service as described under [Environment Variables](#environment-variables).
 
 ## First-Time Setup: Installation Wizard
 
-When `http://127.0.0.1:8787` is opened for the first time, the AgentForce installation wizard launches automatically and guides the initial setup process:
+After installing through APT, open `http://127.0.0.1:8881` on the development board. If you started the backend from source as described above, the default address is `http://127.0.0.1:8787`. On first access, follow the setup wizard to complete the following steps:
 
 1. **Agent Platform Selection** — Select Hermes Agent or OpenClaw
 2. **Environment Detection & Installation** — Detect installation status automatically; install with a sudo password if needed
@@ -189,22 +193,20 @@ MINIMAX_CN_BASE_URL=https://api.minimaxi.com/v1
 - **Skills & Memory**: Displays and manages the skills and long-term memory accumulated by each employee
 - **Scheduled Tasks**: Supports creation and monitoring of background cron jobs
 
-## Tutorial: K3 pico-ITX Bianbu OS LXQT
+## Example: Configure a Digital Employee on K3 Pico-ITX
 
-This tutorial describes the complete installation and usage flow on a K3 pico-ITX board running Bianbu OS LXQT.
+The following steps apply to a K3 Pico-ITX development board running Bianbu LXQt.
 
-### Step 1: Install AgentForce
+### Step 1: Verify the Installation
 
-> **Note**: Installation currently uses the company's internal package repository. Ensure that `https://archive.bianbu.xyz/bianbu4` is configured in advance.
-
-Open a terminal and run:
+If this is your first time using AgentForce, complete the APT installation steps in [Installation](#installation). If AgentForce is already installed, check the backend service status directly:
 
 ```bash
-sudo apt update
-sudo apt install bianbu-agentforce
+systemctl status bianbu-agentforce.service --no-pager
+ss -ltn 'sport = :8881 or sport = :8787'
 ```
 
-Wait for the installation to complete. Compared with manually setting up a native agent, the `apt` method is fully automated and significantly easier to start with.
+Confirm that the backend is running and that the frontend proxy is listening on port 8881 before opening the management page. If only port 8787 is listening, check whether the frontend proxy has started.
 
 ### Step 2: Open AgentForce
 
@@ -227,7 +229,7 @@ Wait for the installation to finish. This usually takes approximately 1–3 minu
 
 ### Step 4: Configure the Model
 
-Enter the LLM API credentials. The following demo API key can be used for a quick start:
+Enter the API details for your LLM provider. The following example shows the configuration fields:
 
 | Field | Value |
 | ----- | ----- |
@@ -235,7 +237,7 @@ Enter the LLM API credentials. The following demo API key can be used for a quic
 | Base URL | `https://api.minimax.com/v1` |
 | Model Name | `MiniMax-M2.7` |
 
-> Enter a valid API key, or leave the field empty and click **Next**. The system automatically assigns a default API key for demonstration purposes.
+> Enter the API key supplied by your selected provider. If your environment supports a trial key, follow the on-screen instructions.
 ![Configure Model](../../../static/agentforce/agentforce-config-model.png)
 
 ![Configure Model Confirmation](../../../static/agentforce/agentforce-config-model2.png)
@@ -259,9 +261,11 @@ Once the chat page is opened, tasks can be assigned to the digital employee. The
 
 ### Example Use Cases
 
+The following examples show how different roles can use AgentForce. Adapt the prompts to your needs.
+
 **Product Manager**
 
-> Q: Research a competitor product and produce an analysis report
+> Compare the target users, core features, and pricing of the following products. List your information sources and generate an analysis report.
 
 **QA Engineer**
 
@@ -277,7 +281,7 @@ Once the chat page is opened, tasks can be assigned to the digital employee. The
 
 **Developer — Scenario 2: Research a hardware platform**
 
-> Q: Research the AI instructions, programming examples, system architecture, principles, and hardware structure of the Spacemit K3 A100
+> Describe the hardware architecture and AI instructions of the SpacemiT K3 A100 and provide programming examples.
 
 ### FAQ
 
@@ -287,4 +291,4 @@ After an extended conversation, the page may display "⚠ Context approaching li
 
 **Reporting issues**
 
-If any issues are encountered, file a report in the project's issue tracker for follow-up.
+When reporting an issue, provide the system version, application version, steps to reproduce, and error messages. Remove credentials and personal information from logs before submitting them.

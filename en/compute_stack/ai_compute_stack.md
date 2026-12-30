@@ -4,7 +4,7 @@ sidebar_position: 1
 
 ## Software Stack Architecture
 
-![AI Software Stack](./images/ai_compute_stack.png)
+![AI Software Stack](./images/ai_compute_stack.png)s
 
 ## Multi-Level Delivery
 
@@ -12,8 +12,8 @@ The SpacemiT AI compute software stack provides **multi-level deliverables** to 
 
 ### End-to-End Model Inference
 
-- [OnnxRuntime](./ai_compute_stack/onnxruntime.md)  
-  > A SpacemiT inference engine based on ONNX Runtime. By leveraging the `SpaceMITExecutionProvider`, it delivers optimized inference performance.
+- [SpacemiT-EP (ONNX Runtime / EPC)](./ai_compute_stack/onnxruntime.md)
+  > SpacemiT-EP accelerates inference on SpacemiT K1 and K3 devices running Linux or OpenHarmony. It integrates with ONNX Runtime through the standard `SpacemiTExecutionProvider` plugin interface (Default Eager) and supports offline compilation into EPC bundles for standalone deployment (EPC AOT).
 
 - [XSlim](./ai_compute_stack/xslim.md)  
   > A model quantization and compression toolchain that supports multiple quantization formats and tuning strategies.
@@ -37,4 +37,3 @@ The SpacemiT AI compute software stack provides **multi-level deliverables** to 
 
 - [QuickStart](./ai_compute_stack/quick_start.md)
 - [ModelZoo](./ai_compute_stack/modelzoo.md)
-

@@ -1,637 +1,175 @@
----
 sidebar_position: 2
----
 
-# SpaceMITExecutionProvider Accelerated Operators
-
-> - This page lists the operators accelerated by `SpaceMITExecutionProvider` and the constraints applied during the capability-check phase.
-> - [ONNX operator reference](https://onnx.ai/onnx/operators/index.html)
-> - [ONNX contrib operator reference](https://github.com/microsoft/onnxruntime/blob/main/docs/ContribOperators.md)
-
-- [SpaceMITExecutionProvider Accelerated Operators](#spacemitexecutionprovider-accelerated-operators)
-  - [Dense](#dense)
-    - [Conv](#conv)
-    - [ConvTranspose](#convtranspose)
-    - [Gemm](#gemm)
-    - [MatMul](#matmul)
-  - [QDQ](#qdq)
-    - [DynamicQuantizeMatMul](#dynamicquantizematmul)
-    - [MatMulInteger](#matmulinteger)
-    - [DynamicQuantizeLinear](#dynamicquantizelinear)
-    - [QuantizeLinear](#quantizelinear)
-    - [DequantizeLinear](#dequantizelinear)
-  - [Pool](#pool)
-    - [AveragePool](#averagepool)
-    - [GlobalAveragePool](#globalaveragepool)
-    - [MaxPool](#maxpool)
-    - [GlobalMaxPool](#globalmaxpool)
-  - [Reduce](#reduce)
-    - [ReduceMean](#reducemean)
-    - [ReduceMax](#reducemax)
-    - [ReduceSum](#reducesum)
-    - [ArgMax](#argmax)
-    - [ArgMin](#argmin)
-  - [Math](#math)
-    - [Add](#add)
-    - [Sub](#sub)
-    - [Sum](#sum)
-    - [Mul](#mul)
-    - [Div](#div)
-    - [Pow](#pow)
-    - [Sqrt](#sqrt)
-    - [Abs](#abs)
-    - [Neg](#neg)
-    - [Log](#log)
-    - [Reciprocal](#reciprocal)
-    - [Sin](#sin)
-    - [Cos](#cos)
-    - [Tan](#tan)
-    - [Sinh](#sinh)
-    - [Cosh](#cosh)
-    - [Floor](#floor)
-    - [Ceil](#ceil)
-  - [Activation](#activation)
-    - [Sigmoid](#sigmoid)
-    - [Swish](#swish)
-    - [HardSigmoid](#hardsigmoid)
-    - [HardSwish](#hardswish)
-    - [Tanh](#tanh)
-    - [LeakyRelu](#leakyrelu)
-    - [Clip](#clip)
-    - [Relu](#relu)
-    - [PRelu](#prelu)
-    - [Elu](#elu)
-    - [Gelu](#gelu)
-    - [Celu](#celu)
-    - [Selu](#selu)
-    - [Softplus](#softplus)
-    - [Softsign](#softsign)
-    - [Erf](#erf)
-    - [Softmax](#softmax)
-    - [LogSoftmax](#logsoftmax)
-  - [Tensor](#tensor)
-    - [Cast](#cast)
-    - [Concat](#concat)
-    - [Split](#split)
-    - [Transpose](#transpose)
-    - [Unsqueeze](#unsqueeze)
-    - [Squeeze](#squeeze)
-    - [Reshape](#reshape)
-    - [Flatten](#flatten)
-    - [Gather](#gather)
-    - [GatherND](#gathernd)
-    - [ScatterND](#scatternd)
-    - [Slice](#slice)
-    - [Resize](#resize)
-    - [Where](#where)
-    - [Pad](#pad)
-    - [Tile](#tile)
-    - [GridSample](#gridsample)
-  - [Norm](#norm)
-    - [LayerNormalization](#layernormalization)
-    - [InstanceNormalization](#instancenormalization)
-    - [BatchNormalization](#batchnormalization)
-    - [RMSNormalization](#rmsnormalization)
-    - [GroupNormalization](#groupnormalization)
-  - [Compare](#compare)
-    - [Equal](#equal)
-    - [Greater](#greater)
-    - [GreaterOrEqual](#greaterorequal)
-    - [Less](#less)
-    - [LessOrEqual](#lessorequal)
-  - [Transformer](#transformer)
-    - [RotaryEmbedding](#rotaryembedding)
-    - [Attention](#attention)
-  - [Contrib Function operator](#contrib-function-operator)
-    - [YoloDecode](#yolodecode)
-
-## Dense
-### Conv
-> - Domain: ai.onnx
-> - Opset: 11
-> - Attributes: `kernel_shape` must be present; `W` must be a constant initializer or provided by a `DequantizeLinear` node with no upstream input edges
-> - Type - T: `tensor(float)` | `tensor(float16)`
-> - Notes: `kernel_shape` rank must not exceed 3; supports 1D, 2D, and 3D convolutions
-
-### ConvTranspose
-> - Domain: ai.onnx
-> - Opset: 11
-> - Attributes: `kernel_shape` must be present; `W` must be a constant initializer or provided by a `DequantizeLinear` node with no upstream input edges
-> - Type - T: `tensor(float)` | `tensor(float16)`
-> - Notes: `kernel_shape` rank must not exceed 2; supports 1D and 2D
-
-### Gemm
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: `transA == 0`, `alpha == 1.0`, `beta == 1.0`
-> - Type - T: `tensor(float)` | `tensor(float16)`
-> - Notes: Supports QDQ quantization format. A is asymmetric per-tensor; B is symmetric per-channel. When B is non-constant, B must be asymmetric per-tensor.
-
-### MatMul
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: No additional attribute constraints
-> - Type - T: `tensor(float)` | `tensor(float16)`
-> - Notes: Supports QDQ quantization format. A is asymmetric per-tensor; B is symmetric per-channel. When B is non-constant, B must be asymmetric per-tensor.
-
-## QDQ
-### DynamicQuantizeMatMul
-> - Domain: com.microsoft
-> - Opset: 1 (see ONNX contrib operators)
-> - Attributes: None
-> - Type - T1: `tensor(float)`
-> - Type - T2: `tensor(float)`
-
-### MatMulInteger
-> - Domain: ai.onnx
-> - Opset: 10
-> - Attributes: None
-> - Type - T1: `tensor(int8)` | `tensor(uint8)`
-> - Type - T2: `tensor(int32)`
-
-### DynamicQuantizeLinear
-> - Domain: ai.onnx
-> - Opset: 11
-> - Attributes: None
-> - Type - T1: `tensor(float)`
-> - Type - T2: `tensor(int8)` | `tensor(uint8)`
-
-### QuantizeLinear
-> - Domain: ai.onnx
-> - Opset: 19
-> - Attributes: None
-> - Type - T1: `tensor(float)`
-> - Type - T2: `tensor(int8)` | `tensor(uint8)`
-
-### DequantizeLinear
-> - Domain: ai.onnx
-> - Opset: 19
-> - Attributes: None
-> - Type - T1: `tensor(int8)` | `tensor(uint8)` | `tensor(int32)`
-> - Type - T2: `tensor(float)`
-
-## Pool
-### AveragePool
-> - Domain: ai.onnx
-> - Opset: 22
-> - Attributes: If `count_include_pad != 1`, all `pads` values must be 0; if `kernel_shape` is present, its rank must not exceed 2
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### GlobalAveragePool
-> - Domain: ai.onnx
-> - Opset: 1
-> - Attributes: If `kernel_shape` is present, its rank must not exceed 2
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### MaxPool
-> - Domain: ai.onnx
-> - Opset: 12
-> - Attributes: If `kernel_shape` is present, its rank must not exceed 2
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### GlobalMaxPool
-> - Domain: ai.onnx
-> - Opset: 1
-> - Attributes: If `kernel_shape` is present, its rank must not exceed 2
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-## Reduce
-### ReduceMean
-> - Domain: ai.onnx
-> - Opset: 18
-> - Attributes: All inputs beyond the first must be constant initializers
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### ReduceMax
-> - Domain: ai.onnx
-> - Opset: 20
-> - Attributes: All inputs beyond the first must be constant initializers
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### ReduceSum
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: All inputs beyond the first must be constant initializers
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### ArgMax
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T1: `tensor(float)` | `tensor(float16)` | `tensor(int8)`
-> - Type - T2: `tensor(int64)`
-
-### ArgMin
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T1: `tensor(float)` | `tensor(float16)` | `tensor(int8)`
-> - Type - T2: `tensor(int64)`
-
-## Math
-### Add
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Sub
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Sum
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Mul
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Div
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Pow
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Sqrt
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Abs
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Neg
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Log
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Reciprocal
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Sin
-> - Domain: ai.onnx
-> - Opset: 7
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Cos
-> - Domain: ai.onnx
-> - Opset: 7
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Tan
-> - Domain: ai.onnx
-> - Opset: 7
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Sinh
-> - Domain: ai.onnx
-> - Opset: 9
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Cosh
-> - Domain: ai.onnx
-> - Opset: 9
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Floor
-> - Domain: ai.onnx
-> - Opset: 6
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Ceil
-> - Domain: ai.onnx
-> - Opset: 6
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-## Activation
-### Sigmoid
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Swish
-> - Domain: ai.onnx
-> - Opset: 24
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### HardSigmoid
-> - Domain: ai.onnx
-> - Opset: 22
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### HardSwish
-> - Domain: ai.onnx
-> - Opset: 22
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Tanh
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### LeakyRelu
-> - Domain: ai.onnx
-> - Opset: 16
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Clip
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Relu
-> - Domain: ai.onnx
-> - Opset: 14
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### PRelu
-> - Domain: ai.onnx
-> - Opset: 9
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Elu
-> - Domain: ai.onnx
-> - Opset: 22
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Gelu
-> - Domain: ai.onnx
-> - Opset: 20
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Celu
-> - Domain: ai.onnx
-> - Opset: 12
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Selu
-> - Domain: ai.onnx
-> - Opset: 6
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Softplus
-> - Domain: ai.onnx
-> - Opset: 1
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Softsign
-> - Domain: ai.onnx
-> - Opset: 1
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Erf
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Softmax
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### LogSoftmax
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-## Tensor
-### Cast
-> - Domain: ai.onnx
-> - Opset: 24
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Concat
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Split
-> - Domain: ai.onnx
-> - Opset: 18
-> - Attributes: All inputs beyond the first must be constant initializers
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Transpose
-> - Domain: ai.onnx
-> - Opset: 24
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int8)`
-
-### Unsqueeze
-> - Domain: ai.onnx
-> - Opset: 24
-> - Attributes: The `axes` input must be a constant initializer
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Squeeze
-> - Domain: ai.onnx
-> - Opset: 24
-> - Attributes: The `axes` input must be a constant initializer
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Reshape
-> - Domain: ai.onnx
-> - Opset: 24
-> - Attributes: The `shape` input must be a constant initializer
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Flatten
-> - Domain: ai.onnx
-> - Opset: 24
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Gather
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### GatherND
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### ScatterND
-> - Domain: ai.onnx
-> - Opset: 16
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Slice
-> - Domain: ai.onnx
-> - Opset: 13
-> - Attributes: All inputs beyond the first must be constant initializers; only opset >= 10 is supported
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Resize
-> - Domain: ai.onnx
-> - Opset: 19
-> - Attributes: `coordinate_transformation_mode` supports `asymmetric` and `half_pixel` only; `mode` supports `nearest` and `linear` only
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int8)`
-
-### Where
-> - Domain: ai.onnx
-> - Opset: 9
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### Pad
-> - Domain: ai.onnx
-> - Opset: 21
-> - Attributes: The `pads` input must be a constant initializer
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(int8)` | `tensor(uint8)`
-
-### Tile
-> - Domain: ai.onnx
-> - Opset: 6
-> - Attributes: The `repeats` input must be a constant initializer
-> - Type - T: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-
-### GridSample
-> - Domain: ai.onnx
-> - Opset: 16
-> - Attributes: `mode` supports `bilinear` and `nearest` only; `padding_mode` supports `zeros` and `border` only
-> - Type - T1: `tensor(float)` | `tensor(float16)`
-
-## Norm
-### LayerNormalization
-> - Domain: ai.onnx
-> - Opset: 17
-> - Attributes: No additional constant constraints during the capability-check phase
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### InstanceNormalization
-> - Domain: ai.onnx
-> - Opset: 6
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### BatchNormalization
-> - Domain: ai.onnx
-> - Opset: 15
-> - Attributes: No additional constant constraints during the capability-check phase
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### RMSNormalization
-> - Domain: ai.onnx
-> - Opset: 23
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### GroupNormalization
-> - Domain: ai.onnx
-> - Opset: 21
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-## Compare
-### Equal
-> - Domain: ai.onnx
-> - Opset: 11
-> - Attributes: None
-> - Type - T1: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-> - Type - T2: `tensor(uint8)` | `tensor(bool)`
-
-### Greater
-> - Domain: ai.onnx
-> - Opset: 9
-> - Attributes: None
-> - Type - T1: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-> - Type - T2: `tensor(uint8)` | `tensor(bool)`
-
-### GreaterOrEqual
-> - Domain: ai.onnx
-> - Opset: 12
-> - Attributes: None
-> - Type - T1: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-> - Type - T2: `tensor(uint8)` | `tensor(bool)`
-
-### Less
-> - Domain: ai.onnx
-> - Opset: 9
-> - Attributes: None
-> - Type - T1: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-> - Type - T2: `tensor(uint8)` | `tensor(bool)`
-
-### LessOrEqual
-> - Domain: ai.onnx
-> - Opset: 12
-> - Attributes: None
-> - Type - T1: `tensor(float)` | `tensor(float16)` | `tensor(int32)` | `tensor(uint32)` | `tensor(int8)` | `tensor(uint8)` | `tensor(bool)`
-> - Type - T2: `tensor(uint8)` | `tensor(bool)`
-
-## Transformer
-### RotaryEmbedding
-> - Domain: ai.onnx
-> - Opset: 23
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-### Attention
-> - Domain: ai.onnx
-> - Opset: 23
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
-
-## Contrib Function operator
-### YoloDecode
-> - Domain: spacemit_functions.YoloDecode
-> - Opset: N/A
-> - Attributes: None
-> - Type - T: `tensor(float)` | `tensor(float16)`
+# SpacemiTExecutionProvider Accelerated Operators
+
+> This page describes the operator support matrix for **SpacemiT-EP `2.1.0-a4`**, covering two execution paths: **Default (ONNX Runtime Eager)** and **TileCompiler (EPC AOT)**.
+>
+> - [ONNX standard operator reference](https://onnx.ai/onnx/operators/index.html)
+> - [ONNX Runtime contributed operator reference](https://github.com/microsoft/onnxruntime/blob/main/docs/ContribOperators.md)
+
+This table lists **131 operators**. Of these, **121** are directly supported by at least one backend. The standard-domain `Attention` is supported only through subgraph fusion, and the remaining 9 operators have no execution path on either backend.
+
+| Operator domain | Total listed | Directly supported by Default | Directly supported by TileCompiler | Directly supported by both | Directly supported by at least one backend |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Standard Domain](#standard-domain) | 120 | 113 | 72 | 72 | 113 |
+| [Contributed Domains](#contributed-domains) | 11 | 6 | 4 | 2 | 8 |
+| **Total** | **131** | **119** | **76** | **74** | **121** |
+
+Counts are by domain and operator name: different versions, precisions, and layouts of the same operator count only once. The last column combines and deduplicates the directly supported operators from both backends.
+
+Direct support means the backend can execute the source ONNX node under the conditions listed below. **Fusion only** means the backend can execute PIR generated from primitives admitted to the partition, but a standalone ONNX node with that name does not have the same entry point. `—` means the backend currently has no executable path for that source node. See [PIR operator definitions](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/pir_op_def.md) for internal PIR operators and the constant preprocessing contract.
+
+During `GetCapability`, ORT filters candidate nodes using **Default** capabilities (`IsDefaultNodeSupported`), regardless of the selected backend. When there are multiple partitions, it rechecks each induced subgraph for self-consistency, returns unsupported nodes and nodes that lose required neighbors at partition boundaries to the CPU EP, and checks the overall partition score. When the EP compiles assigned subgraphs, it uses `CheckAndLegalizeGraph` to validate and lower them for the selected backend. Narrower compilation backends such as `tile_compiler` can still report compilation errors due to tighter backend constraints or target resource limits. Dimension, type, constant, and attribute requirements must all be met. [ORT partitioning and compilation entry point](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/frontend/onnxruntime/spacemit_ep.cc) · [Frontend capability entry point](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/frontend/spacemit_op_manager.cc) · [Default validation](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc) · [TileCompiler validation](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/tile_compiler/spine_tile_compiler_capability.cc)
+
+During Default PIR import, [`DDim::kMaxRank`](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/paddle/common/ddim.h) limits known ranks to 0 through 16. Rank 0 denotes a scalar, and a `DDim` rank of -1 denotes an unknown rank. Individual operators still have their own admission, layout, and backend constraints. For example, for `Reshape`, a runtime shape supplied as a subgraph input is a one-dimensional integer vector whose length determines the target rank. Length 16 can proceed to further validation, but length 17 is rejected during [Default admission](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc). See the [high-rank boundary tests](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/testing/README.md#default-rank-and-attention).
+
+QDQ refers to QuantizeLinear / DequantizeLinear boundaries in the model and their fusion conditions. Eligible signed INT8 arithmetic fusions execute with supported real domains, shapes, and immutable encodings. Type support for standalone Q/DQ is listed separately. TileCompiler execution also requires the necessary shapes, indices, or axes to be resolved at compile time and the kernel component, layout, and TCM budget requirements to be met. EPC additionally requires static whole-graph I/O. [Quantization conventions](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/qdq_representation.md) · [Algorithm constraints](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/op_strategy.md) · [EPC runtime contract](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/spine_epc_runtime.md)
+
+## Standard Domain
+
+`ai.onnx` includes nodes serialized with no explicit domain. For `com.ms.internal.nhwc` nodes produced by ORT layout transformation, `Conv`, `ConvTranspose`, local and global pooling, `Resize`, `DepthToSpace`, and `GridSample` execute under the corresponding backend's geometry and dtype constraints. The internal domain determines the activation layout of these nodes. [Layout and import](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/frontend_canonicalization.md)
+
+Default uses trailing-axis broadcasting for `Add`, `Sub`, `Mul`, `Div`, and `Pow` starting with version 7. These binary operators and `PRelu` require standard schema operand broadcasting on Default. Nodes with legacy `axis` or `broadcast` attributes are rejected. [Default binary operator validation](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc)
+
+The host ORT must recognize the standard-domain operator versions used by the model. In addition to direct import of `SwiGLU` and `GeGLU`, eligible subgraphs in older models can use the same kernels through [activation and multiplication fusion](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/frontend_canonicalization.md).
+
+| ONNX OP | Default | TileCompiler |
+| --- | --- | --- |
+| `Abs` | Same input and output dtype and shape. Supports all 11 numeric types (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64; not BOOL). The FP16/FP32 path can fuse eligible per-tensor INT8 QDQ. | Same input and output dtype and shape, all 11 numeric types (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64), static positive dimensions, ranks 1–4. |
+| `Add` | Same dtype: FP16/FP32 or INT32/INT64. Supports multidirectional broadcasting aligned to trailing axes. Floating-point paths can fuse eligible per-tensor INT8 QDQ. | Same dtype: FP16/FP32. Supports right-aligned broadcasting with compatible dimension roles. Eligible per-tensor signed INT8 QDQ can be fused. |
+| `And` | Opset 7+ without legacy broadcasting attributes. Both inputs and the output are BOOL. Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. Nonzero bytes are treated as true and output is normalized to `0` or `1`. | Opset 7+. Both inputs and the output are BOOL. Requires static positive dimensions and ranks 1–4; supports right-aligned broadcasting with compatible dimension roles. |
+| `ArgMax` | FP16/FP32 or INT8 input, INT64 output. Requires known rank and one fixed axis. Supports dynamic dimensions, scalar results, and selecting the first or last index on ties. The reduction axis must be nonempty. | — |
+| `ArgMin` | FP16/FP32 or INT8 input, INT64 output. Requires known rank and one fixed axis. Supports dynamic dimensions, scalar results, and selecting the first or last index on ties. The reduction axis must be nonempty. | — |
+| `Attention` | **Fusion only** for eligible self-attention subgraphs. Supports FP16/FP32 with equal Q/KV head counts and sequence lengths and an independent V head width. Rank-4 Q/K/V (including dynamic batch and sequence dimensions, symbolic RoPE broadcast sequence dimensions, and input scaling before transposition) can use one same-dtype broadcast additive mask. Swin fusion takes two same-dtype broadcast masks added in order. Standard Attention can [use cooperative scheduling](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/operator_call.md#default-attention-schedule) within its existing support limits. | **Fusion only** for matching self-attention primitive subgraphs. After fusion, shapes must be static and satisfy the full operator constraints. |
+| `AveragePool` | 1D/2D/3D pooling with one output and matching FP16/FP32 input and output dtypes. Supports dilation, ceil mode, asymmetric padding, and `count_include_pad=0/1`. Static per-tensor INT8 QDQ can use independent output encodings. | FP16/FP32, rank-4 tensors with 2D windows, one output, and `ceil_mode=0`. Padding (including `SAME_*`) requires `count_include_pad=1`. Dilation is `[1,1]`; a 3×3 window with stride 1 and dilation 2 is also supported. The target must supply the kernel for the requested window. Eligible per-tensor INT8 Q/DQ can be fused. |
+| `BatchNormalization` | Opset 7+ inference mode (`training_mode=0`, one Y output). Matching FP16/FP32 input and output dtypes, rank 1 or higher, and NCHW/NHWC layouts (including ORT `com.ms.internal.nhwc`). From opset 14, `scale`/`B` and `mean`/`var` may independently use FP16 or FP32. Accumulation uses FP32. | — |
+| `BitShift` | Opset 11+, requires `direction` (`LEFT`/`RIGHT`). Both inputs and output share one of four unsigned integer dtypes (UINT8/UINT16/UINT32/UINT64). Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. A shift count at least as large as the bit width produces `0`. | Opset 11+, requires `direction` (`LEFT`/`RIGHT`). Same dtype across inputs and output: UINT8/UINT16/UINT32/UINT64. Requires static positive dimensions and ranks 1–4. Supports right-aligned broadcasting with compatible dimension roles. |
+| `BitwiseAnd` | Opset 18+. Both inputs and the output share one of eight integer dtypes (INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64). Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. | Opset 18+. Same dtype, all eight integer types, static positive dimensions, ranks 1–4. Supports right-aligned broadcasting with compatible dimension roles. |
+| `BitwiseNot` | Opset 18+. Input and output share dtype and shape. Supports all eight integer types (INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64), dynamic dimensions, scalars, and empty tensors. | Opset 18+. Same dtype and shape, all eight integer types, static positive dimensions, ranks 1–4. |
+| `BitwiseOr` | Opset 18+. Both inputs and the output share one of eight integer dtypes (INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64). Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. | Opset 18+. Same dtype, all eight integer types, static positive dimensions, ranks 1–4. Supports right-aligned broadcasting with compatible dimension roles. |
+| `BitwiseXor` | Opset 18+. Both inputs and the output share one of eight integer dtypes (INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64). Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. | Opset 18+. Same dtype, all eight integer types, static positive dimensions, ranks 1–4. Supports right-aligned broadcasting with compatible dimension roles. |
+| `Cast` | Preserves shape and supports all 12×12 scalar dtype combinations (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64, BOOL). Conversion to BOOL tests for nonzero before narrowing: floating-point `±0.0` is false, and nonzero values and NaN are true. BOOL occupies one byte. | Preserves shape and supports all 12×12 scalar dtype combinations with static positive dimensions and ranks 1–4. BOOL semantics match Default. |
+| `Ceil` | Matching FP16/FP32 input and output dtypes and shapes. Supports eligible per-tensor INT8 QDQ fusion. | — |
+| `Celu` | Matching FP16/FP32 input and output dtypes and shapes. Preserves `alpha` and supports eligible per-tensor INT8 QDQ fusion. | — |
+| `Clip` | Matching dtype and shape, with all 11 numeric types (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64; not BOOL). Optional bounds may be attributes (opset 6) or same-dtype scalar inputs (opset 11+, constant or runtime). FP16/FP32 bounds that can be determined statically support per-tensor INT8 QDQ fusion. | Matching dtype and shape, all 11 numeric types, static positive dimensions, ranks 1–4. Supports attribute bounds or optional scalar bounds (opset 11+, constant or runtime). Fusion supports FP16/FP32 constant bounds and signed INT8 QDQ meeting the encoding constraints. |
+| `Concat` | Matching input and output dtypes: FP16/FP32, INT8/UINT8, INT32, INT64 (shape path), or BOOL. The fixed axis may be negative. Supports dynamic data dimensions and empty segments; other dimensions must match. | Same-dtype concatenation for FP16/FP32, INT8/UINT8, and INT32. Supports negative axes. Other dimensions must match; copies are materialized when required by the ports. Eligible identical INT8 encodings can be preserved across views. |
+| `Constant` | — | — |
+| `ConstantOfShape` | Only a compile-time constant one-dimensional INT64 `shape` input is supported (runtime-dynamic shapes are rejected). Imported as `pd_op.assign_value`. All 12 scalar fill types are supported (default: FP32 `0.0`), including full-range 64-bit unsigned values. Rank-zero scalar outputs and zero-length dimensions are supported. | Only a compile-time constant one-dimensional INT64 `shape` input is supported. The result must have static positive dimensions and rank 1–4. All 12 scalar fill types are supported. Imported as `pd_op.assign_value`. |
+| `Conv` | Supports 1D/2D/3D convolution with matching FP16/FP32 types. `kernel_shape` must match the immutable OI[spatial] weights. Supports groups, dynamic spatial dimensions, and fusion of eligible signed INT8 QDQ patterns. Weights may come from a DQ operation on immutable parameters. | FP16/FP32, 2D only. The ONNX entry point requires `kernel_shape` and immutable OIHW weights (all-constant DQ is allowed). Bias is optional. Supports valid groups, strides, dilation, and padding; algorithm selection depends on the target build and TCM budget. Eligible signed INT8 QDQ patterns can be fused. |
+| `ConvInteger` | — | — |
+| `ConvTranspose` | Supports 1D/2D/3D transposed convolution with matching FP16/FP32 types and dynamic batch and spatial dimensions. IO[spatial] weights must be an immutable initializer or come from a validated constant DQ operation. An optional per-channel bias must have the same type. Supports valid groups, dilation, asymmetric padding, `output_padding`, and `output_shape`. Eligible symmetric INT8 QDQ patterns can be fused. | FP16/FP32, static 2D only, with NHWC layout at execution. Requires constant IOHW weights (standard DQ with all-constant inputs is allowed) and accepts an optional same-type per-channel bias. Supports resolvable group, dilation, asymmetric padding, `output_padding`, and `output_shape` settings, subject to the TCM budget. Eligible symmetric signed INT8 QDQ patterns can be fused. |
+| `Cos` | Matching FP16/FP32 types and shapes. Eligible per-tensor INT8 QDQ patterns can be fused. | Matching FP16/FP32 types and shapes, static positive dimensions, and rank 1–4. |
+| `Cosh` | Matching FP16/FP32 types and shapes. Eligible per-tensor INT8 QDQ patterns can be fused. | — |
+| `DeformConv` | Standard domain, opset 19 and later, 2D with static positive dimensions. X, W, offset, optional bias, and Y must have the same FP16/FP32 type. Requires constant OIHW weights and constant bias if provided, `group=offset_group=1`, and no mask input. Supports asymmetric zero padding, strides, and dilation. The offset shape is [B,2·KH·KW,OH,OW], with alternating dy and dx values. For FP16 precision, see the [configuration reference](./onnxruntime.md#provider-option-reference). | — |
+| `DepthToSpace` | Static rank-4 tensors with positive dimensions and matching input and output types: FP16/FP32, INT8/UINT8, or INT32. Supports DCR and CRD. The channel count must be divisible by `blocksize²`, and the output shape must match. Uses NCHW in the standard domain and NHWC in the internal ORT NHWC variant. | Matching FP16/FP32, INT8/UINT8, or INT32 types. Requires static rank-4 NCHW tensors with positive dimensions, `blocksize>0`, and a channel count divisible by the square of `blocksize`. Supports DCR (default) and CRD. |
+| `DequantizeLinear` | INT8/UINT8 → FP16/FP32 or INT16/INT32 → FP32. Supports an immutable FP16/FP32 scale and an optional zero point of the same integer type as the input, either per-tensor or per-channel on an explicit axis. Also supports runtime scalar (`{}` or `[1]`) scale and zero point, including `DynamicQuantizeLinear → DequantizeLinear`. Honors `output_dtype` from opset 23 onward. | Requires INT8 or immutable INT32 data and a constant FP32 scale. The zero point must be a constant of the same integer dtype as the data or implicit zero. Supports scalars and vectors with an explicit `axis` and a length matching that static axis. Blocked quantization is not supported. Output is FP32. Valid FP16 results use FP32 DQ followed by Cast; starting with ONNX DQ opset 23, `output_dtype` must explicitly match. |
+| `Div` | Matching FP16/FP32 or INT32/INT64 types, with multidirectional broadcasting along trailing axes. The floating-point path can fuse eligible per-tensor INT8 QDQ patterns. | Matching FP16/FP32 types. Supports right-aligned broadcasting with compatible dimension roles. Computation stays on the floating-point path in quantized graphs. |
+| `DynamicQuantizeLinear` | Requires a nonempty FP32 input with finite values. Produces UINT8 data, a scalar UINT8 zero point, and a scalar FP32 scale. Project extensions support FP16 input and `dtype=INT8`. The scale and its reciprocal must both be representable. | — |
+| `Einsum` | Opset 12 and later, with two inputs of the same FP16/FP32 type and static positive dimensions. Supports contractions and outer products that can be lowered to batched matrix multiplication. Each operand must have an independent output axis. Reduction axes must appear in both operands with matching lengths. Ellipses, diagonals, and one-sided reductions are not supported. | — |
+| `Elu` | Matching FP16/FP32 types and shapes. Preserves `alpha`. Eligible per-tensor INT8 QDQ patterns can be fused. | — |
+| `Equal` | Opset 7 and later, with no legacy broadcast attributes. Both inputs must share the same type: FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64, or BOOL. Output is BOOL. Supports multidirectional broadcasting along trailing axes, dynamic dimensions, scalars, and empty tensors. | — |
+| `Erf` | Matching FP16/FP32 types and shapes. Eligible per-tensor INT8 QDQ patterns can be fused. | Matching FP16/FP32 types and shapes, static positive dimensions, and rank 1–4. |
+| `Exp` | Matching FP16/FP32 types and shapes. Eligible per-tensor INT8 QDQ patterns can be fused. | Matching FP16/FP32 types and shapes, static positive dimensions, and rank 1–4. Uses the standard schema with no attributes. |
+| `Expm1` | Opset 29 and later. Matching FP16/FP32 types and shapes. Eligible per-tensor INT8 QDQ patterns can be fused. | Opset 29 and later. Matching FP16/FP32 types and shapes, static positive dimensions, and rank 1–4. |
+| `Expand` | Uses an immutable INT64 `shape` and broadcasts along trailing axes. The target rank must not exceed the input rank. Broadcasts whose repeat counts can be determined at import time are lowered to `pd_op.tile`. Supports the same data types as `Tile`. | — |
+| `Flatten` | Matching FP16/FP32, INT8/UINT8, INT32, or BOOL types. Requires known logical rank and an axis in `[-rank, rank]`. Supports symbolic dimensions and scalar input with `axis=0`. Output is rank 2. | Returns a same-type view for FP16/FP32, INT8/UINT8, or INT32. Input logical rank must be known. `axis` may be negative or equal to the rank. The two groups of dimensions are collapsed separately according to ONNX semantics. |
+| `Floor` | Matching FP16/FP32 types and shapes. Eligible per-tensor INT8 QDQ patterns can be fused. | — |
+| `Gather` | Matching input and output data types: FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64, or BOOL. Supports static and dynamic shapes, including empty tensors, and constant or runtime INT32/INT64 scalar or tensor indices. Supports negative axes, negative indices, and rank-zero scalar outputs. | Matching input and output data types: FP16/FP32, INT8/UINT8, or INT32. Requires static positive dimensions. Supports constant INT32/INT64 scalar or tensor indices, negative axes, and valid negative indices. The result must not be a scalar. |
+| `GatherElements` | Dispatches by element width (1/2/4/8 bytes). Supports all 12 scalar data types (the same as `Gather`) and constant or runtime INT32/INT64 indices. Supports static and dynamic shapes, including empty tensors, negative axes, and valid negative indices. Out-of-bounds indices raise an explicit error rather than being silently truncated. | Dispatches by element width (1/2/4/8 bytes). Supports all 12 scalar data types, static positive dimensions at rank 1–4, constant or runtime INT32/INT64 indices, negative axes, and valid negative indices. Out-of-bounds indices raise an explicit error. |
+| `GatherND` | — | — |
+| `GeGLU` | Opset 29+. Computes `Gelu(A) * B`; `approximate` defaults to `none` and also supports `tanh`. A, B, and Y must have the same type (FP16/FP32) and identical shapes. Dynamic dimensions are supported when rank is known. | Same type, attribute, and identical-shape requirements; static positive dimensions, rank 1–4. |
+| `Gelu` | Same type and shape, FP16/FP32; supports `approximate=none/tanh`. Eligible per-tensor INT8 QDQ can be fused. | Same type, FP16/FP32; supports `approximate=none/tanh`. Eligible per-tensor signed INT8 QDQ can be fused. |
+| `Gemm` | Same-type FP16/FP32 2D matrices; B must be constant; `transA=0`, `alpha=beta=1`; optional `transB` and N-element column bias. INT8 QDQ can be fused when constant-weight and encoding requirements are met. | FP16/FP32 2D matrices; `alpha=beta=1`, `transA=0`, optional `transB`. C may be omitted; when provided, it is a column-bias vector of length N. Constant RHS may be prepacked and participate in eligible signed INT8 QDQ fusion. |
+| `GlobalAveragePool` | Rank 3–5, nonempty spatial dimensions, single output, same-type FP16/FP32. Static per-tensor INT8 QDQ may use an independent output encoding. | FP16/FP32; lowering supports only 4D inputs. Reduction over the complete, contiguous spatial plane. Eligible per-tensor INT8 Q/DQ may fuse in NHWC. |
+| `GlobalMaxPool` | Rank 3–5, nonempty spatial dimensions, single output, same-type FP16/FP32. Static per-tensor INT8 QDQ may preserve encoding propagation. | FP16/FP32; lowering supports only 4D inputs. Reduction over the complete, contiguous spatial plane. Eligible per-tensor INT8 Q/DQ preserves integer encoding. |
+| `Greater` | Opset 7+, without legacy broadcast attributes. Inputs must have the same type (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64); BOOL output. Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. | — |
+| `GreaterOrEqual` | Opset 12+, without legacy broadcast attributes. Inputs must have the same type (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64); BOOL output. Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. | — |
+| `GridSample` | From opset 16. 2D sampling; X and grid may independently be FP16 or FP32, and Y has X's type. Supports bilinear (`bilinear` in opset 16, `linear` from opset 20), `nearest`, zero padding, and both `align_corners` settings. grid is `[N,Hout,Wout,2]` with the same batch size as X; every runtime dimension must be positive. | Same types and sampling semantics; requires static positive 4D shapes. Executed through the shared whole operator. |
+| `GroupNormalization` | Same-type FP16/FP32, rank at least 3, single Y output, and channels divisible by the number of groups. Opsets 18–20 use per-group affine parameters; opset 21+ uses per-channel affine parameters. Per-tensor INT8 QDQ fusion is supported. | — |
+| `HardSigmoid` | Same type and shape, FP16/FP32; preserves `alpha` and `beta`. Eligible per-tensor INT8 QDQ can be fused. | Same-type FP16/FP32 with same-shaped output. Supports `alpha`/`beta` (defaults 0.2/0.5). |
+| `HardSwish` | Same type and shape, FP16/FP32. Eligible per-tensor INT8 QDQ can be fused. | Same-type FP16/FP32, fixed slope 1/6 and intercept 0.5. Eligible per-tensor signed INT8 QDQ can be fused. |
+| `Identity` | Same type and shape: FP16/FP32, INT8/UINT8, INT32, or BOOL. Output may be aliased or materialized. | — |
+| `InstanceNormalization` | Same-type FP16/FP32, rank at least 3, single Y output; scale/bias are per-channel vectors. Per-tensor INT8 QDQ fusion is supported. | — |
+| `IsNaN` | — | — |
+| `LayerNormalization` | Same-type FP16/FP32, single Y output. Normalized trailing dimensions must be static and positive, or dynamic/symbolic trailing dimensions are allowed when `scale` and optional `bias` have matching, static positive shapes. `scale` and optional `bias` match the trailing shape and may have leading unit dimensions. `stash_type=0/1`. Per-tensor INT8 QDQ fusion is supported. | Same-type FP16/FP32; only primary result Y, with FP32 statistics (`stash_type=1`). `axis` (default -1) defines the full normalized suffix; gamma and optional beta have the same type and cover the suffix (leading singleton dimensions allowed). Requires static positive dimensions, finite nonnegative `epsilon`, and mergeable normalized storage. Eligible per-tensor INT8 Q/DQ can fuse; affine parameters use FP32. |
+| `LeakyRelu` | Same type and shape, FP16/FP32; preserves `alpha`. Eligible per-tensor INT8 QDQ can be fused. | — |
+| `Less` | Opset 7+, without legacy broadcast attributes. Inputs must have the same type (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64); BOOL output. Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. | — |
+| `LessOrEqual` | Opset 12+, without legacy broadcast attributes. Inputs must have the same type (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64); BOOL output. Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. | — |
+| `Log` | Same type and shape, FP16/FP32. Eligible per-tensor INT8 QDQ can be fused. | Same type and shape, FP16/FP32; static positive dimensions, rank 1–4. A private `Log(Sigmoid(x))` with matching dtype/shape can be rewritten to a stable form. |
+| `Log1p` | Opset 29+; same type and shape, FP16/FP32. Eligible per-tensor INT8 QDQ can be fused. | Opset 29+; same type and shape, FP16/FP32; static positive dimensions, rank 1–4. |
+| `LogSoftmax` | Same type and shape, FP16/FP32, known rank; dynamic or empty inputs supported. Opset 13+ reduces over a single axis; earlier versions flatten from the specified axis before reduction. | Same-type FP16/FP32. Operator versions 13+ reduce along one `axis` (default -1). Earlier versions use flatten-from-`axis` semantics (default 1); source dimensions must be static and positive. |
+| `LSTM` | v7+. Unidirectional forward, layout=0, default activations, same-type FP32/FP16 inputs and outputs. W/R are constant. Optional bias, initial hidden and cell states, and three optional outputs are supported. Sequence and batch dimensions may vary dynamically. Input projection lowers to ordinary MatMul; with FP16, it computes using FP16 MatMul, recurrent weights R remain FP16 and use FP16 `spe_mv`, while gate updates and cell state remain FP32. `sequence_lens`, peephole, clip, and coupled gates are not yet supported. | — |
+| `MatMul` | Same-type FP16/FP32; A has rank at least 2. Constant B is 2D; runtime B has rank at least 2 and batch dimensions broadcast right-aligned. INT8 QDQ fusion is supported when encoding requirements are met; fusion with runtime B uses the FP32 real domain and per-tensor encoding. | FP16/FP32; matrix operands have rank≥2. A constant rank-2 RHS can be prepacked and participate in eligible signed INT8 QDQ fusion. For runtime RHS, both inputs and output must have the same rank and each batch dimension must match; computation is floating-point. |
+| `MatMulInteger` | Opset 10+; A/B are INT8/UINT8 (matrix rank≥2; static and dynamic dimensions supported; optional scalar/per-channel zero points); INT32 output. Standalone operator must fit within the FP32 exact-accumulation range. With `DynamicQuantizeLinear`, constant INT8 weights, and `Cast(FP32)->Mul` dequantization scaling, the FP32 exact-range limit is removed and it fuses into INT8 `matmul_mmt4d_constant` with exact INT32 accumulation. | — |
+| `Max` | Opset 6+ (opset 8+ supports multidirectional trailing-axis broadcasting; opset 12+ supports integers). Supports `N >= 1` same-type inputs (FP16/FP32 or all 8 integer types). Floating point follows PropagateNaN. Supports dynamic dimensions, scalars, and empty tensors; imported as standalone `pd_op.max_n`. | — |
+| `MaxPool` | 1D/2D/3D, values only, `storage_order=0`, same-type FP16/FP32. Supports dilation, ceil mode, and asymmetric padding. Static per-tensor INT8 QDQ may preserve encoding propagation. | FP16/FP32; only 4D inputs with 2D windows and a single output; `ceil_mode=0`, `storage_order=0`; indices are not returned. Window must match the target component. Eligible per-tensor INT8 Q/DQ preserves integer encoding. |
+| `Mean` | Opset 6+ (opset 8+ supports multidirectional trailing-axis broadcasting). Supports `N >= 1` same-type FP16/FP32 inputs (FP16 accumulation and averaging use FP32). Supports dynamic dimensions, scalars, and empty tensors; imported as standalone `pd_op.mean_n`. | — |
+| `Min` | Opset 6+ (opset 8+ supports multidirectional trailing-axis broadcasting; opset 12+ supports integers). Supports `N >= 1` same-type inputs (FP16/FP32 or all 8 integer types). Floating point follows PropagateNaN. Supports dynamic dimensions, scalars, and empty tensors; imported as standalone `pd_op.min_n`. | — |
+| `Mish` | Opset 18+; same type and shape, FP16/FP32. Eligible per-tensor INT8 QDQ can be fused. | Opset 18+; same type and shape, FP16/FP32; static positive dimensions, rank 1–4. |
+| `Mod` | Opset 10+; `fmod` is `0` (default, floor modulo, all 8 integer types) or `1` (truncating modulo/`fmod`, FP16/FP32 and all 8 integer types). Uses trailing-axis multidirectional broadcasting. Integer division by zero explicitly errors; `INT_MIN % -1` outputs `0`. Floating-point `fmod=1` path supports eligible per-tensor INT8 QDQ fusion. | Opset 10+; `fmod=0` (8 integer types) or `fmod=1` (FP16/FP32 and 8 integer types); static positive dimensions, rank 1–4; supports right-aligned broadcasting (dimension roles must be compatible). |
+| `Mul` | Same-type FP16/FP32, INT32, or INT64; multidirectional trailing-axis broadcasting. Floating-point path supports eligible per-tensor INT8 QDQ fusion. | Same-type FP16/FP32; supports right-aligned broadcasting, with compatible dimension roles. Eligible per-tensor signed INT8 QDQ can be fused. |
+| `Neg` | Same type and shape, FP16/FP32. Eligible per-tensor INT8 QDQ can be fused. | Same type and shape, FP16/FP32; static positive dimensions, rank 1–4; standard attribute-free schema. |
+| `Not` | BOOL input and output, same shape; supports dynamic dimensions, scalars, and empty tensors. Nonzero bytes are treated as logical true and inverted, outputting `0`/`1`. | BOOL input and output, same shape; static positive dimensions, rank 1–4. |
+| `Or` | Opset 7+, without legacy broadcast attributes; both inputs and output are BOOL. Supports trailing-axis multidirectional broadcasting, dynamic dimensions, scalars, and empty tensors. Nonzero bytes are normalized as logical true; outputs are `0`/`1`. | Opset 7+; both inputs and output are BOOL; static positive dimensions, rank 1–4; supports right-aligned broadcasting (dimension roles must be compatible). |
+| `Pad` | From opset 11; same type: FP32/FP16, INT8/UINT8, INT32/INT64, or BOOL. Immutable INT64 `pads`, optional immutable `INT32`/`INT64` `axes`, and optional same-type fill value (in `constant` mode, omitted or empty port defaults to 0; in `edge`/`reflect` modes the fill-value port is ignored). Supports `constant`, `edge`, and `reflect`; negative padding crops first. | — |
+| `Pow` | Same-type FP16/FP32; multidirectional trailing-axis broadcasting. Eligible per-tensor INT8 QDQ fusion is supported. | Same-type FP16/FP32; ordinary broadcasting of the two inputs, static positive dimensions, result rank 1–4. Integer exponents are not supported. |
+| `PRelu` | Same-type FP16/FP32; slope broadcasts only to the data shape, preserving output shape. Eligible per-tensor INT8 QDQ fusion is supported. | Same-type FP16/FP32; X has static positive dimensions, rank 1–4. Slope must broadcast unidirectionally to X, preserving result shape. Surrounding Q/DQ retains floating-point computation. |
+| `QuantizeLinear` | FP16/FP32→INT8/UINT8. Immutable FP16/FP32 scale and explicit zero point with the output type; per-tensor or explicitly axised per-channel encoding. Supports FP16/FP32 division `precision` from opset 23+. | FP32→INT8 for operator versions 10/13/19/21. Constant FP32 scale and explicit constant INT8 zero point; scalar, or from version 13, a vector matching the static axis length with explicit `axis`. Blocked mode and explicit division precision are prohibited (including scale-derived precision from operator version 23+ and FP16 division in versions 19/21). |
+| `Reciprocal` | Same type and shape, FP16/FP32. Eligible per-tensor INT8 QDQ can be fused. | — |
+| `ReduceL2` | Matching FP16 or FP32 types and known rank. Supports dynamic dimensions, scalar results, negative axes, and multiple nonconsecutive axes. Before opset 18, axes are specified by an attribute; starting in opset 18, an immutable 1D INT64 axes input is supported. Empty or omitted axes default to reduction over all axes; with `noop_with_empty_axes=1`, the result is the elementwise absolute value. The reduction domain must be nonempty. | — |
+| `ReduceMax` | Matching FP16, FP32, or INT8 types. Rank must be known. Supports dynamic dimensions, scalar results, negative and nonconsecutive axes, and no-op behavior for empty axes. Axes are specified by an attribute or an immutable INT64 initializer. The reduction domain must be nonempty. INT8 can retain its quantized encoding. | — |
+| `ReduceMean` | Matching FP16 or FP32 types. Rank must be known. Supports dynamic dimensions, scalar results, negative and nonconsecutive axes, and no-op behavior for empty axes. Axes are specified by an attribute or an immutable INT64 initializer. The reduction domain must be nonempty. Can fuse eligible per-tensor INT8 QDQ with FP32 as the real-value type. | Matching FP16 or FP32 types, static positive dimensions, input rank 1–4, and nonscalar output. Axes must be consecutive after negative axes are normalized. Accepts the legacy axes attribute or a foldable constant INT64 axes input. Empty axes mean reduction over all axes; `noop_with_empty_axes=1` copies the input. |
+| `ReduceMin` | — | — |
+| `ReduceSum` | Supports matching types for all 11 numeric types (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, and INT64/UINT64; BOOL is not supported). Rank must be known. Supports dynamic dimensions, scalar results, negative and nonconsecutive axes, and no-op behavior for empty axes. Axes are specified by an attribute or an immutable INT64 initializer. The reduction domain must be nonempty. FP16/FP32 can fuse eligible per-tensor INT8 QDQ with FP32 as the real-value type; unquantized INT8 uses native integer summation. | Supports matching types for all 11 numeric types, with static positive dimensions, input rank 1–4, and nonscalar output. Axes must be consecutive after negative axes are normalized. Accepts the legacy axes attribute or a foldable constant INT64 axes input (opset >= 13). Empty axes mean reduction over all axes; `noop_with_empty_axes=1` copies the input. |
+| `Relu` | Matching FP16 or FP32 types and shapes. Can fuse eligible per-tensor INT8 QDQ. | Elementwise operation with matching FP16 or FP32 types. When eligible, can be folded into the activation post-processing of convolution or similar operators. |
+| `Reshape` | Matching FP16/FP32, INT8/UINT8, INT32/INT64, or BOOL types. Supports immutable shape vectors; shape expressions derived from `Shape`/`Slice`/`Gather`/`Unsqueeze`/`Squeeze`/`Concat`/`Add`/`Sub`/`Mul`/`Div`/`Cast` (statically folded into a canonical shape attribute by `ShapeReshapeFoldPass` or resolved at runtime by `ShapeInferencePass`); and 1D INT64 or INT32 shape vectors supplied as subgraph inputs. Supports `0` to copy a dimension, a single `-1` to infer a dimension, and `allowzero`, as well as dynamic data dimensions and logical scalars. | A view with matching FP16/FP32, INT8/UINT8, or INT32 types. The shape must be an immutable integer vector that resolves to a shape preserving the total element count. Interpret `0` according to `allowzero`. |
+| `Resize` | Matching FP16, FP32, or INT8 types. Static 1D/2D/3D with constant full-rank FP32 `scales`. Upscaling is limited to spatial axes by integer factors of 1–32. Supports `nearest`/`linear` and `asymmetric`/`half_pixel`; `nearest` is limited to `floor`/`round_prefer_floor`. | Static rank-4 FP16/FP32 tensors, executed in NHWC layout. Constant FP32 `scales` upscale only H/W by integer factors of 1–32, leaving N/C unchanged. Supports `nearest`/`linear` and `asymmetric`/`half_pixel`; `nearest` is limited to `floor`/`round_prefer_floor`. Requires full-rank scales, `antialias=exclude_outside=0`, and the `stretch` aspect-ratio policy. |
+| `RMSNormalization` | FP16/FP32. Normalizes the trailing dimensions starting at `axis`. The scale must broadcast to the input shape and have the same type as Y. Requires `stash_type=1` and outputs only Y. Can fuse per-tensor INT8 QDQ. | — |
+| `RotaryEmbedding` | Three-input form in opset 23 and later, with matching FP16 or FP32 types. X must have static rank-3 or rank-4 shape with positive dimensions; cos/sin must be rank 3 with positive dimensions. Supports split-half or interleaved rotation and a partial prefix of even width. Rank-3 X requires `num_heads`. | Standard operator version 23, limited to the three inputs X/cos/sin and matching FP16 or FP32 types with static rank-3/4 shapes. The cache shape is `[B,S,R/2]`; rank 3 requires `num_heads`. The even-width rotary prefix can use interleaved or split-half rotation. No `position_ids`. |
+| `Round` | Opset 11+, matching FP16 or FP32 types and shapes. Rounds to nearest, ties to even (RNE). Can fuse eligible per-tensor INT8 QDQ. | Opset 11+, matching FP16 or FP32 types and shapes, static positive dimensions, and rank 1–4. |
+| `ScatterND` | — | — |
+| `Selu` | Matching FP16 or FP32 types and shapes. Preserves `alpha` and `gamma`. Can fuse eligible per-tensor INT8 QDQ. | — |
+| `Shape` | Takes an input of known rank and returns a 1D INT64 shape vector. Supports the `start`/`end` slicing attributes and dynamic dimensions. Can be folded in combination with `Slice`/`Gather`/`Concat`/`Reshape`. | — |
+| `Shrink` | Opset 9+. Supports FP16/FP32 and all eight integer types, with matching input and output types and shapes. Preserves finite floating-point attributes `bias` (default `0.0`) and `lambd` (default `0.5`). The FP16/FP32 path can fuse eligible per-tensor INT8 QDQ. | Opset 9+. Supports FP16/FP32 and all eight integer types, with matching input and output types and shapes, static positive dimensions, and rank 1–4. Preserves `bias`/`lambd`. |
+| `Sigmoid` | Matching FP16 or FP32 types and shapes. Can fuse eligible per-tensor INT8 QDQ. | Elementwise operation with matching FP16 or FP32 types. A matching private Sigmoid+Mul pattern can be fused into Swish. |
+| `Sign` | Opset 9+. Supports FP16/FP32 and all eight integer types, with matching input and output types and shapes (floating-point NaN yields `0`). The FP16/FP32 path can fuse eligible per-tensor INT8 QDQ. | Opset 9+. Supports FP16/FP32 and all eight integer types, with matching input and output types and shapes, static positive dimensions, and rank 1–4. |
+| `SimplifiedLayerNormalization` | Experimental operator registered by ORT in the standard domain. FP16/FP32; normalizes the trailing dimensions starting at `axis`. The scale broadcasts to the input shape and has the same type as Y; `stash_type=1`. Can optionally output the FP32 inverse RMS. Can fuse per-tensor INT8 QDQ when the auxiliary output is not observable. | — |
+| `Sin` | Matching FP16 or FP32 types and shapes. Can fuse eligible per-tensor INT8 QDQ. | Matching FP16 or FP32 types and shapes, static positive dimensions, and rank 1–4. |
+| `Sinh` | Matching FP16 or FP32 types and shapes. Can fuse eligible per-tensor INT8 QDQ. | — |
+| `Slice` | Opset 10+, with matching FP16/FP32, INT8/UINT8, INT32, INT64 (1D shape path), or BOOL types. INT32/INT64 bounds, axes, and steps can be immutable initializers or statically evaluable `Shape`-derived integer expressions. Supports negative axes, positive and negative nonzero steps, dynamic data dimensions, and empty results. | Operator version 10 and later. Matching FP16/FP32, INT8/UINT8, or INT32 types with static positive dimensions. `starts`/`ends` and optional `axes`/`steps` are constant INT32/INT64 vectors. Steps must be positive and results nonempty. |
+| `Softmax` | Matching FP16 or FP32 types and shapes, with support for dynamic dimensions. Opset 13 and later reduce along a single axis (default `axis=-1`); earlier versions flatten from the specified axis onward before reduction (default `axis=1`). Quantized graphs retain explicit Q/DQ. | Matching FP16 or FP32 types. Operator version 13 and later reduce along a single axis (default `axis=-1`). Older nodes with static positive dimensions flatten from the specified axis onward before reduction (default `axis=1`). |
+| `Softplus` | FP16/FP32 with matching types and shapes. Supports the ONNX form with no attributes and can fuse eligible per-tensor INT8 QDQ. | FP16/FP32 with matching types and shapes, static positive dimensions, rank 1–4, and the standard schema with no attributes. |
+| `Softsign` | FP16/FP32 with matching types and shapes. Can fuse eligible per-tensor INT8 QDQ. | — |
+| `Split` | Matching FP16/FP32, INT8/UINT8, INT32, or BOOL types. Supports negative axes, constant sections, equal splits or a trailing section with `num_outputs`, empty sections, and dynamic data dimensions. | Matching FP16/FP32, INT8/UINT8, or INT32 types. Supports negative axes and multiple outputs. Supports the legacy split attribute, a constant sections vector, implicit equal splits, and a trailing section with `num_outputs`. The sections must cover the source axis. |
+| `Sqrt` | FP16/FP32 with matching types and shapes. Can fuse eligible per-tensor INT8 QDQ. | FP16/FP32 with matching types and shapes, static positive dimensions, and rank 1–4. |
+| `Squeeze` | Matching FP16/FP32, INT8/UINT8, INT32/INT64, or BOOL types. `axes` is an attribute or an immutable input. Each specified axis must have length 1 at runtime. Supports dynamic dimensions and scalar results. | Matching FP16/FP32, INT8/UINT8, or INT32 types. Input and output have logical rank ≤ 4 and static positive dimensions; a logical scalar result is supported. `axes` is an attribute or a foldable constant INT64 axis vector. After normalization, only distinct singleton axes can be removed. Omitting `axes` or supplying an empty vector removes all singleton axes. |
+| `Sub` | Matching FP16/FP32 or INT32/INT64 types, with multidirectional broadcasting aligned on trailing axes. The floating-point path can fuse eligible per-tensor INT8 QDQ. | Matching FP16/FP32 types. Supports right-aligned broadcasting; dimension roles must be compatible. Computation remains on the floating-point path in quantized graphs. |
+| `Sum` | Opset 6+ (opset 8+ supports multidirectional broadcasting aligned on trailing axes). Supports `N >= 1` FP16/FP32 inputs of the same type, including dynamic dimensions, scalars, and empty tensors. Imported as a standalone `pd_op.sum_n`. | — |
+| `SwiGLU` | Opset 28+, `Swish(A) * B`. Only omitted `alpha` or explicit `alpha=1.0` is supported. A, B, and Y must have the same FP16/FP32 type and the same shape. Supports dynamic dimensions with known rank. | Same type, attribute, and shape requirements, with static positive dimensions and rank 1–4. |
+| `Swish` | Opset 24+. FP16/FP32 with matching types and shapes; preserves `alpha` and can fuse eligible per-tensor INT8 QDQ. | **Fusion only** for matching Sigmoid + Mul subgraphs. |
+| `Tan` | FP16/FP32 with matching types and shapes. Can fuse eligible per-tensor INT8 QDQ. | — |
+| `Tanh` | FP16/FP32 with matching types and shapes. Can fuse eligible per-tensor INT8 QDQ. | Elementwise operation with matching FP16/FP32 types. |
+| `ThresholdedRelu` | Opset 10+. FP16/FP32 with matching types and shapes. Preserves the finite floating-point attribute `alpha` (default `1.0`). Values strictly greater than `alpha` are kept; all others are set to `0`. Can fuse eligible per-tensor INT8 QDQ. | Opset 10+. FP16/FP32 with matching types and shapes, static positive dimensions, and rank 1–4. Preserves `alpha`. |
+| `Tile` | Matching FP32/FP16, INT8/UINT8, INT32/INT64, or BOOL types. Uses an immutable INT64 `repeats` vector whose length equals the input rank. Each axis repeat count is nonnegative. | — |
+| `Transpose` | Supports all 12 scalar types of width 1, 2, 4, or 8 bytes (FP16/FP32/FP64, INT8/UINT8, INT16/UINT16, INT32/UINT32, INT64/UINT64, BOOL), with matching input and output types and a fixed, valid `perm`. Can be implemented as a single-axis move, a bit-width-based copy, or a shape view. | Supports all 12 scalar types of width 1, 2, 4, or 8 bytes with matching input and output types and a valid `perm`. If `perm` is omitted, the axis order is reversed. Matrix permutations for 1-, 2-, 4-, or 8-byte elements are lowered to `spekernel::spe_permute<1\|2\|4\|8>` (with scalar and RVV implementations). General axis permutations use the generic copy path. |
+| `Unsqueeze` | Matching FP16/FP32, INT8/UINT8, INT32/INT64, or BOOL types. Takes a constant `axes` attribute or input. Supports negative axes, dynamic dimensions, and logical scalars. | Matching FP16/FP32, INT8/UINT8, or INT32 types. Input and output have logical rank ≤ 4 and static positive dimensions; logical scalar inputs are allowed. Requires an `axes` attribute or a foldable constant INT64 axis vector. Axes are normalized against the result rank, and singleton axes are inserted at distinct positions. |
+| `Where` | Standard ONNX operator version 9 or later. The condition is BOOL, and X, Y, and the output have the same type: FP16/FP32, INT8/UINT8, INT16/INT32/INT64, or BOOL. The three inputs use multidirectional broadcasting aligned on trailing axes. Supports dynamic dimensions with known rank, scalars, and empty tensors, up to rank 9. | — |
+| `Xor` | Opset 7+, with no legacy broadcast attributes. Both inputs and the output are BOOL. Supports multidirectional broadcasting aligned on trailing axes, dynamic dimensions, scalars, and empty tensors. Nonzero bytes are treated as logically true, and outputs are normalized to `0` or `1`. | Opset 7+. Both inputs and the output are BOOL, with static positive dimensions and rank 1–4. Supports right-aligned broadcasting; dimension roles must be compatible. |
+
+## Contributed Domains
+
+| ONNX OP | Default | TileCompiler |
+| --- | --- | --- |
+| `com.microsoft::Attention` | — | — |
+| `com.microsoft::DequantizeLinear` | — | v1. INT8 or immutable INT32→FP32. FP32 scale and same-type zero point are constants; supports implicit zero, per-tensor, or explicit static per-axis encoding. |
+| `com.microsoft::DynamicQuantizeLSTM` | v1. Follows the LSTM direction, layout, and optional-slot conventions; FP32 activations and outputs; constant same-type INT8/UINT8 W/R. FP32 scales and same-type zero points are `[1]` or `[1,4H]`; per-gate INT8 zero points are zero, and UINT8 zero points are identical. Scales must be finite and greater than zero, with a maximum of `FLT_MAX / 255`, to ensure dequantized weights are representable in FP32. The entire input sequence participates in the input-projection MatMul using per-tensor dynamic quantization: it is represented as INT8, with the same scale as the ONNX UINT8 encoding and a zero point differing by 128, yielding identical dequantized values. W and its per-gate encoding omit the unit direction axis at import (declared as `[K,4H]` and `[4H]`, with bytes unchanged). INT8 W dequantization is fused with the input-projection MatMul as an integer matrix multiplication (FP32 output); W is packed only in `module_init`, without materializing an FP32 copy. UINT8 W has no integer path; its dequantization is still completed in `module_init`, and input projection uses the FP32 MatMul constant-prepacking path. R dequantization, squeeze, and transpose are all completed in `module_init`; when R's scale is within the normal FP16 representable range (`[2^-14, 65504/255]`), it is dequantized directly to FP16 and uses FP16 `spe_mv`; otherwise it falls back to FP32. During recurrence, gate updates and cell state remain FP32, with no per-timestep hidden-state requantization. ORT's DynamicQuantizeLSTM dynamically quantizes the hidden state to UINT8 at each step, so the semantics differ; in the `DefaultDynamicQuantizeLstm` case, the deviation relative to ORT is approximately 3e-4, and the case is checked with a tolerance of 5e-4. | — |
+| `com.microsoft::DynamicQuantizeMatMul` | v1. Non-empty FP32 activations (rank ≥ 2) and FP32 ONNX result; activations are dynamically quantized per tensor to INT8. Two-dimensional INT8/UINT8 weights use constant FP32 per-tensor or per-column scales; explicit zero points have the same type as the weights and the same shape as the scales. Optional FP32 column bias. Symmetric INT8 constant weights that pass accumulator and scale-range checks can use INT8 MMT4D. When the internal FP32 result is used only by an FP16 Cast, it can be fused into an FP16 write-back. Other weight encodings execute floating-point MatMul. | — |
+| `com.microsoft::Gelu` | Same-type, same-shape FP16/FP32; exact erf form from the Microsoft schema; can fuse qualifying per-tensor INT8 QDQ. | v1. Same-type FP16/FP32 erf version. The shared frontend dispatches by `Gelu` lookup. |
+| `com.microsoft::GridSample` | v1. `bilinear` or `nearest`; X and grid are both FP16 or both FP32; other conditions match standard-domain 2D sampling. | Same sampling semantics, requiring static positive four-dimensional shapes. |
+| `com.microsoft::QuantizeLinear` | — | v1. FP32→INT8, with constant FP32 scale and explicit constant INT8 zero point; per-tensor or explicit static per-axis encoding. |
+| `com.microsoft::SkipSimplifiedLayerNormalization` | Same-type FP16/FP32, rank 2/3, normalization on the last axis; supports broadcast residual and optional channel bias. Optional FP32 statistics and same-type residual sum; can fuse per-tensor INT8 QDQ when auxiliary outputs are unobservable. | — |
+| `spacemit_functions::WindowPartition` | — | — |
+| `spacemit_functions::WindowReverse` | — | — |
+| `spacemit_functions::YoloDecode` | v1, supports fusion of the five-input node and the complete DFL decoding subgraph. The five-input node requires `num_class` and `reg_max` to be positive integers; raw predictions and outputs must have the same FP16/FP32 type and NCW layout; the projection vector length must be `reg_max`; left/right offsets and scaling factors must satisfy broadcasting constraints. The internal six-input fused path also supports NWC raw predictions. | **Fusion only** for the matching DFL decoding subgraph. Lowering to the target additionally requires passing static-layout and resource checks. |
+
+> For complete operator implementations and ongoing updates, see [spacemit-ep/doc/supported_operators.md](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/supported_operators.md).

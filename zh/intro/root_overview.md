@@ -56,9 +56,6 @@ sidebar_position: 1
 本章旨在系统介绍AI应用软件栈，通过展示其集成流程，帮助开发者快速掌握应用部署落地的完整路径，显著降低开发门槛，提升创新效率，最终赋能多样化的端侧AI应用创新。
 
 - [SpacemiT AI SDK](../application_tools/ai-sdk.md)
-- [LangChain](../application_tools/langchain.md)
-- [Ollama](../application_tools/ollama.md)
-- [LocalAI](../application_tools/localai.md)
 
 
 ## 第三章 计算软件栈

@@ -17,44 +17,21 @@ sidebar_position: 2
 
 按域和算子名计数，同一算子的不同版本、精度和布局只计一次。最后一列合并两个后端的直接支持项并去重。
 
-直接支持指后端可在下表列出的条件下执行该 ONNX 源节点。**仅融合**表示后端可执行从已入区原语生成的 PIR，
-该名称的独立 ONNX 节点不具备相同入口。`—` 表示当前该后端无此源节点的可执行路径。
-PIR 内部算子和常量预处理契约见 [PIR 算子定义](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/pir_op_def.md)。
+直接支持指后端可在下表列出的条件下执行该 ONNX 源节点。**仅融合**表示后端可执行从已入区原语生成的 PIR， 该名称的独立 ONNX 节点不具备相同入口。`—` 表示当前该后端无此源节点的可执行路径。 PIR 内部算子和常量预处理契约见 [PIR 算子定义](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/pir_op_def.md)。
 
-ORT 在 `GetCapability` 阶段不区分具体后端，统一直接按 **Default** 能力判定（`IsDefaultNodeSupported`）过滤候选节点，
-并在多分区场景下对每个分区的诱导子图做自洽性复核，将不支持或因分区边界丧失邻居依赖的节点退回 CPU EP，同时检查分区综合评分。
-EP 编译已分配的子图时，再通过 `CheckAndLegalizeGraph` 执行所选后端的校验与降低；使用 `tile_compiler` 等更窄的编译后端时，
-仍可能因后端收窄约束或目标资源报编译错误。
-维度、类型、常量和属性条件需一起满足。[ORT 分区与编译入口](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/frontend/onnxruntime/spacemit_ep.cc) ·
-[前端能力入口](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/frontend/spacemit_op_manager.cc) ·
-[Default 校验](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc) ·
-[TileCompiler 校验](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/tile_compiler/spine_tile_compiler_capability.cc)
+ORT 在 `GetCapability` 阶段不区分具体后端，统一直接按 **Default** 能力判定（`IsDefaultNodeSupported`）过滤候选节点， 并在多分区场景下对每个分区的诱导子图做自洽性复核，将不支持或因分区边界丧失邻居依赖的节点退回 CPU EP，同时检查分区综合评分。 EP 编译已分配的子图时，再通过 `CheckAndLegalizeGraph` 执行所选后端的校验与降低；使用 `tile_compiler` 等更窄的编译后端时， 仍可能因后端收窄约束或目标资源报编译错误。 维度、类型、常量和属性条件需一起满足。[ORT 分区与编译入口](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/frontend/onnxruntime/spacemit_ep.cc) · [前端能力入口](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/frontend/spacemit_op_manager.cc) · [Default 校验](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc) · [TileCompiler 校验](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/tile_compiler/spine_tile_compiler_capability.cc)
 
-Default 导入 PIR 时，[`DDim::kMaxRank`](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/paddle/common/ddim.h) 限定已知秩为 0 到 16。
-rank 0 表示标量，`DDim` 的 rank 值为 -1 表示秩未知。各算子仍有各自的准入、布局和后端约束。
-例如，`Reshape` 由子图输入提供的运行时形状是一维整数向量，其长度才是目标秩。
-长度 16 可以进入后续校验，长度 17 在 [Default 准入](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc)阶段即被拒绝。
-见[高秩边界用例](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/testing/README.md#default-rank-and-attention)。
+Default 导入 PIR 时，[`DDim::kMaxRank`](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/paddle/common/ddim.h) 限定已知秩为 0 到 16。 rank 0 表示标量，`DDim` 的 rank 值为 -1 表示秩未知。各算子仍有各自的准入、布局和后端约束。 例如，`Reshape` 由子图输入提供的运行时形状是一维整数向量，其长度才是目标秩。 长度 16 可以进入后续校验，长度 17 在 [Default 准入](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc)阶段即被拒绝。 见[高秩边界用例](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/testing/README.md#default-rank-and-attention)。
 
-表中的 QDQ 指模型中的 QuantizeLinear / DequantizeLinear 边界及其融合条件。符合条件的 signed INT8 算术融合在
-支持的实数域、形状和不可变编码上执行。独立 Q/DQ 的类型支持单列。TileCompiler 执行还要求编译时解析所需的
-形状、索引或轴，并满足内核构件、布局和 TCM 预算。EPC 对整图另有静态 I/O 约束。
-[量化约定](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/qdq_representation.md) · [算法约束](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/op_strategy.md) ·
-[EPC 运行契约](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/spine_epc_runtime.md)
+表中的 QDQ 指模型中的 QuantizeLinear / DequantizeLinear 边界及其融合条件。符合条件的 signed INT8 算术融合在 支持的实数域、形状和不可变编码上执行。独立 Q/DQ 的类型支持单列。TileCompiler 执行还要求编译时解析所需的 形状、索引或轴，并满足内核构件、布局和 TCM 预算。EPC 对整图另有静态 I/O 约束。 [量化约定](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/qdq_representation.md) · [算法约束](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/op_strategy.md) · [EPC 运行契约](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/spine_epc_runtime.md)
 
 ## 标准域
 
-`ai.onnx` 包括 ONNX 序列化中省略域的写法。ORT 布局转换产生的 `com.ms.internal.nhwc`
-`Conv`、`ConvTranspose`、局部与全局池化、`Resize`、`DepthToSpace` 和 `GridSample` 按相应后端的
-几何和 dtype 约束执行。这些节点的激活布局按内部域解析。
-[布局与导入](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/frontend_canonicalization.md)
+`ai.onnx` 包括 ONNX 序列化中省略域的写法。ORT 布局转换产生的 `com.ms.internal.nhwc` `Conv`、`ConvTranspose`、局部与全局池化、`Resize`、`DepthToSpace` 和 `GridSample` 按相应后端的 几何和 dtype 约束执行。这些节点的激活布局按内部域解析。 [布局与导入](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/frontend_canonicalization.md)
 
-Default 的 `Add`、`Sub`、`Mul`、`Div`、`Pow` 使用版本 7 起的尾轴广播。
-这些二元算子和 `PRelu` 在 Default 上要求标准 schema 的操作数广播，带旧 `axis` 或 `broadcast` 属性的节点会被拒绝。
-[Default 二元算子校验](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc)
+Default 的 `Add`、`Sub`、`Mul`、`Div`、`Pow` 使用版本 7 起的尾轴广播。 这些二元算子和 `PRelu` 在 Default 上要求标准 schema 的操作数广播，带旧 `axis` 或 `broadcast` 属性的节点会被拒绝。 [Default 二元算子校验](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/src/backend/default/spine_default_capability.cc)
 
-宿主 ORT 需要能够识别模型使用的标准域算子版本。除直接导入 `SwiGLU` 和 `GeGLU` 外，
-符合条件的旧模型子图仍可通过[激活与乘法融合](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/frontend_canonicalization.md)使用相同的计算内核。
+宿主 ORT 需要能够识别模型使用的标准域算子版本。除直接导入 `SwiGLU` 和 `GeGLU` 外， 符合条件的旧模型子图仍可通过[激活与乘法融合](https://github.com/spacemit-com/spacemit-ep/blob/2.1.0-a4/doc/tile_compiler/frontend_canonicalization.md)使用相同的计算内核。
 
 | ONNX OP | Default | TileCompiler |
 | --- | --- | --- |

@@ -15,7 +15,6 @@ sidebar_position: 1
 - **本地问答**：大语言模型部署、检索增强生成（RAG）、知识库管理、多轮对话与上下文记忆。
 - **模型管理**：本地模型下载、版本切换、量化格式支持、CPU 推理后端配置。
 
-
 ## 平台支持情况
 
 | 平台 & 系统          | 是否支持 |
@@ -36,10 +35,9 @@ sidebar_position: 1
 ## 开发环境
 
 | 开发环境 | 适用场景 | 核心优势 |
-|---------|---------|---------|
+| --------- | --------- | --------- |
 | Buildroot | 嵌入式固件、最小化系统镜像、轻量产品 | 镜像小、启动快、可控性高 |
 | Debian | 功能验证、应用生态、高配产品 | APT/OMV/Docker 生态完整，开发便捷 |
-
 
 ### Buildroot 开发环境
 
@@ -81,7 +79,6 @@ Bianbu 和 Buildroot 开发环境共用板级支持包（BSP）的源码。
 
 [制作 Bianbu 根文件系统](https://spacemit.com/community/document/info?lang=zh&nodepath=software/SDK/bianbu/system_integration)
 
-
 ## 多媒体功能开发
 
 SpacemiT 平台通过 V4L2 接口提供 VPU 硬件视频编解码能力。
@@ -108,12 +105,14 @@ Buildroot 发布版本已集成 llama.cpp 和 spacemit-onnxruntime。
 #### Bianbu AI 开发环境
 
 安装 llama.cpp
+
 ```bash
 sudo apt update
 sudo apt install llama.cpp-tools-spacemit
 ```
 
 安装 spacemit-onnxruntime
+
 ```bash
 sudo apt-get update
 sudo apt-get install -y spacemit-onnxruntime libopencv-dev python3-spacemit-ort python3-pillow python3-matplotlib python3-opencv
@@ -173,7 +172,7 @@ python3 -c 'import onnxruntime as ort; import spacemit_ort; print(ort.get_availa
 ### RAID 选择
 
 | 模式 | 最少盘数 | 容量 | 冗余 | 适用场景 |
-|---|---:|---|---|---|
+| --- | ---: | --- | --- | --- |
 | Single | 1 | 1 盘 | 无 | 入门、外置盘 |
 | JBOD/Linear | 2 | 总和 | 无 | 容量优先，不建议存重要数据 |
 | RAID0 | 2 | 总和 | 无 | 临时高速缓存 |
@@ -192,7 +191,7 @@ python3 -c 'import onnxruntime as ort; import spacemit_ort; print(ort.get_availa
 ### 文件系统选择
 
 | 文件系统 | 优势 | 风险/限制 | 推荐用途 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | ext4 | 稳定、恢复工具成熟、资源占用低 | 快照能力弱 | 默认通用数据盘 |
 | xfs | 大文件与并发性能好 | 缩容困难 | 视频、备份、大文件 |
 | btrfs | COW、快照、校验、压缩 | 运维复杂度高，RAID5/6 慎用 | 快照/轻量数据保护 |
@@ -272,7 +271,7 @@ ss -tulpn
 ### 存储基础测试
 
 | ID | 用例 | 步骤 | 期望 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | ST-001 | 磁盘识别 | 插入 SATA/NVMe/USB 盘，执行 `lsblk -J`, `blkid` | 型号、容量、序列号、接口正确 |
 | ST-002 | 分区格式化 | GPT 新建分区，格式化 ext4/xfs/btrfs | 成功挂载到 `/srv/poolX` |
 | ST-003 | UUID 挂载 | 重启 3 次，交换插盘顺序 | 挂载路径稳定 |
@@ -283,7 +282,7 @@ ss -tulpn
 ### RAID 测试
 
 | ID | 用例 | 步骤 | 期望 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | RD-001 | RAID1 创建 | 两盘创建 RAID1，格式化挂载 | `/proc/mdstat` clean |
 | RD-002 | RAID5 创建 | 三盘创建 RAID5 | 同步完成后状态 clean |
 | RD-003 | 降级读写 | RAID1/5 拔一盘，继续 SMB 写入 | 服务可用，告警 P0 |
@@ -302,7 +301,7 @@ mdadm --examine /dev/sdX
 ### SMART 测试
 
 | ID | 用例 | 步骤 | 期望 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | SM-001 | SMART 读取 | `smartctl -a /dev/sdX` | 能解析健康状态和温度 |
 | SM-002 | 短测 | `smartctl -t short /dev/sdX` | 任务可启动，结果可查询 |
 | SM-003 | NVMe 健康 | `smartctl -a /dev/nvme0` | critical warning 等字段正确 |
@@ -694,7 +693,7 @@ wait
 #### 网络测试组合建议
 
 | 测试目标 | 工具 | 推荐命令 |
-|---|---|---|
+| --- | --- | --- |
 | 单连接 TCP 基线 | iperf3 | `iperf3 -c "${NAS_IP:?}" -t 60 -P 1 -J` |
 | 多连接吞吐 | iperf3 | `iperf3 -c "${NAS_IP:?}" -t 60 -P 4 -J` |
 | 下行吞吐 | iperf3 | `iperf3 -c "${NAS_IP:?}" -R -P 4 -J` |
@@ -760,7 +759,7 @@ fi
 ### 稳定性与压力
 
 | ID | 用例 | 持续时间 | 关注点 |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | STB-001 | SMB 连续读写 | 24h | 吞吐波动、内存泄漏 |
 | STB-002 | RAID 重建 + SMB 写入 | 至重建完成 | 重建速度、服务可用 |
 | STB-003 | Docker 应用 + 文件共享并发 | 24h | I/O 争用、端口冲突 |
@@ -770,9 +769,11 @@ fi
 ## 模型移植
 
 ### inswapper移植示例
+
 本节介绍如何在 Bianbu 4.0 的 AI SDK 中集成 InsightFace 的人脸替换模型 `inswapper_128.onnx`。
 
 实现内容包括：
+
 - 人脸检测：det_10g.onnx
 - 人脸特征提取：w600k_r50.onnx
 - 换脸生成：inswapper_128.onnx
@@ -1036,13 +1037,11 @@ ENTRYPOINT ["/opt/dotnet/dotnet", "/opt/jellyfin/bin/jellyfin.dll", \
     "--webdir", "/opt/jellyfin/web"]
 ```
 
-
 ## 开源 NAS 系统
 
 ### OpenMediaVault
 
 OpenMediaVault（简称 OMV）是一个基于 Debian Linux 的开源网络附加存储（NAS）系统，由 Volker Theile 开发和维护。专为家庭和小型办公环境设计的 NAS 操作系统，通过 Web 界面管理存储和网络服务。
-
 
 [源码路径](https://github.com/openmediavault/openmediavault)
 
@@ -1054,16 +1053,14 @@ OpenMediaVault（简称 OMV）是一个基于 Debian Linux 的开源网络附加
 
 CasaOS 是由国内团队 IceWhale Technology（冰鲸科技） 开发的开源个人云系统，定位为比 OMV 更轻量、更易用的家庭云平台。
 
-
 [源码路径](https://github.com/IceWhaleTech/CasaOS)
 
 [CasaOS 开发文档](https://wiki.casaos.io/zh/contribute/development)
 
 ![CasaOS 在 Bianbu 上的运行界面](../../../static/ainas-casaos.png)
 
-
 ## 技术支持
 
-- **官方文档**：https://www.spacemit.com/community/document
-- **开发者社区**：https://www.spacemit.com/community
+- **官方文档**：<https://www.spacemit.com/community/document>
+- **开发者社区**：<https://www.spacemit.com/community>
 - **问题反馈**：通过社区论坛或 GitLab Issues 提交

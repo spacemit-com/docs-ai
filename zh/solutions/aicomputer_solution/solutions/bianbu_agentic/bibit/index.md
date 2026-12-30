@@ -23,4 +23,4 @@ BiBit 是 Bianbu 桌面上的智能助手。你可以用它提问、查找本地
 
 如需配置模型服务、管理专家或查看运行日志，请参阅[运行时管理与监控](../runtime/index.md)。
 
-[English](../../../../../../en/solutions/aicomputer_solution/agentic/user_guide/index.md)
+[English](../../../../../../en/solutions/aicomputer_solution/solutions/bianbu_agentic/bibit/index.md)

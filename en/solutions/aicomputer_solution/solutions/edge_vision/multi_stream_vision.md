@@ -1,14 +1,14 @@
 ---
-sidebar_position: 13
+sidebar_position: 1
 ---
 
 # Multi-Stream Video Analysis (YOLO Demo)
 
-**Multi-Stream Video Analysis (YOLO Demo)** is a real-time, locally deployed video analytics application for the SpacemiT K3 RISC-V platform. It processes 4, 9, or 12 video streams simultaneously, using the K3 VPU, GPU, and AI acceleration capabilities for video decoding, image preprocessing, YOLO inference, and result display. All inference data is processed locally on the device, making the application suitable for edge-vision scenarios such as smart campuses, traffic monitoring, retail analytics, and industrial inspection.
+**Multi-Stream Video Analysis (YOLO Demo)** is a real-time video analytics application for the SpacemiT K3 RISC-V platform. It performs multi-stream video decoding, image preprocessing, YOLO inference, and result display on the device. It is suitable for smart campuses, traffic monitoring, retail analytics, and industrial inspection.
 
 ## Key Features
 
-- **Parallel multi-stream analysis**: Supports 4-, 9-, and 12-stream grid layouts with per-channel statistics
+- **Parallel multi-stream analysis**: Displays multiple video streams in a grid with individual runtime statistics for each channel. Available layouts vary by version.
 - **Hardware acceleration**: Uses MPP/VPU decoding, GPU OpenCL preprocessing, and the SpacemiT Execution Provider for inference
 - **Low-copy pipeline**: Imports NV12 dma-buf frames directly into OpenCL and delivers data to ORT through preallocated tensor slots
 - **Overload protection**: Each channel uses a latest-only queue, while round-robin scheduling across channels prioritizes new frames under high load
@@ -34,7 +34,7 @@ sidebar_position: 13
 - **Video decoding**
   - SpacemiT MPP/VPU
   - Supports H.264, H.265, and MJPEG video
-  - Decodes frames to 640 x 360 NV12 dma-buf buffers
+  - Outputs decoded frames as 640 × 360 NV12 dma-buf buffers
 - **Image preprocessing**
   - GPU OpenCL
   - Performs NV12-to-RGB/BGR conversion, letterboxing, normalization, and conversion to NCHW layout
@@ -44,7 +44,7 @@ sidebar_position: 13
   - Creates eight parallel ONNX Runtime sessions by default
 - **User interface**
   - Qt5 + OpenGL
-  - 4-, 9-, and 12-stream grids with per-channel runtime statistics
+  - Multi-stream video grid with per-channel runtime statistics
 
 ### System Architecture Diagram
 
@@ -62,7 +62,7 @@ The application keeps only the latest frame for each channel and distributes inf
 
 ### Performance Data
 
-The following results were measured with 12 streams using 1920 x 1080 H.264 YUV420P video files as input. Results may vary with the video source, model, system load, and thermal conditions:
+The following table shows measured performance results for 12 video streams. The input video files have a resolution of 1920 × 1080, use H.264 encoding, and have a YUV420P pixel format.
 
 | Model | VPU + GPU bandwidth | Total DDR bandwidth | Average FPS per stream | Total FPS |
 | --- | ---: | ---: | ---: | ---: |
@@ -104,60 +104,55 @@ After installation, the program, default configuration, models, and sample video
 
 ### Method 2: Build from Source (Developers)
 
-Download the source code:
+First, run `git --version` to verify that Git is available. If Git is not installed, run `sudo apt install git`. Choose one of the following two cloning methods. HTTPS is the default.
 
 ```bash
-# SSH download; an SSH key must be configured
-git clone git@github.com:spacemit-com/multi-stream-vision.git
-# HTTP download
 git clone https://github.com/spacemit-com/multi-stream-vision.git
+```
+
+If you have configured an SSH key for GitHub, you can use the following command instead:
+
+```bash
+git clone git@github.com:spacemit-com/multi-stream-vision.git
 ```
 
 Install dependencies:
 
 ```bash
 sudo apt install -y \
-  build-essential cmake \
+  git curl build-essential cmake pkg-config \
   qtbase5-dev libqt5opengl5-dev \
   libopencv-dev libyaml-cpp-dev \
   opencl-headers ocl-icd-opencl-dev \
-  libgles-dev mpp2 \
+  libgles-dev mpp \
   spacemit-onnxruntime
 ```
 
-From the cloned `multi-stream-vision` directory, run:
+From the directory where you ran the clone command, navigate to the subdirectory containing `CMakeLists.txt`. Verify that `pkg-config` can locate MPP before building.
 
 ```bash
-cd /root/release/yolo-demo
+cd multi-stream-vision/yolo-demo
+pkg-config --modversion spacemit_mpp
 cmake -S . -B build
 cmake --build build -j8
 ```
 
-After compilation, the executable is located at:
-
-```text
-/root/release/yolo-demo/build/yolo-demo
-```
+After building, run `./build/yolo-demo --help` from the current directory to verify that the executable and its shared libraries are available. Building from source does not automatically install the system configuration files, videos, or models.
 
 ## Quick Start
 
 ### 1. Start the Application
 
-Open the application menu in the lower-left corner, search for **YOLO Demo**, and select the application icon. Video analysis starts automatically when the window opens; no additional start button is required.
+Choose one of the following ways to launch the application on the development board's desktop. Analysis starts automatically when the application opens. You do not need to start it again.
 
-If the device has recently run another AI inference task, make sure it has exited before clearing leftover TCM allocations. Do not clear TCM while `yolo-demo` or another inference program is running.
-
-```bash
-spacemit-tcm-smi -c
-```
-
-> **Important**: Do not clear TCM while `yolo-demo` or another inference program is running.
-
-You can also run the application directly from a terminal:
+- **APT installation:** Open **YOLO Demo** from the application menu, or run `yolo-demo` in a terminal.
+- **Source build:** From the `multi-stream-vision/yolo-demo` directory, check the videos, models, and configuration files referenced by `configs/default.yaml`. If the resources have not been deployed to the system directories, prepare them and update the paths to their actual locations before running the following command:
 
 ```bash
-yolo-demo
+./build/yolo-demo -c configs/default.yaml
 ```
+
+If TCM allocation fails, follow the troubleshooting steps at the end of this guide.
 
 ### 2. View Analysis Results
 
@@ -168,7 +163,7 @@ By default, the left side of the interface displays the multi-stream video and d
 - **Detections**: Number of detections retained for the current frame
 - **Latency (ms)**: Total time spent by the current frame in decoding queues, preprocessing, inference, and postprocessing
 
-![](../../../static/multi_stream_vision/mul-stream-video.png)
+![Multi-stream video detection and channel statistics](../../../static/multi_stream_vision/mul-stream-video.png)
 
 > **Tip**: Statistics vary with the model, video content, number of channels, display mode, system load, and thermal state. The values in the screenshot represent only that particular hardware run.
 
@@ -176,11 +171,11 @@ By default, the left side of the interface displays the multi-stream video and d
 
 ### Change the Number of Channels
 
-In the right-side panel, select the required layout under **Layout**:
+Select a layout under **Layout** in the right-hand panel. The following options are available in the version tested for this guide. For other versions, use the layouts shown in the interface.
 
-- **4 streams (2 x 2)**
-- **9 streams (3 x 3)**
-- **12 streams (4 x 3)**
+- **4 streams (2 × 2)**
+- **9 streams (3 × 3)**
+- **12 streams (4 × 3)**
 
 When the number of streams changes, the application automatically stops the current pipeline and restarts it with the new layout.
 
@@ -199,19 +194,19 @@ In the right-side panel, select a model from the **Model** dropdown. When the mo
 
 The application includes three models: `yolov8m.q.onnx`, `yolov8n.q.onnx`, and `yolov8s.q.onnx`, corresponding to YOLOv8 Medium, Nano, and Small, respectively.
 
-You can obtain other models from `https://archive.spacemit.com/spacemit-ai/model_zoo/vision/` or download them to the target directory with:
+You can obtain other models from `https://archive.spacemit.com/spacemit-ai/model_zoo/vision/`. The following script is in the `multi-stream-vision/yolo-demo` directory of the source repository. If you installed the application only through APT, obtain the source and enter that directory as described above.
 
 ```bash
-sudo ./scripts/download_models.sh /usr/share/yolo-demo
+bash scripts/download_models.sh
 ```
 
-> **Important**: Before switching models, confirm that the corresponding ONNX model is installed under `/usr/share/yolo-demo`. Larger models generally provide higher accuracy but reduce the total frame rate for multiple streams.
+By default, the script downloads models to `assets/` under the source directory. To download models for the system installation, run `sudo bash scripts/download_models.sh /usr/share/yolo-demo` instead. Before switching models, confirm that the configuration file points to the actual ONNX model. Larger models generally provide higher accuracy but reduce the total frame rate across streams.
 
 ### Use Statistics-Only Mode
 
 Clear **Enable Video Display** to hide the video grid and show only the control panel and runtime statistics. The inference pipeline continues to run, but it no longer creates display frames or uploads OpenGL textures. This can reduce GPU and DDR bandwidth usage.
 
-![](../../../static/multi_stream_vision/mul-stream-stats.png)
+![Statistics view after disabling video display](../../../static/multi_stream_vision/mul-stream-stats.png)
 
 Select **Enable Video Display** again to restore video display.
 
@@ -222,16 +217,18 @@ Select **Enable Video Display** again to restore video display.
 ```bash
 yolo-demo \
   -c /usr/share/yolo-demo/configs/default.yaml \
-  -l 12 \
+  -l 4 \
   -m yolov8n
 ```
+
+This example starts with four streams. In some versions, such as Bianbu package 1.0.4, `--help` lists 4-, 9-, and 16-stream layouts, while the sample configuration in the source repository specifies 12 streams. Before using 12 streams, check the current version's interface, configuration, and number of available video sources. Do not rely solely on the help text to determine which layouts are supported.
 
 The common options are:
 
 | Option | Description |
 | --- | --- |
 | `-c, --config <path>` | Specify the YAML configuration file |
-| `-l, --layout <num>` | Specify the 4-, 9-, or 12-stream layout |
+| `-l, --layout <num>` | Specify the number of streams in the layout, such as 4 or 9. Other supported values depend on the current version. |
 | `-m, --model <id>` | Specify the model ID |
 | `-h, --help` | Show help |
 | `-v, --version` | Show the version |
@@ -299,7 +296,7 @@ inference:
 The SpacemiT Execution Provider allocates TCM for inference threads. The configuration must satisfy:
 
 ```text
-num_sessions x intra_threads <= 8
+num_sessions × intra_threads <= 8
 ```
 
 The recommended default is eight sessions with one thread per session.
@@ -418,13 +415,7 @@ First check the TCM status:
 spacemit-tcm-smi
 ```
 
-Clear TCM with:
-
-```bash
-spacemit-tcm-smi -c
-```
-
-Do not clear TCM while `yolo-demo` or another inference program is running.
+First, exit YOLO Demo and confirm that all other inference tasks have finished. If TCM resources are still allocated, identify the processes that own them. Run `spacemit-tcm-smi -c` only after confirming that the allocations are stale and no longer in use. After cleanup, run `spacemit-tcm-smi` again to check the available blocks before restarting the application.
 
 ### MPP Reports `/dev/videoX is not a M2M device`
 

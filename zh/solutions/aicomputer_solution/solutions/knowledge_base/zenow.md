@@ -49,7 +49,6 @@ sidebar_position: 1
 
 ![知了（Zenow）本地服务架构](../../../static/zenow_architecture.svg)
 
-
 ### 工作流程
 
 1. **普通对话**：Zenow 将请求发送给本地模型服务，语言模型以流式方式返回回答。
@@ -122,7 +121,6 @@ sudo apt install zenow
 
 ![查看多轮对话和生成速度](../../../static/zenow_19.png)
 
-
 ### 知识库管理
 
 #### 预置知识库
@@ -131,9 +129,7 @@ sudo apt install zenow
 
 ![使用预置的 SpacemiT 知识库](../../../static/zenow_27.png)
 
-
 #### 创建知识库
-
 
 1. 点击左侧导航栏的**知识库**
 2. 点击**新建知识库**按钮
@@ -155,8 +151,6 @@ sudo apt install zenow
 ![文档向量化进度](../../../static/zenow_11.png)
 ![文档向量化提示](../../../static/zenow_12.png)
 
-
-
 #### 基于知识库对话
 
 1. 新建对话或打开历史会话。
@@ -170,16 +164,19 @@ sudo apt install zenow
 ## 高级设置
 
 ### 对话参数
+
 ![设置对话模型参数](../../../static/zenow_24.png)
 
 在设置页面可以调整语言模型的生成参数：
 
 **LLM 客户端参数**
+
 - **temperature（温度）**：控制生成随机性，默认 0.7，范围 0.0-2.0，值越高越随机
 - **repeat_penalty（重复惩罚）**：避免重复生成相同内容，默认 1.1
 - **max_tokens（最大生成长度）**：单次回复的最大 token 数，默认 2048
 
 **对话系统提示词（conversation_system_prompt）**
+
 - 定义 AI 的角色、行为和回答风格
 - 用于普通对话模式（不使用知识库时）
 
@@ -190,6 +187,7 @@ sudo apt install zenow
 知识库问答使用两阶段检索 + 加权融合策略，可调整以下参数：
 
 **LLM 客户端参数（RAG 模式）**
+
 - **temperature（温度）**：默认值为 0，用于降低生成结果的随机性
 - **repeat_penalty（重复惩罚）**：默认 1.1
 - **max_tokens（最大生成长度）**：默认 512
@@ -263,6 +261,7 @@ sudo apt install zenow
 > - 可通过调整权重和开关来平衡召回率和精确度
 
 **RAG 系统提示词模板（rag_system_prompt_template）**
+
 - 用于知识库问答模式
 - 必须包含 `{context}` 占位符
 - 使用 @知识库 时生效
