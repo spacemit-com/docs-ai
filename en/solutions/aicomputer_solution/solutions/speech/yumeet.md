@@ -1,12 +1,12 @@
 ---
-sidebar_position: 4
+sidebar_position: 2
 ---
 
-# yumeet
+# YuMeet
 
-**yumeet** is a locally run AI meeting assistant desktop application. All audio processing, transcription, translation, and summarization are performed on-device, enabling efficient meeting documentation while keeping sensitive data private.
+**YuMeet** is a locally running AI meeting assistant desktop application. Audio processing, transcription, translation, and summarization can all be performed on-device to improve meeting documentation efficiency and protect sensitive data.
 
-The application is built on a full speech pipeline — VAD, ASR, speaker diarization, translation, and TTS — paired with LLM-based summarization. It supports real-time microphone recording, offline audio import, meeting archiving, and full-text search across records.
+It combines a speech processing pipeline (VAD / ASR / Speaker Diarization / Translation / TTS) with LLM-based summarization and supports real-time recording, offline audio import, meeting archiving, and retrieval.
 
 ## Key Features
 
@@ -23,10 +23,10 @@ The application is built on a full speech pipeline — VAD, ASR, speaker diariza
 |----------------------------|--------------------|
 | K1 Buildroot               | ❌ No   |
 | K1 OpenHarmony             | ❌ No   |
-| K1 Bianbu LXQT/GNOME       | ❌ No   |
+| K1 Bianbu LXQt/GNOME       | ❌ No   |
 | K3 Buildroot               | ❌ No   |
 | K3 OpenHarmony             | ❌ No   |
-| K3 Bianbu LXQT/GNOME       | ✅ Yes       |
+| K3 Bianbu LXQt/GNOME       | ✅ Yes       |
 
 ## Technical Architecture
 
@@ -58,13 +58,15 @@ sudo apt update
 sudo apt install yumeet llm-sdk sm-sdk
 ```
 
-## Source Code Download
+After installation, proceed directly to [Quick Start](#quick-start). You do not need to modify the source repository configuration to run the application.
+
+## Source Code Download (Optional, for Developers Only)
 
 On Bianbu, the `yumeet` source package can be retrieved directly via `apt`.
 
 ### 1. Configure the `apt` Source
 
-Confirm that `/etc/apt/sources.list.d/bianbu.sources` includes both `deb` and `deb-src` under `Types`:
+The following configuration is provided as an example only. Preserve your system's existing distribution, component, and signing settings. Verify that the `Types` field in `/etc/apt/sources.list.d/bianbu.sources` includes both `deb` and `deb-src`:
 
 ```text
 Types: deb deb-src
@@ -89,23 +91,23 @@ cd ~/Workspace/yumeet-src
 apt source yumeet
 ```
 
-After this completes, the directory will contain a `.dsc` file, the original compressed archive, and the extracted source tree, which you can use to inspect the Debian packaging files and source code.
+After the command completes, the current directory typically contains a `.dsc` file, the original compressed archive, and the extracted source directory. You can use these files to inspect the Debian packaging files and source code.
 
 ## Quick Start
 
 ### 1. Launch the Application
 
-Open the system application menu, search for **yumeet**, and launch it.
+Open the system application menu, search for **yumeet** or **与会**, and launch the application.
 
 ![](../../../static/yumeet_en-2.png)
 
 ### 2. Configure AI Services
 
-On first use, confirm that the following services are configured correctly:
+When using YuMeet for the first time, we recommend checking the following service configurations:
 
-- **LLM Service**: Default model `Qwen3.5-2B`
-- **Speech Service**: Default model `Qwen3-ASR-0.6B`
-- **Translation Service**: Default model `HY-MT1.5-1.8B`
+1. **LLM Service**: Default model `Qwen3.5-2B`
+2. **Voice Service (ASR)**: Default model `Qwen3-ASR-0.6B`
+3. **Translation Service**: Default model `HY-MT1.5-1.8B`
 
 ![](../../../static/yumeet_en-3.png)
 
@@ -113,8 +115,8 @@ On first use, confirm that the following services are configured correctly:
 
 Two storage directories can be configured:
 
-- **Meeting Records Directory**: Stores TXT, PDF, or Markdown files generated through **Download Summary**.
-- **Meeting Audio Directory**: Stores backup audio files saved after a real-time transcription session ends.
+1. **Meeting Records Directory**: Stores TXT, PDF, or Markdown files generated through **Download Summary**.
+2. **Meeting Audio Directory**: Stores backup audio files saved after a real-time transcription session ends.
 
 ![](../../../static/yumeet_en-4.png)
 
@@ -126,10 +128,11 @@ Two storage directories can be configured:
 
 Live transcription can be started from either of the following entry points:
 
-- Home page entry
-  ![](../../../static/yumeet_en-5.png)
-- Meeting page entry
-  ![](../../../static/yumeet_en-6.png)
+1. Home page
+2. Meeting page
+
+![](../../../static/yumeet_en-5.png)
+![](../../../static/yumeet_en-6.png)
 
 #### 1.2 Meeting Setup
 
@@ -163,20 +166,23 @@ While recording, the interface displays:
 
 A summary can be generated in two ways:
 
-1. **During recording** — Click **Start** in **Summary Session** at any time.
-![](../../../static/yumeet_en-10.png)
+1. **During recording:** Click **Start** in the **Summary** panel to generate a meeting summary manually.
 
-2. **After recording ends** — Summarization starts automatically when you stop the session.
-![](../../../static/yumeet_en-11.png)
+   ![](../../../static/yumeet_en-10.png)
 
-The following images show which services are loaded at each trigger point:
+2. **After recording ends:** The meeting summary is generated automatically when recording stops.
 
-- Clicking **Start Transcription** or **Import Audio** loads the speech and translation services.
-  ![](../../../static/yumeet_en-12.png)
-- Clicking **Start** in **Summary** or **Pause → End** loads the LLM service.
-  ![](../../../static/yumeet_en-13.png)
-- Clicking **Download Summary** in the **Meeting Minutes** section also invokes the LLM service.
-  ![](../../../static/yumeet_en-14.png)
+   ![](../../../static/yumeet_en-11.png)
+
+Default service loading behavior:
+
+1. Clicking **Start Transcription** or **Import Audio** loads the speech recognition and translation services.
+2. Clicking **Start** in the **Summary** panel or selecting **Pause → End** loads the LLM service.
+3. Clicking **Download Summary** in the **Meeting Minutes** section also invokes the LLM service.
+
+![](../../../static/yumeet_en-12.png)
+![](../../../static/yumeet_en-13.png)
+![](../../../static/yumeet_en-14.png)
 
 ### 2. Import Audio (Offline Transcription)
 
@@ -187,6 +193,7 @@ Click **Import Audio** to open the file picker.
 #### 2.2 Select a File
 
 Supported audio formats include `wav`, `mp3`, and `m4a`.
+
 ![](../../../static/yumeet_en-15.png)
 
 #### 2.3 Processing
@@ -195,30 +202,32 @@ After the file is imported, it enters the offline transcription pipeline.
 
 ![](../../../static/yumeet_en-16.png)
 
-> Offline transcription processes the entire file before displaying any output. Intermediate results are not shown during processing.
+> Offline transcription currently does not continuously display intermediate transcription results before the entire audio file has been processed.
 
 #### 2.4 Transcription Result
 
 When processing completes, a meeting summary is generated automatically.
+
 ![](../../../static/yumeet_en-17.png)
 
 ### 3. Search Within the Transcript
 
 You can search for keywords within the current meeting session. Matching segments are highlighted.
+
 ![](../../../static/yumeet_en-18.png)
 
 ## Meeting Management
 
 ### 1. Meeting Record List
 
-The record list provides the following tools for navigating your meeting history:
+The meeting record list supports the following operations:
 
-- Filter by date range
-- Filter by meeting tag
-- Search by title or primary tag
-- Open a detailed record page
-- Rename or delete a record
-- Paginate through large record sets
+1. Filter by date range.
+2. Filter by meeting tag.
+3. Search by title or primary tag.
+4. Open the detailed meeting record page.
+5. Rename or delete meeting records.
+6. Browse records by page.
 
 ![](../../../static/yumeet_en-19.png)
 ![](../../../static/yumeet_en-20.png)
@@ -242,24 +251,25 @@ The detail page displays the structured summary generated by the LLM from the me
 
 ### 1. Storage Policy
 
-yumeet manages two categories of local files:
+YuMeet manages two types of files:
 
-- Original audio files from real-time transcription meetings
-- Text files exported from detailed meeting records
+1. Original audio recordings from meetings transcribed in real time.
+2. Text files exported from detailed meeting records.
 
 ![](../../../static/yumeet_en-25.png)
 
 Notes:
 
 - Deleting a meeting record removes only the text record. The original audio file is not affected.
-- If audio retention is disabled, raw audio is discarded when a live session ends.
+- If audio retention is disabled, the original audio file is not saved after a live meeting ends.
 
 ### 2. System Status
 
-The **System Status** page shows current resource usage and lets you manually refresh the performance metrics.
+You can view the system status and manually refresh the performance monitoring data.
+
 ![](../../../static/yumeet_en-26.png)
 
-- **Debug Check**: Available only when developer mode is enabled. Use `Ctrl+Shift+I` to open DevTools alongside it.
+- **Debug Check**: Available only when developer mode is enabled. It can be used together with `Ctrl+Shift+I`.
 - **Performance Monitoring**: Click the refresh button in the upper-right corner to update the displayed metrics.
 
 ### 3. Other Settings

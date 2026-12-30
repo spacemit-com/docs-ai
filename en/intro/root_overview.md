@@ -45,9 +45,6 @@ This chapter provides a systematic overview of full-stack AI solutions for key d
 This chapter introduces the AI application software stack in a structured manner. By showing its integration workflow, it helps developers quickly understand the complete path from application development to deployment, significantly lowering the barrier to entry, improving innovation efficiency, and ultimately enabling diverse edge-side AI applications.
 
 - [SpacemiT AI SDK](../application_tools/ai-sdk.md)
-- [LangChain](../application_tools/langchain.md)
-- [Ollama](../application_tools/ollama.md)
-- [LocalAI](../application_tools/localai.md)
 
 ## 3. Compute Software Stack
 

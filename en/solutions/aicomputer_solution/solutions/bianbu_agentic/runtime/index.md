@@ -1,6 +1,6 @@
 ---
 title: Runtime Management and Monitoring
-sidebar_position: 10
+sidebar_position: 2
 ---
 
 # Runtime Management and Monitoring
@@ -42,7 +42,4 @@ Runtime is the part of BiBit that carries out tasks behind the scenes: it interp
 - **A timeout does not mean nothing happened.** MCP, plugin, or directory changes can take time. If an operation times out or its result is unconfirmed, refresh the page and check the current state before deciding whether to retry.
 - **Security pages are for users who need to adjust policy.** Keep defaults if you are unsure, or ask the developer community before making changes.
 
-[Quick Start](../bibit/quickstart.md) · [FAQ](../bibit/faq.md) · [Documentation Home](../index.md)
-
-[Runtime Management and Monitoring](#top)
-[BiBit User Guide](../index.md)
+[Quick Start](../bibit/quickstart.md) · [FAQ](../bibit/faq.md) · [BiBit User Guide](../bibit/index.md)

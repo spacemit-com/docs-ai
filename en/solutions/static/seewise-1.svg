@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100" viewBox="0 0 1800 1100" role="img" aria-labelledby="title desc">
+<title id="title">Seewise System Architecture</title>
+<desc id="desc">The browser accesses application services through the frontend and API. These services call vision-language, embedding, and reranking models and read and write local databases and files.</desc>
+<defs>
+    <filter id="shadow" x="-12%" y="-18%" width="124%" height="145%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#21364D" flood-opacity="0.11"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#65768A"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#3F7FC4"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#CE5962"/>
+    </marker>
+    <style>
+      .page-title { font: 600 40px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #20334A; }
+      .page-subtitle { font: 400 18px "Arial", sans-serif; fill: #738399; letter-spacing: 2px; }
+      .layer-title { font: 600 26px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #34465A; }
+      .number { font: 600 17px "Arial", sans-serif; fill: #FFFFFF; text-anchor: middle;  }
+      .box-title { font: 600 24px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #25394F; text-anchor: middle; }
+      .box-sub { font: 400 20px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #52677E; text-anchor: middle; }
+      .legend { font: 400 14px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #8B4C53; }
+      .layer { stroke-width: 1.6; }
+      .box { fill: #FFFFFF; stroke: #8FA0B4; stroke-width: 1.5; filter: url(#shadow); }
+      .blue-box { fill: #FFFFFF; stroke: #74A2D4; stroke-width: 1.6; filter: url(#shadow); }
+      .green-box { fill: #FFFFFF; stroke: #78AE8D; stroke-width: 1.6; filter: url(#shadow); }
+      .gold-box { fill: #FFFFFF; stroke: #D5AA55; stroke-width: 1.6; filter: url(#shadow); }
+      .red-box { fill: #FFFFFF; stroke: #D48B90; stroke-width: 1.6; filter: url(#shadow); }
+      .layer-arrow { fill: none; stroke: #7E8D9E; stroke-width: 2.1; marker-end: url(#arrow); }
+      .source-arrow { fill: none; stroke: #3F7FC4; stroke-width: 2.4; marker-end: url(#arrow-blue); }
+      .network-arrow { fill: none; stroke: #CE5962; stroke-width: 2.4; stroke-dasharray: 9 7; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+<rect width="1800" height="1100" fill="#F7F9FC"/><rect x="30" y="24" width="1740" height="1052" rx="20" fill="#EFF4FA" stroke="#BCC9D8" stroke-width="2"/>
+<text x="900" y="71" class="page-title" text-anchor="middle">Seewise System Architecture</text>
+<text x="900" y="103" class="page-subtitle" text-anchor="middle">SEEWISE · VIDEO UNDERSTANDING AND SEARCH</text>
+<g id="layer-1"><rect x="65" y="132" width="1670" height="194" rx="14" fill="#EEE7F7" stroke="#B9A1D5" class="layer"/>
+<circle cx="106" cy="170" r="19" fill="#8868B0"/>
+<text x="106" y="176" class="number" text-anchor="middle">01</text>
+<text x="139" y="179" class="layer-title">Frontend Layer</text><text x="1705" y="177" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="21" fill="#475F78">React 18  +  TypeScript     ·     Development Port 5173</text>
+<rect x="95" y="204" width="383" height="94" class="box" rx="11" style="stroke:#B9A1D5"/>
+<text x="286.5" y="241" class="box-title" text-anchor="middle">Browser Access</text>
+<text x="286.5" y="277" class="box-sub" text-anchor="middle">Bianbu Package · Port 8084</text>
+<rect x="504" y="204" width="383" height="94" class="box" rx="11" style="stroke:#B9A1D5"/>
+<text x="695.5" y="241" class="box-title" text-anchor="middle">Video Analysis and Settings</text>
+<text x="695.5" y="277" class="box-sub" text-anchor="middle">VideoAnalysis / Settings</text>
+<rect x="913" y="204" width="383" height="94" class="box" rx="11" style="stroke:#B9A1D5"/>
+<text x="1104.5" y="241" class="box-title" text-anchor="middle">API Requests</text>
+<text x="1104.5" y="277" class="box-sub" text-anchor="middle">Axios</text>
+<rect x="1322" y="204" width="383" height="94" class="box" rx="11" style="stroke:#B9A1D5"/>
+<text x="1513.5" y="241" class="box-title" text-anchor="middle">Real-Time Progress</text>
+<text x="1513.5" y="277" class="box-sub" text-anchor="middle">WebSocket Client</text>
+</g>
+<g id="layer-2"><rect x="65" y="365" width="1670" height="194" rx="14" fill="#E4EFFB" stroke="#8CB3DD" class="layer"/>
+<circle cx="106" cy="403" r="19" fill="#4C86C4"/>
+<text x="106" y="409" class="number" text-anchor="middle">02</text>
+<text x="139" y="412" class="layer-title">API Layer</text><text x="1705" y="410" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="21" fill="#475F78">FastAPI  +  Uvicorn     ·     Port 8084</text>
+<rect x="95" y="437" width="383" height="94" class="blue-box" rx="11" style="stroke:#8CB3DD"/>
+<text x="286.5" y="474" class="box-title" text-anchor="middle">Video Management</text>
+<text x="286.5" y="510" class="box-sub" text-anchor="middle">/api/videos</text>
+<rect x="504" y="437" width="383" height="94" class="blue-box" rx="11" style="stroke:#8CB3DD"/>
+<text x="695.5" y="474" class="box-title" text-anchor="middle">Video Search</text>
+<text x="695.5" y="510" class="box-sub" text-anchor="middle">/api/search</text>
+<rect x="913" y="437" width="383" height="94" class="blue-box" rx="11" style="stroke:#8CB3DD"/>
+<text x="1104.5" y="474" class="box-title" text-anchor="middle">Model Management</text>
+<text x="1104.5" y="510" class="box-sub" text-anchor="middle">/api/models</text>
+<rect x="1322" y="437" width="383" height="94" class="blue-box" rx="11" style="stroke:#8CB3DD"/>
+<text x="1513.5" y="474" class="box-title" text-anchor="middle">System Configuration</text>
+<text x="1513.5" y="510" class="box-sub" text-anchor="middle">/api/config</text>
+</g>
+<g id="layer-3"><rect x="65" y="598" width="1670" height="194" rx="14" fill="#E5F3E9" stroke="#8FC39E" class="layer"/>
+<circle cx="106" cy="636" r="19" fill="#5A9A70"/>
+<text x="106" y="642" class="number" text-anchor="middle">03</text>
+<text x="139" y="645" class="layer-title">Application Service Layer</text><text x="1705" y="643" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="21" fill="#475F78">Video Processing and Retrieval</text>
+<rect x="95" y="670" width="383" height="94" class="green-box" rx="11" style="stroke:#8FC39E"/>
+<text x="286.5" y="707" class="box-title" text-anchor="middle">VideoProcessor</text>
+<text x="286.5" y="743" style="font-size:17px" class="box-sub" text-anchor="middle">FFmpeg Frame and Thumbnail Extraction</text>
+<rect x="504" y="670" width="383" height="94" class="green-box" rx="11" style="stroke:#8FC39E"/>
+<text x="695.5" y="707" class="box-title" text-anchor="middle">RTSPCapture</text>
+<text x="695.5" y="743" style="font-size:17px" class="box-sub" text-anchor="middle">RTSP Recording · MPEG-TS to MP4</text>
+<rect x="913" y="670" width="383" height="94" class="green-box" rx="11" style="stroke:#8FC39E"/>
+<text x="1104.5" y="707" class="box-title" text-anchor="middle">SearchService</text>
+<text x="1104.5" y="743" style="font-size:17px" class="box-sub" text-anchor="middle">Hybrid Search: BM25 + Cosine Similarity</text>
+<rect x="1322" y="670" width="383" height="94" class="green-box" rx="11" style="stroke:#8FC39E"/>
+<text x="1513.5" y="707" class="box-title" text-anchor="middle">VectorStore</text>
+<text x="1513.5" y="743" style="font-size:17px" class="box-sub" text-anchor="middle">SQLite WAL · 768-Dimensional Vectors</text>
+</g>
+<g id="layer-4"><rect x="65" y="831" width="822" height="215" rx="14" fill="#FFF2D5" stroke="#E1B856" class="layer"/>
+<circle cx="106" cy="869" r="19" fill="#D39A2E"/>
+<text x="106" y="875" class="number" text-anchor="middle">04</text>
+<text x="139" y="878" class="layer-title">AI Model Layer</text><text x="857" y="876" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="21" fill="#475F78">Example Models · llama-server  /  llama.cpp</text>
+<rect x="95" y="903" width="243.33333333333334" height="115" class="gold-box" rx="11" style="stroke:#E1B856"/>
+<text x="216.66666666666669" y="936.5" class="box-title" text-anchor="middle">VLM · 8086</text>
+<text x="216.66666666666669" y="968.5" class="box-sub" text-anchor="middle">Qwen3.5-0.8B-Q4</text>
+<text x="216.66666666666669" y="1000.5" style="font-size:15px" class="box-sub" text-anchor="middle">Video Frame Captions</text>
+<rect x="354.33333333333337" y="903" width="243.33333333333334" height="115" class="gold-box" rx="11" style="stroke:#E1B856"/>
+<text x="476.00000000000006" y="936.5" class="box-title" text-anchor="middle">Embedding · 8087</text>
+<text x="476.00000000000006" y="968.5" class="box-sub" text-anchor="middle">Nomic-Embed-V2-Q4</text>
+<text x="476.00000000000006" y="1000.5" style="font-size:15px" class="box-sub" text-anchor="middle">Text Embedding</text>
+<rect x="613.6666666666667" y="903" width="243.33333333333334" height="115" class="gold-box" rx="11" style="stroke:#E1B856"/>
+<text x="735.3333333333334" y="936.5" class="box-title" text-anchor="middle">Rerank · 8088</text>
+<text x="735.3333333333334" y="968.5" class="box-sub" text-anchor="middle">BGE-Reranker-v2-Q4</text>
+<text x="735.3333333333334" y="1000.5" style="font-size:15px" class="box-sub" text-anchor="middle">Search Result Reranking</text>
+</g>
+<g id="layer-5"><rect x="913" y="831" width="822" height="215" rx="14" fill="#FFE9D5" stroke="#E3A263" class="layer"/>
+<circle cx="954" cy="869" r="19" fill="#D98139"/>
+<text x="954" y="875" class="number" text-anchor="middle">05</text>
+<text x="987" y="878" class="layer-title">Storage Layer</text><text x="1705" y="876" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="21" fill="#475F78">SQLite  /  Local File System</text>
+<rect x="943" y="903" width="243.33333333333334" height="115" class="red-box" rx="11" style="stroke:#E3A263"/>
+<text x="1064.6666666666667" y="936.5" class="box-title" text-anchor="middle">Video Database</text>
+<text x="1064.6666666666667" y="968.5" class="box-sub" text-anchor="middle">video_search.db</text>
+<text x="1064.6666666666667" y="1000.5" style="font-size:15px" class="box-sub" text-anchor="middle">Videos, Frames and History</text>
+<rect x="1202.3333333333335" y="903" width="243.33333333333334" height="115" class="red-box" rx="11" style="stroke:#E3A263"/>
+<text x="1324.0000000000002" y="936.5" class="box-title" text-anchor="middle">Vector Database</text>
+<text x="1324.0000000000002" y="968.5" class="box-sub" text-anchor="middle">vector_store.db</text>
+<text x="1324.0000000000002" y="1000.5" style="font-size:15px" class="box-sub" text-anchor="middle">768-Dimensional Embeddings</text>
+<rect x="1461.6666666666667" y="903" width="243.33333333333334" height="115" class="red-box" rx="11" style="stroke:#E3A263"/>
+<text x="1583.3333333333335" y="936.5" class="box-title" text-anchor="middle">File System</text>
+<text x="1583.3333333333335" y="968.5" class="box-sub" text-anchor="middle">videos / frames / hls</text>
+<text x="1583.3333333333335" y="1000.5" style="font-size:15px" class="box-sub" text-anchor="middle">Videos, Frames and Segments</text>
+</g>
+<path class="layer-arrow" d="M900 329 v29"/>
+<path class="layer-arrow" d="M900 562 v29"/>
+<path class="layer-arrow" d="M476 795 v29"/>
+<path class="layer-arrow" d="M1324 795 v29"/>
+</svg>

@@ -1,4 +1,6 @@
-sidebar_position: 10
+---
+sidebar_position: 2
+---
 
 # OpenClaw (Cloud Compute)
 
@@ -6,7 +8,7 @@ sidebar_position: 10
 
 - Platform: Linux RISC-V 64
 - Node.js: >= 22.12.0
-- Package manager: pnpm 10.23.0
+- Package manager: npm, included with Node.js. Neither of the two installation methods below requires pnpm.
 - Hardware: SpacemiT K1 or K3 development board
 
 ## Platform Support
@@ -15,12 +17,12 @@ sidebar_position: 10
 | -------------------- | --------- |
 | K1 Buildroot         | ❌ No     |
 | K1 OpenHarmony       | ❌ No     |
-| K1 Bianbu LXQT/GNOME | ✅ Yes    |
+| K1 Bianbu LXQt/GNOME | ✅ Yes    |
 | K3 Buildroot         | ❌ No     |
 | K3 OpenHarmony       | ❌ No     |
-| K3 Bianbu LXQT/GNOME | ✅ Yes    |
+| K3 Bianbu LXQt/GNOME | ✅ Yes    |
 
-## OpenClaw Installation for General Users
+## Install and Configure OpenClaw
 
 ### 1. Install `nvm` for Node.js Version Management
 
@@ -30,7 +32,7 @@ wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 
 ![nvm installation output](../../../static/image-1.png)
 
-If `nvm` cannot be found, run the following commands:
+If the terminal reports that `nvm` cannot be found, load nvm in the current terminal:
 
 ```bash
 export NVM_DIR="$HOME/.nvm"
@@ -39,13 +41,12 @@ export NVM_DIR="$HOME/.nvm"
 source ~/.bashrc
 ```
 
-### 2. Download the npm Installation Package (Optional)
+### 2. Choose an Installation Method
 
-If you plan to install from [npmjs.com](https://www.npmjs.com/package), you do not need to download the installation package separately.
+This guide uses the RISC-V-compatible `@dengxifeng/openclaw` package, version `2026.3.8-riscv64.1`. Both installation methods use the same version.
 
-Download the package here: [npm package](https://archive.spacemit.com/spacemit-ai/openclaw/openclaw-2026.3.8.1.tgz)
-
-![OpenClaw npm package download](../../../static/image.png)
+- **Install via npm:** No manual download is required. Proceed directly to Step 3. Package information is available in the [npm registry](https://registry.npmjs.org/@dengxifeng%2fopenclaw).
+- **Install from a local file:** First, [download the RISC-V installation package (.tgz)](https://registry.npmjs.org/@dengxifeng/openclaw/-/openclaw-2026.3.8-riscv64.1.tgz), transfer it to the development board, and navigate to the directory containing the file before installation.
 
 ### 3. Install Node.js 22
 
@@ -62,52 +63,50 @@ NVM_NODEJS_ORG_MIRROR=https://archive.spacemit.com/nodejs/k1 nvm install 22
 ```
 
 Then run:
-
 ```bash
 nvm use 22
+node --version
+npm --version
 ```
 
 ### 4. Install OpenClaw
 
-#### Two OpenClaw Installation Methods
+Depending on the installation method selected in Step 2, run one of the following two commands.
 
-To install OpenClaw from the npm registry, run:
-
-```bash
-npm i -g --legacy-peer-deps @dengxifeng/openclaw --force --registry=https://registry.npmjs.org/
-```
-
-To install it from the downloaded npm package, run:
+**Install via npm**
 
 ```bash
-npm install -g --legacy-peer-deps ./openclaw-2026.3.8.1.tgz
+npm install -g --legacy-peer-deps @dengxifeng/openclaw@2026.3.8-riscv64.1 --registry=https://registry.npmjs.org/
 ```
+
+**Install from a local file**
+
+```bash
+npm install -g --legacy-peer-deps ./openclaw-2026.3.8-riscv64.1.tgz
+```
+
+Run `openclaw --version` to verify the installation. Even when installing from a local package, npm may still require an internet connection to download dependencies.
 
 ### 5. Configure OpenClaw
 
-Run the following command to start the configuration process:
+Run the following command to launch the configuration wizard:
 
 ```bash
 openclaw onboard
 ```
 
-After installation, proceed with the OpenClaw configuration. The following example uses the Kimi model.
+Follow the configuration wizard to select a model and enter the provider information. The following example uses Kimi.
+![Select the Kimi model in the OpenClaw configuration wizard](../../../static/image-2.png)
 
-![OpenClaw onboarding configuration example](../../../static/image-2.png)
-
-After the configuration is complete, the terminal outputs a local access URL containing a token, for example:
+After configuration is complete, the terminal displays a local access URL containing a token, for example:
 
 ```text
-http://127.0.0.1:18789/#token=7229793a7a0a32ff206ab91230ac991221c84301dc3447e6
+http://127.0.0.1:18789/#token=<generated-token>
 ```
 
-Open this link in a browser to access the OpenClaw Web UI.
+Open the complete URL displayed in the terminal in a browser on the development board to access the OpenClaw Web UI. The URL contains an access token. Do not share it with others.
 
-The token is the value shown in the URL printed by the console after the configuration process completes.
-
-![OpenClaw local access URL with token](../../../static/image-3.png)
-
-## Build, Install, and Redevelop OpenClaw for Developers
+## Developer Guide: Building and Customizing OpenClaw
 
 ### Code Repository
 
@@ -121,6 +120,5 @@ The token is the value shown in the URL printed by the console after the configu
 
 ## Official References
 
-[https://github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
-
-[https://www.openclawcenter.com/](https://www.openclawcenter.com/)
+- [OpenClaw Source Repository](https://github.com/openclaw/openclaw)
+- [Official OpenClaw Documentation](https://docs.openclaw.ai/)

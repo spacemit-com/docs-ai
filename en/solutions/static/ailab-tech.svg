@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1954" viewBox="0 0 1800 1954" role="img" aria-labelledby="title desc">
+<title id="title">SpacemiT AI Lab System Architecture</title>
+<desc id="desc">Desktop, LAN, and cloud clients access the AI Gateway through the interface layer. The AI SDK, underlying frameworks, and hardware support the gateway.</desc>
+<defs>
+    <filter id="shadow" x="-12%" y="-18%" width="124%" height="145%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#21364D" flood-opacity="0.11"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#65768A"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#3F7FC4"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#CE5962"/>
+    </marker>
+    <style>
+      .page-title { font: 600 52px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #20334A; }
+      .page-subtitle { font: 400 22px "Arial", sans-serif; fill: #738399; letter-spacing: 2px; }
+      .layer-title { font: 600 36px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #34465A; }
+      .number { font: 600 22px "Arial", sans-serif; fill: #FFFFFF; text-anchor: middle;  }
+      .box-title { font: 600 33px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #25394F; text-anchor: middle; }
+      .box-sub { font: 400 29px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #405673; text-anchor: middle; }
+      .legend { font: 400 14px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #8B4C53; }
+      .layer { stroke-width: 1.6; }
+      .box { fill: #FFFFFF; stroke: #8FA0B4; stroke-width: 1.5; filter: url(#shadow); }
+      .blue-box { fill: #FFFFFF; stroke: #74A2D4; stroke-width: 1.6; filter: url(#shadow); }
+      .green-box { fill: #FFFFFF; stroke: #78AE8D; stroke-width: 1.6; filter: url(#shadow); }
+      .gold-box { fill: #FFFFFF; stroke: #D5AA55; stroke-width: 1.6; filter: url(#shadow); }
+      .red-box { fill: #FFFFFF; stroke: #D48B90; stroke-width: 1.6; filter: url(#shadow); }
+      .layer-arrow { fill: none; stroke: #7E8D9E; stroke-width: 2.6; marker-end: url(#arrow); }
+      .source-arrow { fill: none; stroke: #3F7FC4; stroke-width: 2.4; marker-end: url(#arrow-blue); }
+      .network-arrow { fill: none; stroke: #CE5962; stroke-width: 2.4; stroke-dasharray: 9 7; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+<rect width="1800" height="1954" fill="#F7F9FC"/><rect x="30" y="24" width="1740" height="1906" rx="22" fill="#EFF4FA" stroke="#BCC9D8" stroke-width="2"/>
+<text x="900" y="88" class="page-title" text-anchor="middle">SpacemiT AI Lab System Architecture</text>
+<text x="900" y="126" class="page-subtitle" text-anchor="middle">AI LAB SYSTEM ARCHITECTURE   ·   SPACEMIT K3</text>
+<g id="layer-1" transform="translate(65 156)">
+<rect width="1670" height="226" rx="16" fill="#EEE7F7" stroke="#B9A1D5" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#8868B0"/>
+<text x="50" y="51" class="number" text-anchor="middle">01</text>
+<text x="94" y="56" class="layer-title">Application Layer</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="29" fill="#405673">Three Access Methods</text>
+<rect x="30" y="82" width="523.3333333333334" height="116" class="box" rx="12" style="stroke:#B9A1D5;stroke-width:2"/>
+<text x="291.6666666666667" y="130" class="box-title" text-anchor="middle">Local K3 Application</text>
+<text x="291.6666666666667" y="172" class="box-sub" text-anchor="middle">Electron 41 Desktop Client</text>
+<rect x="573.3333333333334" y="82" width="523.3333333333334" height="116" class="box" rx="12" style="stroke:#B9A1D5;stroke-width:2"/>
+<text x="835" y="130" class="box-title" text-anchor="middle">LAN Access</text>
+<text x="835" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">Web Browser · Port 8889</text>
+<rect x="1116.6666666666667" y="82" width="523.3333333333334" height="116" class="box" rx="12" style="stroke:#B9A1D5;stroke-width:2"/>
+<text x="1378.3333333333335" y="130" class="box-title" text-anchor="middle">Cloud Access</text>
+<text x="1378.3333333333335" y="172" class="box-sub" text-anchor="middle">Bianbu Cloud Web Portal</text>
+</g>
+<path class="layer-arrow" d="M900 385 v34"/>
+<g id="layer-2" transform="translate(65 428)">
+<rect width="1670" height="260" rx="16" fill="#E4EFFB" stroke="#8CB3DD" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#4C86C4"/>
+<text x="50" y="51" class="number" text-anchor="middle">02</text>
+<text x="94" y="56" class="layer-title">Interface Layer</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="29" fill="#405673">Requests and Real-Time Communication</text>
+<rect x="30" y="82" width="523.3333333333334" height="150" class="box" rx="12" style="stroke:#8CB3DD;stroke-width:2"/>
+<text x="291.6666666666667" y="125" class="box-title" text-anchor="middle">HTTP REST</text>
+<text x="291.6666666666667" y="167" class="box-sub" text-anchor="middle">/v1/asr　 /v1/tts</text>
+<text x="291.6666666666667" y="211" class="box-sub" text-anchor="middle">/v1/vad　 /v1/vision</text>
+<rect x="573.3333333333334" y="82" width="523.3333333333334" height="150" class="box" rx="12" style="stroke:#8CB3DD;stroke-width:2"/>
+<text x="835" y="125" class="box-title" text-anchor="middle">HTTP Proxy</text>
+<text x="835" y="167" class="box-sub" text-anchor="middle">/v1/chat/completions</text>
+<text x="835" y="211" class="box-sub" text-anchor="middle">/v1/vlm/chat/completions</text>
+<rect x="1116.6666666666667" y="82" width="523.3333333333334" height="150" class="box" rx="12" style="stroke:#8CB3DD;stroke-width:2"/>
+<text x="1378.3333333333335" y="125" class="box-title" text-anchor="middle">SSE / WebSocket</text>
+<text x="1378.3333333333335" y="167" class="box-sub" text-anchor="middle">Streaming Inference Results</text>
+<text x="1378.3333333333335" y="211" class="box-sub" text-anchor="middle">Real-Time Audio Streaming</text>
+</g>
+<path class="layer-arrow" d="M900 691 v34"/>
+<g id="layer-3" transform="translate(65 734)">
+<rect width="1670" height="226" rx="16" fill="#E5F3E9" stroke="#8FC39E" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#5A9A70"/>
+<text x="50" y="51" class="number" text-anchor="middle">03</text>
+<text x="94" y="56" class="layer-title">SpacemiT AI Gateway</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="29" fill="#405673">Port 18790  ·  Unified Authentication and Routing</text>
+<rect x="30" y="82" width="306" height="116" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="183" y="130" class="box-title" text-anchor="middle">ASR</text>
+<text x="183" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">Speech Recognition</text>
+<rect x="356" y="82" width="306" height="116" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="509" y="130" class="box-title" text-anchor="middle">TTS</text>
+<text x="509" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">Speech Synthesis</text>
+<rect x="682" y="82" width="306" height="116" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="835" y="130" class="box-title" text-anchor="middle">VAD</text>
+<text x="835" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">Voice Activity Detection</text>
+<rect x="1008" y="82" width="306" height="116" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="1161" y="130" class="box-title" text-anchor="middle">Vision</text>
+<text x="1161" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">Vision Inference</text>
+<rect x="1334" y="82" width="306" height="116" class="box" rx="12" style="stroke:#8FC39E;stroke-width:2"/>
+<text x="1487" y="130" class="box-title" text-anchor="middle">LLM / VLM</text>
+<text x="1487" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">Forward to llama-server</text>
+</g>
+<path class="layer-arrow" d="M900 963 v34"/>
+<g id="layer-4" transform="translate(65 1006)">
+<rect width="1670" height="350" rx="16" fill="#FFF2D5" stroke="#E1B856" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#D39A2E"/>
+<text x="50" y="51" class="number" text-anchor="middle">04</text>
+<text x="94" y="56" class="layer-title">AI SDK Capabilities Layer</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="29" fill="#405673">Unified Interfaces and Model Resources</text>
+<rect x="30" y="82" width="523.3333333333334" height="108" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="291.6666666666667" y="126" class="box-title" text-anchor="middle">SpacemiT Model Zoo</text>
+<text x="291.6666666666667" y="168" class="box-sub" style="font-size:23px" text-anchor="middle">Model Information and Performance Data</text>
+<rect x="573.3333333333334" y="82" width="523.3333333333334" height="108" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="835" y="126" class="box-title" text-anchor="middle">Local Model Cache</text>
+<text x="835" y="168" class="box-sub" text-anchor="middle">Example Path: ~/.cache/models/</text>
+<rect x="1116.6666666666667" y="82" width="523.3333333333334" height="108" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="1378.3333333333335" y="126" class="box-title" text-anchor="middle">C++ / Python API</text>
+<text x="1378.3333333333335" y="168" class="box-sub" text-anchor="middle">Unified API</text>
+<rect x="30" y="206" width="291.66666666666663" height="116" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="175.83333333333331" y="254" class="box-title" text-anchor="middle">Vision SDK</text>
+<text x="175.83333333333331" y="296" class="box-sub" style="font-size:15px" text-anchor="middle">Detection, Segmentation and Tracking</text>
+<rect x="341.66666666666663" y="206" width="243.66666666666666" height="116" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="463.49999999999994" y="254" class="box-title" text-anchor="middle">ASR SDK</text>
+<text x="463.49999999999994" y="296" class="box-sub" style="font-size:19px" text-anchor="middle">Speech Recognition</text>
+<rect x="605.3333333333333" y="206" width="243.66666666666666" height="116" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="727.1666666666666" y="254" class="box-title" text-anchor="middle">TTS SDK</text>
+<text x="727.1666666666666" y="296" class="box-sub" style="font-size:19px" text-anchor="middle">Speech Synthesis</text>
+<rect x="868.9999999999999" y="206" width="243.66666666666666" height="116" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="990.8333333333333" y="254" class="box-title" text-anchor="middle">VAD SDK</text>
+<text x="990.8333333333333" y="296" class="box-sub" style="font-size:19px" text-anchor="middle">Voice Activity Detection</text>
+<rect x="1132.6666666666665" y="206" width="243.66666666666666" height="116" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="1254.4999999999998" y="254" class="box-title" text-anchor="middle">LLM SDK</text>
+<text x="1254.4999999999998" y="296" class="box-sub" style="font-size:19px" text-anchor="middle">Large Language Models</text>
+<rect x="1396.333333333333" y="206" width="243.66666666666666" height="116" class="box" rx="12" style="stroke:#E1B856;stroke-width:2"/>
+<text x="1518.1666666666663" y="254" class="box-title" text-anchor="middle">RL SDK</text>
+<text x="1518.1666666666663" y="296" class="box-sub" style="font-size:19px" text-anchor="middle">Reinforcement Learning</text>
+</g>
+<path class="layer-arrow" d="M900 1359 v34"/>
+<g id="layer-5" transform="translate(65 1402)">
+<rect width="1670" height="226" rx="16" fill="#FFE9D5" stroke="#E3A263" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#D98139"/>
+<text x="50" y="51" class="number" text-anchor="middle">05</text>
+<text x="94" y="56" class="layer-title">Foundation Framework Layer</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="29" fill="#405673">Multimedia Processing and Model Execution</text>
+<rect x="30" y="82" width="306" height="116" class="box" rx="12" style="stroke:#E3A263;stroke-width:2"/>
+<text x="183" y="130" class="box-title" text-anchor="middle">SpacemiT MPP</text>
+<text x="183" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">Multimedia Processing</text>
+<rect x="356" y="82" width="306" height="116" class="box" rx="12" style="stroke:#E3A263;stroke-width:2"/>
+<text x="509" y="130" class="box-title" text-anchor="middle">ONNX Runtime</text>
+<text x="509" y="172" class="box-sub" style="font-size:20px" text-anchor="middle">Vision and Speech Inference</text>
+<rect x="682" y="82" width="306" height="116" class="box" rx="12" style="stroke:#E3A263;stroke-width:2"/>
+<text x="835" y="130" class="box-title" text-anchor="middle">llama.cpp</text>
+<text x="835" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">LLM / VLM Inference</text>
+<rect x="1008" y="82" width="306" height="116" class="box" rx="12" style="stroke:#E3A263;stroke-width:2"/>
+<text x="1161" y="130" class="box-title" text-anchor="middle">vLLM</text>
+<text x="1161" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">LLM Inference</text>
+<rect x="1334" y="82" width="306" height="116" class="box" rx="12" style="stroke:#E3A263;stroke-width:2"/>
+<text x="1487" y="130" class="box-title" text-anchor="middle">PyTorch</text>
+<text x="1487" y="172" class="box-sub" style="font-size:23px" text-anchor="middle">Training and Inference</text>
+</g>
+<path class="layer-arrow" d="M900 1631 v34"/>
+<g id="layer-6" transform="translate(65 1674)">
+<rect width="1670" height="226" rx="16" fill="#F9DDDE" stroke="#D98C90" class="layer"/>
+<circle cx="50" cy="43" r="25" fill="#C96167"/>
+<text x="50" y="51" class="number" text-anchor="middle">06</text>
+<text x="94" y="56" class="layer-title">Hardware Layer</text><text x="1638" y="54" text-anchor="end" font-family="Arial, PingFang SC, sans-serif" font-size="29" fill="#405673">SpacemiT K3</text>
+<rect x="30" y="82" width="523.3333333333334" height="116" class="box" rx="12" style="stroke:#D98C90;stroke-width:2"/>
+<text x="291.6666666666667" y="130" class="box-title" text-anchor="middle">SpacemiT K3 AI CPU</text>
+<text x="291.6666666666667" y="172" class="box-sub" text-anchor="middle">RISC-V Processor</text>
+<rect x="573.3333333333334" y="82" width="523.3333333333334" height="116" class="box" rx="12" style="stroke:#D98C90;stroke-width:2"/>
+<text x="835" y="130" class="box-title" text-anchor="middle">IME</text>
+<text x="835" y="172" class="box-sub" text-anchor="middle">AI Acceleration Unit</text>
+<rect x="1116.6666666666667" y="82" width="523.3333333333334" height="116" class="box" rx="12" style="stroke:#D98C90;stroke-width:2"/>
+<text x="1378.3333333333335" y="130" class="box-title" text-anchor="middle">NPU / GPU</text>
+<text x="1378.3333333333335" y="172" class="box-sub" text-anchor="middle">Optional Expansion</text>
+</g>
+</svg>

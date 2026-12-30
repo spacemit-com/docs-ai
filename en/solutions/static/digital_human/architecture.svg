@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title description">
+  <title id="title">Digital Human Processing Flow</title>
+  <desc id="description">FeatherHuBERT extracts speech features. The character-specific UNet uses these features and preprocessed face images to generate synchronized mouth frames. The result is composited and saved as MP4 or PNG.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#52657a" />
+    </marker>
+    <style>
+      .title { font: 700 30px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #172b4d; }
+      .heading { font: 700 20px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #172b4d; }
+      .body { font: 400 16px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #344563; }
+      .label { font: 600 17px "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #42526e; }
+      .node { fill: #ffffff; stroke: #8293a8; stroke-width: 2; rx: 14; }
+      .io { fill: #eaf2ff; stroke: #4c79c8; }
+      .model { fill: #eef8f3; stroke: #4d9b73; }
+      .data { fill: #fff5e6; stroke: #c68b32; }
+      .stage { fill: #ffffff; stroke: #c3cddb; stroke-width: 2; rx: 20; }
+      .arrow { fill: none; stroke: #52657a; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="520" fill="#f8fafc" rx="24" />
+  <text class="title" x="600" y="50" text-anchor="middle">Digital Human Processing Flow</text>
+  <rect class="stage" x="30" y="80" width="1140" height="180" />
+  <text class="label" x="56" y="112">1. Feature Extraction</text>
+  <rect class="node io" x="56" y="136" width="230" height="92" />
+  <text class="heading" x="171" y="174" text-anchor="middle">Speech</text>
+  <text class="body" x="171" y="204" text-anchor="middle">16 kHz mono WAV</text>
+  <rect class="node model" x="346" y="136" width="230" height="92" />
+  <text class="heading" x="461" y="174" text-anchor="middle">FeatherHuBERT</text>
+  <text class="body" x="461" y="204" text-anchor="middle">CPU inference</text>
+  <rect class="node data" x="636" y="136" width="230" height="92" />
+  <text class="heading" x="751" y="174" text-anchor="middle">Audio Features</text>
+  <text class="body" x="751" y="204" text-anchor="middle">One set per frame</text>
+  <path class="arrow" d="M 286 182 L 344 182" />
+  <path class="arrow" d="M 576 182 L 634 182" />
+  <rect class="stage" x="30" y="300" width="1140" height="190" />
+  <text class="label" x="56" y="332">2. Frame Rendering</text>
+  <rect class="node io" x="56" y="362" width="196" height="92" />
+  <text class="heading" x="154" y="400" text-anchor="middle">Character Assets</text>
+  <text class="body" x="154" y="430" text-anchor="middle">Frames and landmarks</text>
+  <rect class="node" x="312" y="362" width="196" height="92" />
+  <text class="heading" x="410" y="400" text-anchor="middle">Face Preprocessing</text>
+  <text class="body" x="410" y="430" text-anchor="middle">Crop and prepare input</text>
+  <rect class="node model" x="568" y="362" width="264" height="92" />
+  <text class="heading" x="700" y="400" text-anchor="middle">Character UNet</text>
+  <text class="body" x="700" y="430" text-anchor="middle">SpacemiT EP · 2 A100 cores</text>
+  <rect class="node" x="892" y="362" width="104" height="92" />
+  <text class="heading" x="944" y="400" text-anchor="middle">Composite</text>
+  <text class="body" x="944" y="430" text-anchor="middle">Full frame</text>
+  <rect class="node io" x="1056" y="362" width="94" height="92" />
+  <text class="heading" x="1103" y="400" text-anchor="middle">Output</text>
+  <text class="body" x="1103" y="430" text-anchor="middle">MP4 / PNG</text>
+  <path class="arrow" d="M 252 408 L 310 408" />
+  <path class="arrow" d="M 508 408 L 566 408" />
+  <path class="arrow" d="M 832 408 L 890 408" />
+  <path class="arrow" d="M 996 408 L 1054 408" />
+  <path class="arrow" d="M 751 228 L 751 360" />
+</svg>

@@ -1,23 +1,25 @@
 ---
-sidebar_position: 14
+sidebar_position: 1
 ---
 
 # Multi-Stream ASR
 
-**Multi-Stream ASR** is a local real-time speech recognition application for the SpacemiT K3/A100 RISC-V platform. It can process 1 to 8 audio streams simultaneously using a two-stage recognition pipeline: a streaming Zipformer for low-latency interim text and offline Qwen3-ASR for the final transcription of each utterance. All audio processing and inference run locally on the device, making the application suitable for concurrent multi-stream speech scenarios such as intelligent customer service, meeting transcription, and speech quality inspection.
+**Multi-Stream ASR** supports simultaneous on-device transcription of 1 to 8 audio streams. Zipformer produces interim text in real time, while Qwen3-ASR generates the final transcription for each utterance. It is suitable for applications such as customer service quality monitoring and meeting transcription.
 
 ## Key Features
 
-- **1 to 8 concurrent streams**: Supports any integer from 1 to 8 streams. Each stream is called a lane and reads audio and performs recognition independently
+- **Concurrent streams:** Supports 1 to 8 simultaneous audio streams, each referred to as a lane.
 - **Two-stage recognition**: The streaming Zipformer outputs interim text in real time, while offline Qwen3-ASR performs refinement and produces the final transcription for each utterance
-- **Process-level isolation**: Each lane runs in a separate child process, so a failure in one lane does not affect the others
-- **Shared offline service**: All lanes share a single `llama-server` that provides continuous batching for Qwen3-ASR
+- **Independent audio capture and online recognition:** Each lane uses a dedicated child process for audio capture and online recognition.
+- **Shared offline service:** All lanes share a single `llama-server` for offline Qwen3-ASR recognition. A failure in the shared service may affect the final transcriptions of multiple lanes.
 - **Multiple input types**: Supports bundled sample WAV files, local WAV files, and microphone capture; file input can be looped
 - **Two operating modes**: Provides both a Web UI and a Headless command-line mode
 - **Persistent results**: Transcriptions, per-utterance model output, and runtime metrics are saved under the `runs/` directory
 - **Local operation**: Models and recognition results do not need to be uploaded to the cloud
 
 ## Platform Support
+
+This guide uses the SpacemiT K3 as an example. The following table lists platform support for K1 and K3. A100 compatibility is not covered.
 
 | Platform / OS | Supported |
 | --- | --- |
@@ -34,7 +36,7 @@ sidebar_position: 14
 
 - **Online recognition**
   - sherpa-onnx streaming Zipformer (bilingual Chinese and English, `sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20`)
-  - Accelerated by the SpaceMiT Execution Provider
+  - Accelerated by the SpacemiT Execution Provider
   - Produces `partial` text in real time and performs `endpoint` detection to segment utterances
 - **Offline recognition**
   - Qwen3-ASR 0.6B (q40) or 1.7B (q4km)
@@ -44,7 +46,7 @@ sidebar_position: 14
   - WebSocket broadcasts events such as `partial`, `pending`, and `final` to the frontend in real time
 - **Audio input**
   - sounddevice / PortAudio captures microphone audio as 16 kHz mono float32 data, split into 100 ms frames
-  - Local WAV files and microphones use a unified per-lane audio producer thread
+  - Each lane uses a dedicated audio input thread to read local WAV files or capture microphone audio.
 - **Concurrency and processes**
   - `multiprocessing` with the spawn context creates lane child processes
   - An asyncio event loop handles asynchronous scheduling for the controller and all lanes
@@ -53,7 +55,7 @@ sidebar_position: 14
 
 | Framework / Component | Purpose |
 | --- | --- |
-| sherpa-onnx | Wraps online streaming Zipformer recognition and is accelerated by the SpaceMiT EP |
+| sherpa-onnx | Wraps online streaming Zipformer recognition and is accelerated by the SpacemiT EP |
 | Zipformer (streaming) | Online recognition model that produces `partial` text and detects the `endpoint` of each utterance |
 | Qwen3-ASR (0.6B / 1.7B) | Offline final transcription model that produces `final` text for each utterance |
 | llama-server (llama.cpp) | Provides the shared continuous-batching HTTP service for Qwen3-ASR |
@@ -106,14 +108,14 @@ The shared service uses a fixed `-np 4` concurrency slot count, two encoder thre
 
 ### Method 1: Install the Bianbu DEB (Recommended)
 
-On a K3 Bianbu 4.0 LXQt/GNOME system, install the application from the package repository:
+Choose either the package repository or a local DEB file. On K3 systems running Bianbu 4.0 LXQt/GNOME, we recommend installing from the repository:
 
 ```bash
 sudo apt update
 sudo apt install multi-stream-asr
 ```
 
-If you have already downloaded a local DEB file, install it from the directory containing the file:
+If you are using a local installation package, ensure that the current directory contains exactly one `multi-stream-asr_*.deb` file matching your system architecture and version. Internet access is still required to install dependencies and download models.
 
 ```bash
 sudo apt install ./multi-stream-asr_*.deb
@@ -135,12 +137,25 @@ sudo apt install --reinstall multi-stream-asr
 
 On desktop systems, the installation script configures the service to run as the detected desktop user so the application can access that user's PipeWire/PulseAudio session and microphone devices. If no desktop user is detected, the dedicated `multi-stream-asr` system user is used.
 
-### Method 2: One-Step Setup from Source
+After installation, go directly to [Start the Bianbu DEB](#start-the-bianbu-deb). Skip the source installation steps below.
 
-Run the following command from the repository root:
+### Method 2: Set Up the Source Environment Using a Script (Developers)
+
+**Prerequisites for Methods 2 and 3:** Obtain matching versions of the source code, model manifest, and checksums from the project maintainers. Navigate to the project root directory containing `pyproject.toml` and `scripts/setup.sh`. If the following files or the required runtime are unavailable, use Method 1 instead.
+
+- Offline recognition requires a `*.dynq.batched.onnx` frontend that matches the model. The static `*.dynq.onnx` frontend downloaded by the script cannot replace it. Prepare the selected model using the file table in [Select a Model and Set the Model Directory](#2-select-a-model-and-set-the-model-directory), then verify the filenames and checksums against the release manifest.
+- On K3, `llama-server` must be available on `PATH` and support continuous batching. The Bianbu package `llama.cpp-tools-spacemit` provides this executable. Check its version and options first:
 
 ```bash
-scripts/setup.sh
+command -v llama-server
+llama-server --version
+llama-server --help 2>&1 | grep -F -- '--cont-batching'
+```
+
+Run the script from the project root:
+
+```bash
+bash scripts/setup.sh
 ```
 
 The script performs the following steps in sequence:
@@ -159,14 +174,11 @@ Common options:
 | `--skip-python` | Install or verify only the models and skip the Python environment |
 | `--models-dir PATH` | Specify the model installation directory |
 
-> ⚠️ **The source installation has two prerequisites**:
->
-> 1. The batched encoder frontend (`*.dynq.batched.onnx`) required at runtime is **not** provided by `scripts/setup.sh`. The script downloads only the static `*.dynq.onnx` frontend. The batched frontend is a local, git-ignored prerequisite that must be placed manually in the corresponding model directory.
-> 2. The K3/RISC-V host must have the continuous-batching `llama-server` installed system-wide. The executable must be resolvable through `PATH`, and its dependent libraries must be resolvable by the system dynamic linker. The project does not bundle the runtime or modify `LD_LIBRARY_PATH`.
+After the script finishes, place the matching batched frontend in the corresponding model directory and verify the checksums again. If the distributor provides a `SHA256SUMS` file, run `sha256sum -c SHA256SUMS` from the base directory specified by the manifest.
 
-The Bianbu DEB and its dependencies deploy these files and the runtime automatically. When using the DEB, you do not need to run `scripts/setup.sh` or create a source virtual environment.
+### Method 3: Set Up the Source Environment Manually (Developers)
 
-### Method 3: Manual Source Installation (Remote / Developers)
+The prerequisites listed in Method 2 also apply here. The following commands install only the Python dependencies. First prepare Python 3.13, its corresponding `venv` module, and PortAudio. Then prepare the online Zipformer model, the selected offline model, and its batched frontend according to the model table. If the package repository does not provide packages for the required architecture, use the DEB installation method instead.
 
 ```bash
 python3.13 -m venv .venv313
@@ -202,14 +214,18 @@ journalctl -u multi-stream-asr -f
 
 ### Start the Web Service from Source
 
+From the source root directory, run `ss -ltn 'sport = :8000'` to check whether the port is in use. If the DEB service is already running, access the existing service directly. For independent debugging, use an available port and update the browser address accordingly. Do not let two instances use the same offline model service port simultaneously.
+
 ```bash
 . .venv313/bin/activate
-python -m multi_stream_asr.main --host 0.0.0.0 --port 8000
+python -m multi_stream_asr.main --host 127.0.0.1 --port 8000
 ```
 
-Open `http://<device-IP>:8000/` in a browser. Before first use, you can open `docs/web-ui-tutorial.html` from the repository offline. It requires no backend and simulates the complete configuration → loading → recognition → unloading workflow in the page.
+Open `http://127.0.0.1:8000/` on the development board. To allow access from a trusted LAN, set `--host` to the board's LAN IP address and use the same address in your browser. Before first use, you can open `docs/web-ui-tutorial.html` from the repository offline. It requires no backend and simulates the complete configuration → loading → recognition → unloading workflow.
 
 ### Headless Validation from Source
+
+Stop any Web instance you started before proceeding to avoid competing with other tasks for runtime resources during actual speech recognition.
 
 After entering the virtual environment, use fake mode to verify the processes and pipeline first, then run in real mode:
 
@@ -279,7 +295,7 @@ The recognition results area displays each lane's `partial` interim text and `fi
 
 ### 7. View the Performance Report
 
-When a run finishes on its own — every file input has played out, all lanes are complete, and the state returns to `loaded` — the page opens the **Performance Report** dialog automatically. Once closed, you can reopen it at any time with the **Performance Report** button in the toolbar; that button is disabled until a run has produced results. Choosing **Stop Recognition** manually or ending in a `fatal` state enables the button without opening the dialog.
+When all lanes have finished playing their audio files and the system returns to the `loaded` state, the **Performance Report** dialog opens automatically. After closing the dialog, you can reopen it by clicking **Performance Report** in the toolbar. The dialog does not open automatically if recognition is stopped manually or terminated due to a fatal error (`fatal`). The report button is enabled only after recognition results have been generated.
 
 ![Multi-Stream ASR performance report dialog](../../../static/multi_stream_asr/performance-report-en.png)
 
@@ -298,7 +314,7 @@ The **English / 中文** button in the dialog's top-right corner switches betwee
 | Metric | Meaning |
 | --- | --- |
 | Online frame latency (`online_frame_latency`) | Time for one audio frame to go from the streaming Zipformer input to an online result; the target is about 50 ms |
-| Offline RTF (`offline_rtf`) | Per-utterance elapsed ÷ that utterance's audio duration; below 1 means faster than real time, and the target is ≤ 0.4 |
+| Offline RTF (`offline_rtf`) | Offline recognition time for an utterance divided by its audio duration. A value below 1 indicates faster-than-real-time processing. The target is ≤ 0.4. |
 | Event-loop lag (`event_loop_lag`) | Deviation of the asyncio event loop sampled every 100 ms, showing whether the process was preempted |
 | Queue time (`queue_ms`) | Time a request waits inside the shared `llama-server` for the serial encoder |
 | Encode time (`encode_ms`) | Time in the serial encoder stage |
@@ -313,7 +329,7 @@ When reading the tables:
 
 - Averages and maxima are exact over the whole run
 - P95 is a windowed value computed with nearest-rank over the most recent 1024 samples, not a percentile over the entire run
-- The cross-lane merged P95 takes each lane's P95, so it is an upper bound on the pooled percentile
+- The aggregated P95 across lanes is the maximum of the individual lanes' P95 values and serves as an approximate upper bound on the pooled P95.
 - A metric with no samples renders as `—` rather than a misleading `0`
 
 The dialog computes its numbers with the same aggregation function that writes `metrics.json`, so the dialog and the artifact agree field by field and can be compared directly. In the per-lane table, a non-zero **Frames dropped** value means that lane's backend fell behind; read it together with frames backlogged and the RTF values.
@@ -322,15 +338,22 @@ The report is served by `GET /api/performance-report`, which returns `available:
 
 ## Command-Line Usage
 
-The command entry point in the DEB is `/opt/multi-stream-asr/multi-stream-asr/bin/multi-stream-asr`; the source installation entry point is `python -m multi_stream_asr.main`. Both accept the same options and enter Web mode by default when `--headless` is omitted:
+**DEB installation:** The Web service is managed by systemd. Run the following commands from a writable working directory to verify the command entry point and simulated pipeline without manually starting a second Web service.
 
 ```bash
-# Bianbu DEB
-/opt/multi-stream-asr/multi-stream-asr/bin/multi-stream-asr --host 0.0.0.0 --port 8000
-
-# Source
-python -m multi_stream_asr.main --host 0.0.0.0 --port 8000
+ASR=/opt/multi-stream-asr/multi-stream-asr/bin/multi-stream-asr
+"$ASR" --help
+"$ASR" --headless --fake --lanes 1
 ```
+
+**Source installation:** Activate the virtual environment in the source root directory, then use the Python entry point.
+
+```bash
+. .venv313/bin/activate
+python -m multi_stream_asr.main --headless --fake --lanes 4
+```
+
+Fake mode generates run records but does not evaluate the recognition performance of real models. If `--headless` is omitted, the command-line interface starts in Web mode by default.
 
 | Option | Description |
 | --- | --- |
@@ -378,7 +401,7 @@ The shared service health endpoint is `http://127.0.0.1:8090/health`, and the de
 
 ### Input Format Requirements
 
-Local WAV input must be 16 kHz, mono, and PCM. You can validate a file before starting the model:
+Local WAV input must be 16 kHz, mono, and PCM. The following validation example applies to a source virtual environment with the project modules installed. Activate `.venv313` first and replace the example path with the actual WAV file path.
 
 ```bash
 python - <<'PY'

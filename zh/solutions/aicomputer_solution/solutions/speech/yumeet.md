@@ -43,7 +43,6 @@ sidebar_position: 2
 
 ![与会语音服务架构图](../../../static/yumeet-framework.png)
 
-
 ### 工作流程
 
 1. **实时转录流程**：开始转录 → 音频采集 → 语音服务处理 → 实时文本输出。
@@ -169,11 +168,11 @@ apt source yumeet
 
 1. **录制中手动触发**“生成总结”
 
-![录制中生成总结](../../../static/yumeet-8.png)
+   ![录制中生成总结](../../../static/yumeet-8.png)
 
 2. **结束录制后自动触发**总结流程
 
-![结束录制并总结](../../../static/yumeet-9.png)
+   ![结束录制并总结](../../../static/yumeet-9.png)
 
 默认服务加载行为：
 

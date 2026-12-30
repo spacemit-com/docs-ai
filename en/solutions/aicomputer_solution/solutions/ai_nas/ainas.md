@@ -1,17 +1,18 @@
 ---
-sidebar_position: 2
+title: AI NAS Development Guide
+sidebar_position: 1
 ---
 
-# AI NAS
+# AI NAS Development Guide
 
-**NAS** (Network Attached Storage) is a dedicated storage device that provides file, object, backup, media, and application services over network protocols. **AI NAS** (AI Network Attached Storage) extends traditional NAS storage capabilities with local AI inference. Unlike traditional NAS devices that only provide file storage and sharing, AI NAS can perform image recognition, video analysis, intelligent search, multimodal Q&A, and other AI tasks locally, keeping data off the cloud while improving privacy and latency.
+**Network-attached storage (NAS)** provides file sharing, backups, and other services over a network. **AI NAS** adds local inference so the device can recognize images, analyze video, perform intelligent searches, and answer multimodal questions.
 
 ## Core Capabilities
 
 - **Image intelligence**: automatic image classification and tagging, face recognition and album clustering, image-based search, and EXIF metadata extraction.
 - **Video intelligence**: video content analysis and scene splitting, intelligent editing and summarization, real-time video object detection and alerts.
 - **Document intelligence**: OCR, PDF/Office document parsing, semantic vectorization, and full-text search.
-- **Local Q&A**: large language model deployment (RAG), knowledge base management, multi-turn dialogue, and context memory.
+- **Local Q&A**: large language model deployment, retrieval-augmented generation (RAG), knowledge base management, multi-turn dialogue, and context memory.
 - **Model management**: local model download, version switching, quantized format support, and CPU inference backend configuration.
 
 ## Platform Support
@@ -40,7 +41,7 @@ sidebar_position: 2
 
 ### Buildroot Development Environment
 
-The Linux SDK built with Buildroot supports SpacemiT K-series chips. It includes the supervisor interface (OpenSBI), bootloader (U-Boot/UEFI), Linux kernel, root filesystem (including middleware and libraries), and examples. Its goal is to provide Linux support for the processor and enable driver or application development.
+The Buildroot Linux SDK supports driver and application development for SpacemiT K-series chips. It includes OpenSBI, a bootloader (U-Boot/UEFI), the Linux kernel, a root filesystem, and sample programs.
 
 #### K1 Buildroot
 
@@ -56,15 +57,15 @@ The Linux SDK built with Buildroot supports SpacemiT K-series chips. It includes
 
 ### Debian Development Environment
 
-The Debian development environment is based on Bianbu OS, SpacemiT's official Debian-derived distribution. Bianbu is an operating system deeply optimized for RISC-V processors. It is built from Ubuntu community source code and provides the system foundation for SpacemiT AI CPUs. Bianbu provides the following images for developers and users:
+This guide uses Bianbu OS, built from Ubuntu community sources and optimized for RISC-V. Three images are available:
 
-- **GNOME desktop edition**: a native desktop edition preinstalled with GNOME Shell, Chromium, LibreOffice, MPV, and other applications.
-- **LXQt desktop edition**: a lightweight desktop redesigned and developed based on LXQt for scenarios with strict resource and performance requirements.
-- **Minimal edition**: a minimal system image that provides a command-line interface.
+- **GNOME desktop edition**: includes preinstalled GNOME Shell, Chromium, LibreOffice, MPV, and other applications.
+- **LXQt desktop edition**: a lightweight desktop for devices with limited resources.
+- **Minimal edition**: a minimal system with a command-line interface.
 
-The Debian NAS solution is developed based on the Bianbu Minimal edition. K1 Bianbu 2.0 is built from Ubuntu 24.04 community sources, and K3 Bianbu 4.0 is built from Ubuntu 26.04 community sources.
+This NAS solution uses Bianbu Minimal. Bianbu 2.0 for K1 is based on Ubuntu 24.04; Bianbu 4.0 for K3 is based on Ubuntu 26.04.
 
-The Bianbu development environment and the Buildroot development environment share the same BSP source code.
+Bianbu and Buildroot share the same board support package (BSP) sources.
 
 #### K1 Bianbu Image
 
@@ -76,7 +77,7 @@ The Bianbu development environment and the Buildroot development environment sha
 
 #### Custom Rootfs Image
 
-[Bianbu rootfs creation](https://spacemit.com/community/document/info?lang=zh&nodepath=software/SDK/bianbu/system_integration)
+[Creating a Bianbu root filesystem](https://spacemit.com/community/document/info?lang=en&nodepath=software/SDK/bianbu/system_integration)
 
 ## Multimedia Feature Development
 
@@ -117,6 +118,12 @@ sudo apt-get update
 sudo apt-get install -y spacemit-onnxruntime libopencv-dev python3-spacemit-ort python3-pillow python3-matplotlib python3-opencv
 ```
 
+In the Python environment on the board, first import `spacemit_ort` to register the execution provider, then check the list of available providers. If only the CPU execution provider is listed, check the Python environment and package versions. To verify how the model actually runs, also inspect the inference session and inference logs.
+
+```bash
+python3 -c 'import onnxruntime as ort; import spacemit_ort; print(ort.get_available_providers())'
+```
+
 ### AI Features
 
 AI NAS can use SpacemiT's intelligent computing platform [AI SDK](https://www.spacemit.com/community/document/info?lang=en&nodepath=ai/application_tools/ai-sdk.md) to implement the following AI features.
@@ -131,7 +138,7 @@ AI NAS can use SpacemiT's intelligent computing platform [AI SDK](https://www.sp
 #### Private Knowledge Base and RAG
 
 - **Document ingestion**: PDF, TXT, Markdown, Office documents, and OCR text extracted from images.
-- **Vectorization**: generate knowledge bases by shared directory, user, project, or tag.
+- **Knowledge base organization**: create knowledge bases by shared directory, user, project, or tag.
 - **Retrieval-augmented Q&A**: the LLM SDK `/api/chat` API supports `kb_ids` for RAG Q&A against specified knowledge bases.
 - **Knowledge base management**: the LLM SDK provides APIs for knowledge base creation, file upload, vectorization, progress queries, chunk debugging, and deletion.
 - **Asset service**: the LLM SDK Assets API can proxy MinIO static files and supports Range requests, making it suitable for document, audio, and image previews.
@@ -141,7 +148,7 @@ AI NAS can use SpacemiT's intelligent computing platform [AI SDK](https://www.sp
 - **ASR**: transcribe audio files for meeting recordings, personal voice notes, and video subtitle generation.
 - **TTS**: convert text to speech for voice announcements and headless device interaction.
 - **VAD**: voice activity detection to reduce silent segment processing.
-- **Voiceprint / speaker diarization**: identify speakers in multi-speaker meeting records and family member scenarios.
+- **Speaker diarization and voiceprint recognition**: diarization separates meeting audio into segments by speaker. Voiceprint recognition can identify family members.
 
 #### Local AI Assistant
 
@@ -178,7 +185,7 @@ Recommendations:
 
 - Create MD RAID using whole raw disks or standard GPT partitions; keep all member disks at the same capacity.
 - Use RAID metadata version 1.2. Evaluate version 1.0 only for special boot partition scenarios.
-- During RAID5/6 rebuilds, throttle background tasks and notify users of degraded performance.
+- During RAID5/6 rebuilds, you must throttle background tasks and notify users of reduced performance.
 - USB-connected data disks are not recommended for production RAID arrays.
 
 ### Filesystem Selection
@@ -188,7 +195,7 @@ Recommendations:
 | ext4 | Stable, mature recovery tools, low resource usage | Weak snapshot capability | Default general-purpose data disk |
 | xfs | Good large-file and concurrency performance | Difficult to shrink | Video, backup, and large files |
 | btrfs | COW, snapshots, checksums, compression | Higher operational complexity; use RAID5/6 carefully | Snapshots and lightweight data protection |
-| zfs | Strong data integrity and snapshots | Kernel module and memory requirements | High-end Debian/plugin route |
+| zfs | Strong data integrity and snapshots | High kernel module and memory requirements | High-spec Debian systems or plugin-based deployments |
 
 ### Shared Directories and Permissions
 
@@ -230,7 +237,7 @@ Alert levels:
 - Bonding: use active-backup mode for reliability. 802.3ad requires switch-side LACP.
 - VLAN: isolate enterprise or lab network segments.
 - Firewall: open only Web, SSH, SMB, NFS, rsync, and Docker mapped ports by default.
-- Service binding: restrict management services to LAN interfaces and do not listen on WAN/hotspot interfaces.
+- Service binding: management services can listen on LAN interfaces only, excluding WAN and hotspot interfaces.
 
 ### Performance Tuning
 
@@ -304,17 +311,39 @@ mdadm --examine /dev/sdX
 
 NAS storage performance tests should be split into three layers: block device, filesystem, and protocol sharing. Block device tests determine the upper bound of disks and controllers; filesystem tests verify ext4/xfs/btrfs, RAID, cache, and mount parameters; SMB/NFS tests verify the final user experience.
 
-Preparation:
+The following commands use Bash. On each host, check for and install only the tools needed for the tests you plan to run. Use `fio` for file I/O, `smartmontools` for `smartctl`, `mdadm` for software RAID, `iperf3` and `ethtool` for network tests, and `smbclient` and `nfs-common` for shared storage access. For iozone, vdbench, and netperf, check which versions are available for your architecture.
 
 ```bash
-# Check devices, mount points, filesystems, and scheduler
+command -v fio smartctl mdadm iperf3 ethtool smbclient mount.nfs
 lsblk -o NAME,TYPE,SIZE,MODEL,TRAN,MOUNTPOINT,FSTYPE
 df -hT
-cat /sys/block/<dev>/queue/scheduler
-
-# Ensure the test directory has enough space. The test file size should be larger than 2x memory capacity.
-mkdir -p /srv/pool1/test
 ```
+
+For example, if you only need fio and iperf3, run `sudo apt install fio iperf3`. Use a dedicated test disk separate from the system disk and production data. From the device list above, enter the whole-disk name (for example, `sdb`, without `/dev/`), then the mount point of the mounted test volume (for example, `/srv/pool1`).
+
+```bash
+read -r -p 'Whole-disk name: ' dev
+read -r -p 'Test volume mount point: ' pool
+lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS "/dev/${dev:?}"
+cat "/sys/block/$dev/queue/scheduler"
+findmnt --mountpoint "${pool:?}"
+df -hT "$pool"
+```
+
+Verify the device, filesystem, mount point, and free space before continuing. Stop if the mount failed or the target is not the one you intended. Allow for the file size per job and the number of concurrent jobs. For example, 16 jobs of 2 GiB each require 32 GiB, plus space for existing files and reports.
+
+```bash
+unset test_dir
+if [ -b "/dev/${dev:?}" ] && [ ! "${pool:?}" -ef / ] &&
+   ! lsblk -nr -o MOUNTPOINTS "/dev/$dev" | grep -Fxq / &&
+   lsblk -nr -o MAJ:MIN "/dev/$dev" | grep -Fxq "$(findmnt -nr -o MAJ:MIN --mountpoint "$pool")" &&
+   mountpoint -q "$pool" && [ -w "$pool" ]; then
+  test_dir=$(mktemp -d -- "$pool/nas-test.XXXXXXXX") &&
+    printf 'Test directory for this run: %s\n' "$test_dir"
+fi
+```
+
+This example applies to a dedicated test disk and mounted volume that `lsblk` can identify. If no new directory is printed, stop and check the mount point and write permissions. Use `$test_dir` in the same terminal for this test. Do not reuse an existing data directory. Repeat the checks after remounting the volume or switching terminals.
 
 Items to record:
 
@@ -325,61 +354,59 @@ Items to record:
 
 #### `dd` Basic Sequential Read/Write
 
-`dd` is suitable for quick smoke tests. It is available by default on most systems, but provides limited metrics and cannot replace fio/iozone/vdbench.
+Use `dd` for a quick check of sequential filesystem reads and writes. To measure random access, concurrent throughput, or latency distributions, use fio, iozone, or vdbench.
 
 Filesystem sequential write:
 
 ```bash
-dd if=/dev/zero of=/srv/pool1/test/dd_write.bin bs=1M count=8192 \
+dd if=/dev/zero of="${test_dir:?}/dd_write.bin" bs=1M count=8192 \
   conv=fdatasync status=progress
 ```
 
-Filesystem sequential read:
+Filesystem sequential read (the page cache may satisfy this read, so it does not measure cold-read performance):
 
 ```bash
-sync
-echo 3 > /proc/sys/vm/drop_caches
-dd if=/srv/pool1/test/dd_write.bin of=/dev/null bs=4M status=progress
+dd if="${test_dir:?}/dd_write.bin" of=/dev/null bs=4M status=progress
 ```
 
 Direct I/O read/write:
 
 ```bash
-dd if=/dev/zero of=/srv/pool1/test/dd_direct.bin bs=1M count=8192 \
+dd if=/dev/zero of="${test_dir:?}/dd_direct.bin" bs=1M count=8192 \
   oflag=direct status=progress
 
-dd if=/srv/pool1/test/dd_direct.bin of=/dev/null bs=4M \
+dd if="${test_dir:?}/dd_direct.bin" of=/dev/null bs=4M \
   iflag=direct status=progress
 ```
 
 Block device read-only reference test:
 
 ```bash
-dd if=/dev/nvme0n1 of=/dev/null bs=16M count=256 iflag=direct status=progress
+dd if="/dev/${dev:?}" of=/dev/null bs=16M count=256 iflag=direct status=progress
 ```
 
 Notes:
 
 - Do not run write tests with `of=/dev/sdX` on block devices that contain data unless the disk is known to be disposable.
-- Some filesystems or devices do not fully support `iflag=direct`/`oflag=direct`. If the test fails, record the error and fall back to buffered reads after dropping caches.
-- Delete temporary files after testing: `rm -f /srv/pool1/test/dd_*.bin`.
+- Some filesystems or devices do not fully support `iflag=direct` or `oflag=direct`. If direct I/O is unsupported, document the limitation and report buffered read/write results separately. Do not clear the system-wide page cache.
+- Once testing is complete and you no longer need the data, remove only the `dd_write.bin` and `dd_direct.bin` files created during this run.
 
 #### fio Comprehensive I/O Tests
 
-fio is the recommended general-purpose I/O performance tool for NAS development. It supports sequential, random, mixed, latency, and long-duration stability tests.
+The following examples use the `libaio` asynchronous I/O engine. Run `fio --enghelp` first to verify that the engine is supported. Random read jobs may create test files on their first run.
 
 Sequential write:
 
 ```bash
-fio --name=seqwrite --directory=/srv/pool1/test --rw=write --bs=1M \
+fio --ioengine=libaio --name=seqwrite --filename=seq.bin --directory="${test_dir:?}" --rw=write --bs=1M \
   --size=8G --numjobs=1 --iodepth=16 --direct=1 --time_based=0 \
   --group_reporting --output-format=json --output=seqwrite.json
 ```
 
-Sequential read:
+Sequential read (complete the preceding sequential write first, then read the same `seq.bin` file):
 
 ```bash
-fio --name=seqread --directory=/srv/pool1/test --rw=read --bs=1M \
+fio --ioengine=libaio --name=seqread --filename=seq.bin --readonly --allow_file_create=0 --directory="${test_dir:?}" --rw=read --bs=1M \
   --size=8G --numjobs=1 --iodepth=16 --direct=1 \
   --group_reporting --output-format=json --output=seqread.json
 ```
@@ -387,7 +414,7 @@ fio --name=seqread --directory=/srv/pool1/test --rw=read --bs=1M \
 4K random read:
 
 ```bash
-fio --name=randread --directory=/srv/pool1/test --rw=randread --bs=4k \
+fio --ioengine=libaio --name=randread --directory="${test_dir:?}" --rw=randread --bs=4k \
   --size=4G --numjobs=4 --iodepth=32 --direct=1 --runtime=300 \
   --time_based --group_reporting --output-format=json \
   --output=randread.json
@@ -396,7 +423,7 @@ fio --name=randread --directory=/srv/pool1/test --rw=randread --bs=4k \
 4K random write:
 
 ```bash
-fio --name=randwrite --directory=/srv/pool1/test --rw=randwrite --bs=4k \
+fio --ioengine=libaio --name=randwrite --directory="${test_dir:?}" --rw=randwrite --bs=4k \
   --size=4G --numjobs=4 --iodepth=32 --direct=1 --runtime=300 \
   --time_based --group_reporting --output-format=json \
   --output=randwrite.json
@@ -405,7 +432,7 @@ fio --name=randwrite --directory=/srv/pool1/test --rw=randwrite --bs=4k \
 4K random mixed read/write:
 
 ```bash
-fio --name=randrw --directory=/srv/pool1/test --rw=randrw --rwmixread=70 \
+fio --ioengine=libaio --name=randrw --directory="${test_dir:?}" --rw=randrw --rwmixread=70 \
   --bs=4k --size=4G --numjobs=4 --iodepth=32 --direct=1 \
   --runtime=300 --time_based --group_reporting --output-format=json \
   --output=randrw.json
@@ -414,7 +441,7 @@ fio --name=randrw --directory=/srv/pool1/test --rw=randrw --rwmixread=70 \
 Multi-file and multi-client simulation:
 
 ```bash
-fio --name=multiuser --directory=/srv/pool1/test --rw=randrw --rwmixread=80 \
+fio --ioengine=libaio --name=multiuser --directory="${test_dir:?}" --rw=randrw --rwmixread=80 \
   --bs=64k --size=2G --numjobs=16 --iodepth=8 --direct=1 \
   --runtime=600 --time_based --group_reporting \
   --output-format=json --output=multiuser.json
@@ -423,7 +450,7 @@ fio --name=multiuser --directory=/srv/pool1/test --rw=randrw --rwmixread=80 \
 Latency-focused test:
 
 ```bash
-fio --name=latency --directory=/srv/pool1/test --rw=randread --bs=4k \
+fio --ioengine=libaio --name=latency --directory="${test_dir:?}" --rw=randread --bs=4k \
   --size=4G --numjobs=1 --iodepth=1 --direct=1 --runtime=300 \
   --time_based --group_reporting --output-format=json \
   --output=latency.json
@@ -433,7 +460,7 @@ Block device test example:
 
 ```bash
 # Read-only tests can directly use block devices
-fio --name=devread --filename=/dev/nvme0n1 --rw=read --bs=1M \
+fio --ioengine=libaio --name=devread --filename="/dev/${dev:?}" --rw=read --bs=1M \
   --iodepth=32 --direct=1 --runtime=120 --time_based \
   --group_reporting --readonly --output-format=json --output=devread.json
 ```
@@ -441,7 +468,7 @@ fio --name=devread --filename=/dev/nvme0n1 --rw=read --bs=1M \
 Notes:
 
 - Write tests on block devices destroy data and must only be used on empty disks or dedicated test disks.
-- `--size` should be larger than memory to avoid page cache amplification.
+- These examples use direct I/O. For buffered I/O tests, record the dataset size and page cache state.
 - Retain JSON output so that `bw_bytes`, `iops`, and `lat_ns.percentile` can be parsed automatically later.
 
 #### iozone Filesystem Tests
@@ -452,24 +479,24 @@ Automatic mode:
 
 ```bash
 iozone -a -i 0 -i 1 -i 2 -s 8G -r 4k -r 64k -r 1M \
-  -f /srv/pool1/test/iozone.test \
-  -Rb /srv/pool1/test/iozone_result.xls
+  -f "${test_dir:?}/iozone.test" \
+  -Rb "${test_dir:?}/iozone_result.xls"
 ```
 
 Direct I/O mode:
 
 ```bash
 iozone -a -I -i 0 -i 1 -i 2 -s 8G -r 4k -r 64k -r 1M \
-  -f /srv/pool1/test/iozone_direct.test \
-  -Rb /srv/pool1/test/iozone_direct_result.xls
+  -f "${test_dir:?}/iozone_direct.test" \
+  -Rb "${test_dir:?}/iozone_direct_result.xls"
 ```
 
 Multi-thread throughput:
 
 ```bash
 iozone -t 8 -i 0 -i 1 -i 2 -s 2G -r 1M \
-  -F /srv/pool1/test/ioz1 /srv/pool1/test/ioz2 /srv/pool1/test/ioz3 /srv/pool1/test/ioz4 \
-     /srv/pool1/test/ioz5 /srv/pool1/test/ioz6 /srv/pool1/test/ioz7 /srv/pool1/test/ioz8
+  -F "${test_dir:?}/ioz1" "${test_dir:?}/ioz2" "${test_dir:?}/ioz3" "${test_dir:?}/ioz4" \
+     "${test_dir:?}/ioz5" "${test_dir:?}/ioz6" "${test_dir:?}/ioz7" "${test_dir:?}/ioz8"
 ```
 
 Metrics to watch:
@@ -481,6 +508,8 @@ Metrics to watch:
 #### vdbench Enterprise Stress Tests
 
 vdbench is suited for long-duration, repeatable, and well-described storage stress tests. It is commonly used for RAID, filesystem, NAS protocol, and mixed-workload validation.
+
+The following examples are configuration file templates. Replace `/dev/nvme0n1` with the verified test disk and `/srv/pool1/test` with the absolute path of the dedicated test directory created in the previous step. Configuration files do not automatically expand shell variables.
 
 Block device read-only configuration `vdbench_block_read.conf`:
 
@@ -510,7 +539,7 @@ rd=rd1,fwd=(fwd1 fwd2),fwdrate=max,elapsed=1800,interval=5
 Run:
 
 ```bash
-vdbench -f vdbench_fs_mix.conf -o /srv/pool1/test/vdbench_out
+vdbench -f vdbench_fs_mix.conf -o "${test_dir:?}/vdbench_out"
 ```
 
 Notes:
@@ -521,14 +550,22 @@ Notes:
 
 ### Network Throughput Tests
 
-NAS network tests should cover TCP throughput, UDP packet loss/jitter, request-response latency, multi-connection concurrency, long-duration stability, and protocol-stack CPU usage. Before testing, confirm link speed, duplex mode, MTU, and offload status:
+NAS network tests should cover TCP throughput, UDP packet loss and jitter, request-response latency, concurrent connections, long-term stability, and CPU usage by the network stack. Before testing, check the link speed, duplex mode, MTU, and offload settings:
 
 ```bash
 ip -br addr
-ip -s link show <iface>
-ethtool <iface>
-ethtool -k <iface>
+read -r -p 'Test interface name (e.g., end0): ' iface
+ip -s link show "${iface:?}"
+ethtool "$iface"
+ethtool -k "$iface"
 ss -tulpn
+```
+
+For the network and file-sharing tests below, run server commands on the NAS and client commands on the client. In each Linux client terminal, enter the NAS IPv4 address and use `ip route get` to verify the outgoing interface.
+
+```bash
+read -r -p 'NAS IPv4 address: ' NAS_IP
+ip route get "${NAS_IP:?}"
 ```
 
 #### iperf3 Test Method
@@ -544,64 +581,64 @@ iperf3 -s
 Client upload:
 
 ```bash
-iperf3 -c <NAS_IP> -t 60 -P 4 -J > iperf_upload.json
+iperf3 -c "${NAS_IP:?}" -t 60 -P 4 -J > iperf_upload.json
 ```
 
 Client download, from NAS to client:
 
 ```bash
-iperf3 -c <NAS_IP> -t 60 -P 4 -R -J > iperf_download.json
+iperf3 -c "${NAS_IP:?}" -t 60 -P 4 -R -J > iperf_download.json
 ```
 
 Bidirectional simultaneous send/receive:
 
 ```bash
-iperf3 -c <NAS_IP> -t 60 -P 4 --bidir -J > iperf_bidir.json
+iperf3 -c "${NAS_IP:?}" -t 60 -P 4 --bidir -J > iperf_bidir.json
 ```
 
 Single-connection TCP baseline:
 
 ```bash
-iperf3 -c <NAS_IP> -t 60 -P 1 -J > iperf_tcp_p1.json
+iperf3 -c "${NAS_IP:?}" -t 60 -P 1 -J > iperf_tcp_p1.json
 ```
 
 Multi-connection TCP:
 
 ```bash
-iperf3 -c <NAS_IP> -t 60 -P 8 -J > iperf_tcp_p8.json
+iperf3 -c "${NAS_IP:?}" -t 60 -P 8 -J > iperf_tcp_p8.json
 ```
 
 UDP jitter/packet loss:
 
 ```bash
-iperf3 -c <NAS_IP> -u -b 900M -t 60 -J > iperf_udp.json
+iperf3 -c "${NAS_IP:?}" -u -b 900M -t 60 -J > iperf_udp.json
 ```
 
 UDP step stress test:
 
 ```bash
 for rate in 100M 300M 600M 900M; do
-  iperf3 -c <NAS_IP> -u -b $rate -t 60 -J > iperf_udp_${rate}.json
+  iperf3 -c "${NAS_IP:?}" -u -b $rate -t 60 -J > iperf_udp_${rate}.json
 done
 ```
 
 Long-duration stability:
 
 ```bash
-iperf3 -c <NAS_IP> -t 3600 -P 4 -J > iperf_1h.json
+iperf3 -c "${NAS_IP:?}" -t 3600 -P 4 -J > iperf_1h.json
 ```
 
 MTU/Jumbo Frame comparison:
 
 ```bash
-ip link set <iface> mtu 1500
-iperf3 -c <NAS_IP> -t 60 -P 4 -J > iperf_mtu1500.json
-
-ip link set <iface> mtu 9000
-iperf3 -c <NAS_IP> -t 60 -P 4 -J > iperf_mtu9000.json
+iperf3 -c "${NAS_IP:?}" -t 60 -P 4 -J > iperf_mtu1500.json
 ```
 
-Note: the MTU must be consistent across the NAS, client, and switch; otherwise packet loss or performance degradation can occur.
+Perform this comparison only on an isolated test network. Confirm that the NAS, client, and switch all use MTU 1500 before running the baseline test above. Record the original settings, then use a local console to set MTU 9000 across the entire network path before running the test below. Do not change the MTU over an active SSH management connection. After testing, restore the original settings and verify connectivity.
+
+```bash
+iperf3 -c "${NAS_IP:?}" -t 60 -P 4 -J > iperf_mtu9000.json
+```
 
 #### netperf Test Method
 
@@ -616,33 +653,33 @@ netserver -D -p 12865
 TCP upload, from client to NAS:
 
 ```bash
-netperf -H <NAS_IP> -p 12865 -l 60 -t TCP_STREAM -- -m 64K
+netperf -H "${NAS_IP:?}" -p 12865 -l 60 -t TCP_STREAM -- -m 64K
 ```
 
 TCP download, from NAS to client:
 
 ```bash
-netperf -H <NAS_IP> -p 12865 -l 60 -t TCP_MAERTS -- -m 64K
+netperf -H "${NAS_IP:?}" -p 12865 -l 60 -t TCP_MAERTS -- -m 64K
 ```
 
 TCP request-response latency:
 
 ```bash
-netperf -H <NAS_IP> -p 12865 -l 60 -t TCP_RR -- -r 1,1
-netperf -H <NAS_IP> -p 12865 -l 60 -t TCP_RR -- -r 64K,64K
+netperf -H "${NAS_IP:?}" -p 12865 -l 60 -t TCP_RR -- -r 1,1
+netperf -H "${NAS_IP:?}" -p 12865 -l 60 -t TCP_RR -- -r 64K,64K
 ```
 
 UDP throughput:
 
 ```bash
-netperf -H <NAS_IP> -p 12865 -l 60 -t UDP_STREAM -- -m 1472
+netperf -H "${NAS_IP:?}" -p 12865 -l 60 -t UDP_STREAM -- -m 1472
 ```
 
 Multi-process concurrency:
 
 ```bash
 for i in 1 2 3 4 5 6 7 8; do
-  netperf -H <NAS_IP> -p 12865 -l 60 -t TCP_STREAM -- -m 64K > netperf_$i.log &
+  netperf -H "${NAS_IP:?}" -p 12865 -l 60 -t TCP_STREAM -- -m 64K > netperf_$i.log &
 done
 wait
 ```
@@ -657,13 +694,13 @@ Metrics to watch:
 
 | Test objective | Tool | Recommended command |
 |---|---|---|
-| Single-connection TCP baseline | iperf3 | `iperf3 -c <NAS_IP> -t 60 -P 1 -J` |
-| Multi-connection throughput | iperf3 | `iperf3 -c <NAS_IP> -t 60 -P 4 -J` or `-P 8` |
-| Download throughput | iperf3 | `iperf3 -c <NAS_IP> -R -P 4 -J` |
-| Bidirectional throughput | iperf3 | `iperf3 -c <NAS_IP> --bidir -P 4 -J` |
-| UDP packet loss/jitter | iperf3 | `iperf3 -u -b <rate> -J` |
-| Small-packet request-response | netperf | `netperf -t TCP_RR -- -r 1,1` |
-| NAS transmit capability | netperf | `netperf -t TCP_MAERTS` |
+| Single-connection TCP baseline | iperf3 | `iperf3 -c "${NAS_IP:?}" -t 60 -P 1 -J` |
+| Multi-connection throughput | iperf3 | `iperf3 -c "${NAS_IP:?}" -t 60 -P 4 -J` |
+| Download throughput | iperf3 | `iperf3 -c "${NAS_IP:?}" -R -P 4 -J` |
+| Bidirectional throughput | iperf3 | `iperf3 -c "${NAS_IP:?}" --bidir -P 4 -J` |
+| UDP packet loss/jitter | iperf3 | `iperf3 -c "${NAS_IP:?}" -u -b 900M -J` |
+| Small-packet request-response | netperf | `netperf -H "${NAS_IP:?}" -t TCP_RR -- -r 1,1` |
+| NAS transmit capability | netperf | `netperf -H "${NAS_IP:?}" -t TCP_MAERTS` |
 | Long-duration stability | iperf3/netperf | `-t 3600` or `-l 3600` |
 
 Acceptance recommendations:
@@ -675,26 +712,42 @@ Acceptance recommendations:
 
 ### SMB/NFS Protocol Tests
 
-SMB:
+**SMB (Linux client):** Use an authorized test account and a dedicated test share. The following example assumes the share is named `public`. Enter the password when prompted. In the interactive session, run `ls` to list files and `quit` to exit.
 
 ```bash
-smbclient -L //<NAS_IP> -U admin
-smbclient //<NAS_IP>/public -U admin -c "put test.bin; get test.bin out.bin"
+read -r -p 'SMB username: ' smb_user
+smbclient -L "//${NAS_IP:?}" -U "${smb_user:?}"
+smbclient "//$NAS_IP/public" -U "$smb_user"
 ```
 
-Windows client:
+To verify read and write access, use `put` to upload a test file to an empty test share, then use `get` to download it under a different local filename. Compare the two files. Avoid overwriting existing files.
+
+**SMB (Windows PowerShell):** Confirm that drive `Z:` is available. Enter the NAS IPv4 address, username, and password when prompted.
 
 ```powershell
-net use Z: \\<NAS_IP>\public /user:admin <password>
-robocopy C:\test Z:\test /E /MT:8
+$NasIP = Read-Host 'NAS IPv4 address'
+$SmbUser = Read-Host 'SMB username'
+net use Z: "\\$NasIP\public" * "/user:$SmbUser"
 ```
 
-NFS:
+After confirming that the drive mapping succeeded, run `robocopy C:\test Z:\test /E /MT:8` to copy the local test directory to an empty test directory on the share. When finished, run `net use Z: /delete` to disconnect the mapped drive.
+
+**NFS (Linux client):** Replace `/public` with the actual NFS export path. If the mount fails, do not proceed with the write test. Confirm that the test share has at least 4 GiB of free space and that your account has write permission.
 
 ```bash
-sudo mount -t nfs4 <NAS_IP>:/public /mnt/nas
-dd if=/dev/zero of=/mnt/nas/test.bin bs=1M count=4096 conv=fdatasync
+nfs_dir=$(mktemp -d) &&
+  sudo mount -t nfs4 "${NAS_IP:?}:/public" "$nfs_dir" &&
+  findmnt --mountpoint "$nfs_dir" && df -hT "$nfs_dir"
 ```
+
+```bash
+if mountpoint -q "${nfs_dir:?}" && [ -w "$nfs_dir" ]; then
+  nfs_file=$(mktemp "$nfs_dir/nas-write.XXXXXXXX") &&
+    dd if=/dev/zero of="$nfs_file" bs=1M count=4096 conv=fdatasync
+fi
+```
+
+After recording the results, verify and remove only the test file created during this run. Leave the mount directory, run `sudo umount "$nfs_dir"` to unmount the share, then run `rmdir "$nfs_dir"` to remove the empty mount point.
 
 Test points:
 
@@ -728,9 +781,21 @@ The implementation includes:
 - XSlim INT8 quantized detection/recognition models
 - Runtime validation with `SpaceMITExecutionProvider`
 
-inswapper directory structure:
+Download the AI SDK:
 
 ```bash
+git clone --recurse-submodules https://github.com/spacemit-com/ai-sdk.git
+```
+
+Check `ai-sdk/vision/examples/CMakeLists.txt`. If the example has not yet been registered, add the following CMake statement at the appropriate location. Do not add it again if it already exists.
+
+```cmake
+add_model_example(inswapper inswapper)
+```
+
+inswapper directory structure:
+
+```text
 vision/examples/inswapper/
 ├── README.md
 ├── config/
@@ -744,7 +809,7 @@ vision/examples/inswapper/
     └── xslim_quantize.py
 ```
 
-Download models:
+From the parent directory of the cloned repository, enter the project directory and download the models. Run all subsequent quantization, build, and validation commands from the `ai-sdk` root directory.
 
 ```bash
 cd ai-sdk
@@ -755,7 +820,7 @@ Default FP32 configuration:
 
 `vision/examples/inswapper/config/inswapper.yaml`
 
-```bash
+```yaml
 det_model_path: ~/.cache/models/vision/inswapper/buffalo_l/det_10g.onnx
 rec_model_path: ~/.cache/models/vision/inswapper/buffalo_l/w600k_r50.onnx
 swap_model_path: ~/.cache/models/vision/inswapper/inswapper_128.onnx
@@ -796,7 +861,7 @@ python3 -m xslim -c models/inswapper/xslim_quant/w600k_r50.xslim.int8.json
 
 XSlim + SpaceMIT EP configuration:
 
-```bash
+```yaml
 # InsightFace INSwapper demo with XSlim INT8 detector/recognizer and SpaceMIT EP.
 det_model_path: ~/.cache/models/vision/inswapper/xslim_quant/det_10g.xslim.int8.onnx
 rec_model_path: ~/.cache/models/vision/inswapper/xslim_quant/w600k_r50.xslim.int8.onnx
@@ -818,12 +883,18 @@ default_params:
     - SpaceMITExecutionProvider
 ```
 
+Build:
+
+```bash
+./build/build.sh package vision
+```
+
 CPU FP32 validation:
 
 ```bash
 source build/envsetup.sh
 inswapper vision/examples/inswapper/config/inswapper.yaml \
-  --output /home/bianbu/codex/ai-sdk/inswapper_result.jpg
+  --output ./inswapper_result.jpg
 ```
 
 XSlim INT8 + SpaceMIT EP validation:
@@ -831,72 +902,71 @@ XSlim INT8 + SpaceMIT EP validation:
 ```bash
 source build/envsetup.sh
 inswapper vision/examples/inswapper/config/inswapper_xslim_int8_spacemit.yaml \
-  --output /home/bianbu/codex/ai-sdk/inswapper_result_xslim_spacemit.jpg
+  --output ./inswapper_result_xslim_spacemit.jpg
 ```
 
 ## Third-Party Application Porting
 
 ### Jellyfin Porting Example
 
-Jellyfin is an open-source media server that supports movies, TV shows, music, books, photos, and other media types. It supports multiple client platforms and multi-user accounts. Jellyfin does not provide official RISC-V prebuilt packages, so this section describes porting Jellyfin v10.11.11 to the Bianbu 4.0 system.
+Jellyfin is an open-source media server that allows multiple users to access movies, music, books, and photos from different devices. This section uses Jellyfin v10.11.11 as an example to describe the process of porting Jellyfin to RISC-V on Bianbu 4.0.
 
-Download the prebuilt dotnet package for riscv64:
+The following examples cover porting preparation and deployment checks. Building the SkiaSharp native libraries, building the frontend, publishing the server, and creating the systemd unit depend on the target system image. Cloning the repositories alone does not produce a runnable service.
+
+Create a dedicated working directory and download the .NET SDK for the target architecture from the publisher. Before extracting the archive, verify its source, architecture, and checksum against the value provided by the publisher.
 
 ```bash
+workdir=$(mktemp -d "$HOME/jellyfin-build.XXXXXXXX") && cd "$workdir"
 wget https://github.com/dkurt/dotnet_riscv/releases/download/v9.0.100/dotnet-sdk-9.0.100-linux-riscv64-gcc-ubuntu-24.04.tar.gz
 ```
 
-Install dotnet:
+After verifying the archive, extract it into the user-writable working directory.
 
 ```bash
-sudo mkdir -p /usr/local/dotnet
-tar -zxvf dotnet-sdk-9.0.100-linux-riscv64-gcc-ubuntu-24.04.tar.gz -C /usr/local/dotnet
+mkdir -p "${workdir:?}/dotnet" &&
+  tar -xzf dotnet-sdk-9.0.100-linux-riscv64-gcc-ubuntu-24.04.tar.gz -C "$workdir/dotnet"
+export DOTNET_ROOT="$workdir/dotnet"
+export PATH="$DOTNET_ROOT:$PATH"
+dotnet --info
 ```
 
-Port SkiaSharp:
+Prepare SkiaSharp. Change to the Skia directory in a subshell so that subsequent commands run from the original working directory.
 
 ```bash
 git clone --depth 1 -b v3.116.1 https://github.com/mono/SkiaSharp.git
-cd SkiaSharp
-git submodule update --init --recursive
-
-cd externals/skia
-python3 tools/git-sync-deps
+git -C SkiaSharp submodule update --init --recursive
+(cd SkiaSharp/externals/skia && python3 tools/git-sync-deps)
 ```
 
-[Build reference documentation](https://github.com/mono/SkiaSharp/blob/main/documentation/dev/building-linux.md)
+[SkiaSharp build instructions](https://github.com/mono/SkiaSharp/blob/main/documentation/dev/building-linux.md)
 
-Port Jellyfin web:
+Clone the specified versions of the frontend and server repositories into the same working directory.
 
 ```bash
-git clone https://github.com/jellyfin/jellyfin-web.git
-git checkout tags/v10.11.11
+git clone --branch v10.11.11 --depth 1 https://github.com/jellyfin/jellyfin-web.git
+git clone --branch v10.11.11 --depth 1 https://github.com/jellyfin/jellyfin.git
+git -C jellyfin-web describe --tags --exact-match
+git -C jellyfin describe --tags --exact-match
 ```
 
-Port Jellyfin server:
+Follow the build instructions for the corresponding version to generate the static Web files and server release artifacts. Before deployment, verify that the Web directory contains `index.html`, the application directory contains `jellyfin.dll`, and the RISC-V native libraries and .NET runtime are available. Back up the existing deployment, validate the new artifacts in a separate version directory, and retain the original directory for rollback. For Docker deployment, prepare the build context as described in the next section.
+
+For a native deployment, install and inspect `jellyfin.service` first. Verify that the startup command, service account, and application directory are configured to use the validated artifacts. Start the service only after confirming that the unit is configured and ready.
 
 ```bash
-git clone https://github.com/jellyfin/jellyfin.git
-git checkout tags/v10.11.11
+systemctl cat jellyfin.service
 ```
-
-Deploy:
 
 ```bash
-rsync -a --delete /tmp/jellyfin-publish/ /opt/jellyfin/bin/
+sudo systemctl start jellyfin.service
+systemctl status jellyfin.service --no-pager
 ```
 
-Start Jellyfin server:
-
-```bash
-sudo systemctl start jellyfin
-```
-
-### Build Docker
+Build the Docker Image
 
 Directory structure
 
-```bash
+```text
 /opt/jellyfin/docker/
 ├── Dockerfile
 ├── .dockerignore
@@ -914,13 +984,13 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Base runtime dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
-  ca-certificates \
-  libicu74 \
-  libssl3 \
-  libfontconfig1 \
-  libfreetype6 \
-  ffmpeg \
-  && rm -rf /var/lib/apt/lists/*
+    ca-certificates \
+    libicu74 \
+    libssl3 \
+    libfontconfig1 \
+    libfreetype6 \
+    ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
 
 # Create runtime user
 RUN groupadd -r jellyfin && useradd -r -g jellyfin -s /bin/false jellyfin
@@ -936,17 +1006,17 @@ COPY web/ /opt/jellyfin/web/
 
 # Create data dirs and set permissions
 RUN mkdir -p \
-  /var/lib/jellyfin \
-  /var/cache/jellyfin \
-  /var/log/jellyfin \
-  /etc/jellyfin \
-  && chown -R jellyfin:jellyfin \
-  /var/lib/jellyfin \
-  /var/cache/jellyfin \
-  /var/log/jellyfin \
-  /etc/jellyfin \
-  /opt/jellyfin \
-  /opt/dotnet
+    /var/lib/jellyfin \
+    /var/cache/jellyfin \
+    /var/log/jellyfin \
+    /etc/jellyfin \
+    && chown -R jellyfin:jellyfin \
+    /var/lib/jellyfin \
+    /var/cache/jellyfin \
+    /var/log/jellyfin \
+    /etc/jellyfin \
+    /opt/jellyfin \
+    /opt/dotnet
 
 ENV DOTNET_ROOT=/opt/dotnet
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
@@ -960,11 +1030,11 @@ VOLUME ["/var/lib/jellyfin", "/var/cache/jellyfin", "/var/log/jellyfin", "/etc/j
 USER jellyfin
 
 ENTRYPOINT ["/opt/dotnet/dotnet", "/opt/jellyfin/bin/jellyfin.dll", \
-  "--datadir", "/var/lib/jellyfin", \
-  "--cachedir", "/var/cache/jellyfin", \
-  "--logdir", "/var/log/jellyfin", \
-  "--configdir", "/etc/jellyfin", \
-  "--webdir", "/opt/jellyfin/web"]
+    "--datadir", "/var/lib/jellyfin", \
+    "--cachedir", "/var/cache/jellyfin", \
+    "--logdir", "/var/log/jellyfin", \
+    "--configdir", "/etc/jellyfin", \
+    "--webdir", "/opt/jellyfin/web"]
 ```
 
 ## Open-Source NAS Systems
@@ -977,9 +1047,7 @@ OpenMediaVault (OMV) is an open-source NAS system based on Debian Linux, develop
 
 [Bianbu OMV development guide](https://gitee.com/bianbu/nas-docs)
 
-OpenMediaVault ported based on the Bianbu system:
-
-![OpenMediaVault ported based on the Bianbu system](../../../static/ainas-openmediavault.png)
+![OpenMediaVault running on Bianbu](../../../static/ainas-openmediavault.png)
 
 ### CasaOS
 
@@ -989,12 +1057,10 @@ CasaOS is an open-source personal cloud system developed by IceWhale Technology,
 
 [CasaOS development guide](https://wiki.casaos.io/zh/contribute/development)
 
-CasaOS ported based on the Bianbu system:
-
-![CasaOS ported based on the Bianbu system](../../../static/ainas-casaos.png)
+![CasaOS running on Bianbu](../../../static/ainas-casaos.png)
 
 ## Technical Support
 
-- **Official documentation**: https://www.spacemit.com/community/document
-- **Developer community**: https://www.spacemit.com/community
-- **Issue feedback**: submit via the community forum or GitLab Issues
+- **Official documentation**: <https://www.spacemit.com/community/document>
+- **Developer community**: <https://www.spacemit.com/community>
+- **Issue feedback**: Submit via the community forum or GitLab Issues.
