@@ -46,9 +46,10 @@ AI SDK 的各独立组件都封装了一层通用 API 接口，用于屏蔽底�
 git clone --recurse-submodules https://github.com/spacemit-com/ai-sdk.git
 # 或 SSH
 # git clone --recurse-submodules git@github.com:spacemit-com/ai-sdk.git
+cd ai-sdk
 ```
 
-如果你已经 clone 了主仓库但没拉子仓库：
+如果此前已克隆主仓库但未拉取子模块，改用以下命令（从主仓库的上级目录执行）。
 
 ```bash
 cd ai-sdk
@@ -57,7 +58,7 @@ git submodule update --init --recursive
 
 ### 2.2 一键编译
 
-本仓库以 submodule 方式聚合各组件源码；
+以下命令在 Bianbu 系统的 Bash 终端中执行，当前目录为 AI SDK 仓库根目录。
 
 ```bash
 # 更新源
@@ -80,22 +81,22 @@ m
 ```bash
 source build/envsetup.sh
 
-cd asr && mm
-# 或
-cd vision && mm
-cd tts && mm
-cd vad && mm
-cd llm && mm
-cd vlm && mm
-cd voiceprint && mm
-cd rl && mm
+# 按需选择一行，执行后仍位于 SDK 根目录
+(cd asr && mm)
+(cd vision && mm)
+(cd tts && mm)
+(cd vad && mm)
+(cd llm && mm)
+(cd vlm && mm)
+(cd voiceprint && mm)
+(cd rl && mm)
 ```
 
 gateway 是统一服务接入层，包含 Python 服务、HTTP/WS API、前端控制台与 Debian 打包流程，不建议简单等同为一个 `mm` 编译的算法组件。gateway 的安装与启动方式见 [第 4 章](#4-gateway-统一-httpws-接入层)。
 
 ## 3. 基础能力组件示例
 
-> 说明：以下示例默认你已经按上文完成一键编译（示例可执行文件会统一安装到 `output/staging`）。
+> 说明：以下示例默认你已经按上文完成一键编译。各小节从 SDK 根目录开始。新开终端运行 SDK 示例时，请先进入该目录并执行 `source build/envsetup.sh`，以便找到 `output/staging` 中的程序和动态库。
 
 ### 3.1 计算机视觉
 
@@ -120,7 +121,7 @@ bash vision/scripts/download_assets.sh
 
 **步骤3：运行示例**
 
-以下为 `vision/examples/` 下**全部示例**的运行命令（C++，执行过 `m` 后在SDK根目录可直接运行）：
+以下列出 `vision/examples/` 中部分 C++ 示例的运行命令。
 
 ```bash
 # 人脸识别（相似度）
@@ -160,14 +161,15 @@ ocsort vision/examples/ocsort/config/ocsort.yaml
 
 ```bash
 mkdir -p ~/.cache/models/assets/audio
-cd ~/.cache/models/assets/audio
-wget https://archive.spacemit.com/spacemit-ai/model_zoo/assets/audio/001_zh_daily_weather.wav
-wget https://archive.spacemit.com/spacemit-ai/model_zoo/assets/audio/024_ja_funasr_sample.mp3
+wget -nc -P ~/.cache/models/assets/audio https://archive.spacemit.com/spacemit-ai/model_zoo/assets/audio/001_zh_daily_weather.wav
+wget -nc -P ~/.cache/models/assets/audio https://archive.spacemit.com/spacemit-ai/model_zoo/assets/audio/024_ja_funasr_sample.mp3
 ```
 
 更多音频资源可在 [音频资源目录](https://archive.spacemit.com/spacemit-ai/model_zoo/assets/audio) 按需下载。
 
 **步骤2：运行默认 SenseVoice 示例**
+
+首次运行时，程序会自动下载缺失的模型。离线使用时，请提前下载 [SenseVoice 模型包](https://archive.spacemit.com/spacemit-ai/model_zoo/asr/sensevoice.tar.gz) 并解压到 `~/.cache/models/asr/`。
 
 ```bash
 # 识别 wav 文件（示例）
@@ -176,15 +178,14 @@ asr_file_demo ~/.cache/models/assets/audio/001_zh_daily_weather.wav
 
 **Qwen3-ASR 1.7B**
 
-先安装 `llama-server` 并下载模型：
+以下三个服务示例均需安装 `llama.cpp-tools-spacemit`，并共用 8063 端口。请一次只启动一个服务。
 
 ```bash
 sudo apt install llama.cpp-tools-spacemit
 
 mkdir -p ~/.cache/models/asr
-cd ~/.cache/models/asr
-wget https://archive.spacemit.com/spacemit-ai/model_zoo/asr/qwen3-asr-1.7B-dynq-q40.tar.gz
-tar -xzf qwen3-asr-1.7B-dynq-q40.tar.gz
+wget -nc -P ~/.cache/models/asr https://archive.spacemit.com/spacemit-ai/model_zoo/asr/qwen3-asr-1.7B-dynq-q40.tar.gz
+tar -xzf ~/.cache/models/asr/qwen3-asr-1.7B-dynq-q40.tar.gz -C ~/.cache/models/asr
 ```
 
 启动服务：
@@ -214,9 +215,9 @@ asr_file_demo ~/.cache/models/assets/audio/001_zh_daily_weather.wav \
 同一端口只能运行一个模型服务。停止前面的 Qwen3-ASR 服务后，下载并启动 Fun-ASR：
 
 ```bash
-cd ~/.cache/models/asr
-wget https://archive.spacemit.com/spacemit-ai/model_zoo/asr/fun-asr-nano-2512-qq-q4km.tar.gz
-tar -xzf fun-asr-nano-2512-qq-q4km.tar.gz
+mkdir -p ~/.cache/models/asr
+wget -nc -P ~/.cache/models/asr https://archive.spacemit.com/spacemit-ai/model_zoo/asr/fun-asr-nano-2512-qq-q4km.tar.gz
+tar -xzf ~/.cache/models/asr/fun-asr-nano-2512-qq-q4km.tar.gz -C ~/.cache/models/asr
 
 MODEL_DIR=~/.cache/models/asr/fun-asr-nano-2512-qq-q4km
 
@@ -246,12 +247,12 @@ Gemma4 ASR 支持原语言转写，以及将外语语音翻译为英文。ASR �
 `llama.cpp-tools-spacemit >= 0.1.7`。如果系统软件源尚未提供 0.1.7，可使用
 [llama.cpp 0.1.7 release 包](https://github.com/spacemit-com/llama.cpp/releases/tag/v0.1.7)。
 
-停止占用 8063 端口的其他模型服务后，下载模型并启动服务：
+确认 8063 端口空闲后，下载模型并启动服务：
 
 ```bash
-cd ~/.cache/models/asr
-wget https://archive.spacemit.com/spacemit-ai/model_zoo/asr/gemma4-asr-E2B-q40.tar.gz
-tar -xzf gemma4-asr-E2B-q40.tar.gz
+mkdir -p ~/.cache/models/asr
+wget -nc -P ~/.cache/models/asr https://archive.spacemit.com/spacemit-ai/model_zoo/asr/gemma4-asr-E2B-q40.tar.gz
+tar -xzf ~/.cache/models/asr/gemma4-asr-E2B-q40.tar.gz -C ~/.cache/models/asr
 
 MODEL_DIR=~/.cache/models/asr/gemma4-asr-E2B-q40
 
@@ -311,8 +312,7 @@ vad_simple_demo
 
 ```bash
 mkdir -p ~/.cache/models/llm
-cd ~/.cache/models/llm
-wget https://archive.spacemit.com/spacemit-ai/model_zoo/llm/qwen2.5-0.5b-instruct-q4_0.gguf
+wget -nc -P ~/.cache/models/llm https://archive.spacemit.com/spacemit-ai/model_zoo/llm/qwen2.5-0.5b-instruct-q4_0.gguf
 ```
 
 如需体验更多模型，可查看 [LLM 模型目录](https://archive.spacemit.com/spacemit-ai/model_zoo/llm) 按需下载。
@@ -320,18 +320,26 @@ wget https://archive.spacemit.com/spacemit-ai/model_zoo/llm/qwen2.5-0.5b-instruc
 **步骤2：启动 OpenAI 兼容服务并调用示例**
 
 ```bash
-# 启动服务（8080）
-llama-server -m ~/.cache/models/llm/qwen2.5-0.5b-instruct-q4_0.gguf -t 8 --port 8080 &
-
-# 调用 SDK 示例程序
-llm_chat "你好" "http://localhost:8080/v1" "qwen2.5-0.5b" "You are a helpful assistant." 256
+# 若尚未安装 llama-server，先执行 sudo apt install llama.cpp-tools-spacemit
+llama-server -m ~/.cache/models/llm/qwen2.5-0.5b-instruct-q4_0.gguf --alias qwen2.5-0.5b -t 8 --port 8080
 ```
 
-若使用**云端 / 远端 OpenAI 兼容服务**（如 DeepSeek 等），只需将第 2 个参数替换为云端的 `api_base`，并通过环境变量传入 API Key，例如：
+保持服务运行，在另一个已加载 SDK 环境的终端检查服务状态。待 `/health` 返回成功后再调用 `llm_chat`。
 
 ```bash
-export OPENAI_API_KEY=你的云端key
-llm_chat "你好" "https://api.deepseek.com" "deepseek-chat" "You are a helpful assistant." 256
+curl -fsS http://127.0.0.1:8080/health &&
+  llm_chat "你好" "http://localhost:8080/v1" "qwen2.5-0.5b" "You are a helpful assistant." 256
+```
+
+若使用**云端 / 远端 OpenAI 兼容服务**（如 DeepSeek 等），请将第 2、3 个参数分别替换为服务地址和模型 ID，并通过环境变量传入 API Key，例如：
+
+```bash
+(
+  read -rsp "API Key: " OPENAI_API_KEY
+  echo
+  export OPENAI_API_KEY
+  llm_chat "你好" "https://api.deepseek.com" "deepseek-chat" "You are a helpful assistant." 256
+)
 ```
 
 ### 3.6 Voiceprint
@@ -342,12 +350,14 @@ Voiceprint 组件提供说话人识别、说话人验证和嵌入提取能力，
 
 ```bash
 # 下载示例音频
-mkdir -p ~/.cache/models/assets/audio && wget -P ~/.cache/models/assets/audio https://archive.spacemit.com/spacemit-ai/model_zoo/assets/audio/002_en_daily_weather.wav
+mkdir -p ~/.cache/models/assets/audio
+wget -nc -P ~/.cache/models/assets/audio https://archive.spacemit.com/spacemit-ai/model_zoo/assets/audio/001_zh_daily_weather.wav
+wget -nc -P ~/.cache/models/assets/audio https://archive.spacemit.com/spacemit-ai/model_zoo/assets/audio/002_en_daily_weather.wav
 
 # 注册说话人
 register_speaker -n manbo ~/.cache/models/assets/audio/002_en_daily_weather.wav
 
-# 识别说话人
+# 识别另一段录音的说话人，结果取决于两段录音的声纹相似度
 identify_speaker ~/.cache/models/assets/audio/001_zh_daily_weather.wav
 ```
 
@@ -367,28 +377,24 @@ VLM（Vision Language Model，视觉语言模型）组件面向 K3 等 RISC-V �
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y build-essential cmake curl libyaml-cpp-dev nlohmann-json3-dev
+sudo apt-get install -y build-essential cmake curl libyaml-cpp-dev nlohmann-json3-dev python3-yaml
 sudo apt install llama.cpp-tools-spacemit
 ```
 
 **步骤2：下载模型**
 
 ```bash
+# 从 SDK 根目录进入 vlm，后续步骤均在此目录执行
 cd vlm
-
-# 下载 FastVLM-MM 0.5B 模型
+# 图像描述和流式输出示例
 bash scripts/download_model.sh fastvlm-mm-0.5b-q4_1
-
-# 下载脚本支持的全部 VLM 模型
-for model in fastvlm-mm-0.5b-q4_1 Qwen3.5-0.8B Qwen3.5-2B Qwen3.5-4B; do
-  bash scripts/download_model.sh "$model"
-done
-
-# 自定义存储目录
-VLM_CACHE_DIR=/data/models bash scripts/download_model.sh Qwen3.5-2B
+# 多轮对话示例
+bash scripts/download_model.sh Qwen3.5-2B
 ```
 
-模型将下载到 `~/.cache/models/vlm/<model_name>/` 目录，每个模型目录包含 `config.json`、文本 GGUF 文件和视觉 ONNX 文件，例如 FastVLM-MM 0.5B：
+其他预设模型可将下载命令中的模型名换成下表中的名称。如需自定义目录，可在下载命令前设置 `VLM_CACHE_DIR=/data/models`，并将对应 YAML 中的 `model_dir` 改为实际模型目录。
+
+默认下载目录为 `~/.cache/models/vlm/<model_name>/`。上述两个模型的目录包含 `config.json`、文本 GGUF 文件和视觉 ONNX 文件，例如 FastVLM-MM 0.5B：
 
 ```
 ~/.cache/models/vlm/fastvlm-mm-0.5b-q4_1/
@@ -410,62 +416,62 @@ VLM_CACHE_DIR=/data/models bash scripts/download_model.sh Qwen3.5-2B
 **步骤3：编译**
 
 ```bash
-cd vlm
-mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-cmake --build . -j$(nproc)
-ctest --output-on-failure
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(nproc)"
+(cd build && ctest --output-on-failure)
 ```
 
 **步骤4：运行示例**
 
+先在 `vlm` 目录下载一张测试图片，供 C++ 和 Python 示例共用。
+
+```bash
+curl -fL https://archive.spacemit.com/spacemit-ai/model_zoo/assets/image/006_test.jpg -o /tmp/vision_test.jpg
+```
+
 C++ Demo（编译产物在 `build/` 目录）：
 
 ```bash
-cd build
-
 # 基础图像描述
-./fastvlm_demo \
-  --config ../examples/fastvlm/config/fastvlm.yaml \
-  --image /path/to/image.jpg \
+./build/fastvlm_demo \
+  --config examples/fastvlm/config/fastvlm.yaml \
+  --image /tmp/vision_test.jpg \
   --prompt "用一句话描述这张图片"
 
 # 多轮对话
-./chat_demo \
-  --config ../examples/fastvlm/config/qwen3_5_2b.yaml \
-  --image /path/to/image.jpg \
+./build/chat_demo \
+  --config examples/fastvlm/config/qwen3_5_2b.yaml \
+  --image /tmp/vision_test.jpg \
   --prompt "图片中有什么？"
 
 # 流式输出
-./stream_demo \
-  --config ../examples/fastvlm/config/fastvlm.yaml \
-  --image /path/to/image.jpg \
+./build/stream_demo \
+  --config examples/fastvlm/config/fastvlm.yaml \
+  --image /tmp/vision_test.jpg \
   --prompt "详细描述这张图片"
 ```
 
 Python Demo：
 
 ```bash
-cd vlm
-
 # 基础图像描述
 python3 examples/fastvlm/python/vlm_demo.py \
   --config examples/fastvlm/config/fastvlm.yaml \
-  --image /path/to/image.jpg \
+  --image /tmp/vision_test.jpg \
   --prompt "Describe this image"
 
 # 多轮对话
 python3 examples/fastvlm/python/chat_demo.py \
   --config examples/fastvlm/config/qwen3_5_2b.yaml \
-  --image /path/to/image.jpg
+  --image /tmp/vision_test.jpg
 
 # 流式输出
 python3 examples/fastvlm/python/stream_demo.py \
   --config examples/fastvlm/config/fastvlm.yaml \
-  --image /path/to/image.jpg
+  --image /tmp/vision_test.jpg
 ```
 
-> **说明**：当前部署的 VLM vision 模型是 SpacemiT SMT ONNX 格式，组件默认使用 `server` 后端，通过 `llama-server --vision-backend smt` 加载 vision 后端并启用 TCM 硬件加速。手动中断测试后可用 `pkill -f llama-server` 和 `spacemit-tcm-smi -c` 清理残留进程与释放 TCM。
+> **说明**：当前部署的 VLM vision 模型是 SpacemiT SMT ONNX 格式，组件默认使用 `server` 后端，通过 `llama-server --vision-backend smt` 加载 vision 后端并启用 TCM 硬件加速。手动中断测试后，若仍有资源占用，请核对进程号和启动参数，仅停止本次示例启动的残留进程。
 
 VLM 也可通过 gateway 以 OpenAI 兼容的 HTTP API 对外提供服务，详见 [第 4 章](#4-gateway-统一-httpws-接入层)。
 
@@ -475,14 +481,14 @@ gateway 不是独立的算法能力组件，而是基于 ASR/TTS/VAD/Vision/LLM/
 
 ### 4.1 安装与启动
 
-生产部署推荐使用 Debian 包安装：
+以下示例使用 Bianbu 的 Debian 包安装网关，并安装验证命令所需的工具。请先确认可访问提供网关的软件源和安装脚本使用的 Python 包源。
 
 ```bash
 sudo apt update
-sudo apt install spacemit-ai-gateway
+sudo apt install spacemit-ai-gateway curl wget jq
 ```
 
-安装完成后，两个 systemd 服务会自动启动：
+安装完成后，两个 systemd 服务会自动启动。设备本机的控制台地址为 `http://127.0.0.1:8326/console/`。
 
 | 服务 | 端口 | 说明 |
 |------|------|------|
@@ -492,16 +498,16 @@ sudo apt install spacemit-ai-gateway
 查看服务状态与日志：
 
 ```bash
-systemctl status spacemit-ai-gateway
-journalctl -u spacemit-ai-gateway -f
+systemctl status spacemit-ai-gateway spacemit-ai-gateway-frontend --no-pager
+journalctl -u spacemit-ai-gateway -n 50 --no-pager
 ```
 
-源码调试时，也可以直接启动 gateway 服务：
+如需源码调试，请按 [AI Gateway README](https://github.com/spacemit-com/ai-gateway/blob/main/README.md) 的“软件调试”章节准备依赖并启动服务。若 systemd 已在 18790 端口运行网关，请勿在同一端口重复启动。调试时选择以下一种启动方式。
 
 ```bash
 spacemit-ai-gateway
 # 或
-uvicorn spacemit_ai_gateway.app.main:app --host 0.0.0.0 --port 18790
+# uvicorn spacemit_ai_gateway.app.main:app --host 127.0.0.1 --port 18790
 ```
 
 ### 4.2 验证
@@ -534,13 +540,13 @@ curl -s -X POST localhost:18790/v1/asr/recognize \
 TTS 语音合成：
 
 ```bash
-curl -s -X POST localhost:18790/v1/tts/synthesize \
+curl -fsS -X POST localhost:18790/v1/tts/synthesize \
   -H 'Content-Type: application/json' \
   -d '{"text":"你好，欢迎使用 SpacemiT AI Gateway","response_format":"wav"}' \
   --output /tmp/gateway_tts.wav
 ```
 
-LLM 对话：
+LLM 对话前，按 [AI Gateway 文本对话示例](ai-gateway.md#文本对话) 下载 `qwen3-0.6b-q4_0`。确认状态为 `downloaded` 或 `loaded` 后再发送请求。
 
 ```bash
 curl -s -X POST localhost:18790/v1/chat/completions \
@@ -567,7 +573,12 @@ curl -s -X POST localhost:18790/v1/vision/inference \
   -F render_mode=overlay | jq .
 ```
 
-VLM 视觉语言模型：
+VLM 视觉语言模型示例使用 `fastvlm-mm-0.5b-q4_1`。请先在网关控制台下载模型，或在模型状态为 `available` 时执行以下命令。重复执行第二条命令查询进度，待状态为 `downloaded` 后加载。若模型已处于 `loaded` 状态，可直接进行对话。
+
+```bash
+curl -fsS -X POST localhost:18790/v1/vlm/models/fastvlm-mm-0.5b-q4_1/download | jq .
+curl -fsS localhost:18790/v1/vlm/models/fastvlm-mm-0.5b-q4_1/download | jq .
+```
 
 ```bash
 # 查看可用 VLM 模型列表
@@ -578,8 +589,8 @@ curl -s -X POST localhost:18790/v1/vlm/models/load \
   -H 'Content-Type: application/json' \
   -d '{"model":"fastvlm-mm-0.5b-q4_1"}' | jq .
 
-# 确认 VLM 服务就绪
-curl -s localhost:18790/v1/vlm/healthz | jq .
+# 确认目标模型的 status 为 loaded
+curl -fsS localhost:18790/v1/vlm/models | jq '.[] | select(.id == "fastvlm-mm-0.5b-q4_1") | .status'
 
 # 非流式文本对话
 curl -s -X POST localhost:18790/v1/vlm/chat/completions \
@@ -589,12 +600,12 @@ curl -s -X POST localhost:18790/v1/vlm/chat/completions \
     "messages": [{"role": "user", "content": "用一句话自我介绍"}],
     "max_tokens": 64,
     "stream": false
-  }' | jq .choices[0].message.content
+  }' | jq '.choices[0].message.content'
 
 # 图文多模态（base64 图片内联）
 python3 - <<'PY'
 import base64, json, urllib.request
-img = base64.b64encode(open("/path/to/image.jpg", "rb").read()).decode()
+img = base64.b64encode(open("/tmp/vision_test.jpg", "rb").read()).decode()
 payload = {
     "model": "fastvlm-mm-0.5b-q4_1",
     "messages": [{"role": "user", "content": [
@@ -609,7 +620,7 @@ PY
 
 curl -s -X POST localhost:18790/v1/vlm/chat/completions \
   -H 'Content-Type: application/json' \
-  --data-binary @/tmp/vlm_img.json | jq .choices[0].message.content
+  --data-binary @/tmp/vlm_img.json | jq '.choices[0].message.content'
 
 # 流式输出（SSE）
 curl -sS -X POST localhost:18790/v1/vlm/chat/completions \
@@ -654,11 +665,11 @@ SpacemiT AI SDK 各组件面向应用侧提供 **稳定的 C++ 头文件入口**
 - **TTS**：`tts_service.h`（详见 [tts/README.md](https://github.com/spacemit-com/model-zoo-tts/blob/main/README.md) 的「应用开发」章节）
 - **VAD**：`vad_service.h`（详见 [vad/README.md](https://github.com/spacemit-com/model-zoo-vad/blob/main/README.md) 的「应用开发」章节）
 - **LLM**：`llm_service.h`（详见 [llm/README.md](https://github.com/spacemit-com/model-zoo-llm/blob/main/README.md) 的「应用开发」章节）
-- **VLM**：`vlm_service.h`（提供 `Generate()`/`Chat()` 同步接口和 `GenerateStream()`/`ChatStream()` 流式接口，支持 `image_path`、`image_bytes` 三种图像输入，以及 Python HTTP 封装 `vlm.py`；详见 [vlm/README.md](https://github.com/spacemit-com/model-zoo-vlm/blob/main/README.md)）
+- **VLM**：`vlm_service.h`（提供 `Generate()`/`Chat()` 同步接口和 `GenerateStream()`/`ChatStream()` 流式接口，支持 `image_path`、`image_bytes` 两种图像输入，以及 Python HTTP 封装 `vlm.py`；详见 [vlm/README.md](https://github.com/spacemit-com/model-zoo-vlm/blob/main/README.md)）
 - **Voiceprint**：`vp_service.h`（详见 [voiceprint/README.md](https://github.com/spacemit-com/model_zoo_voiceprint/blob/main/README.md) 的「应用开发」章节）
 - **RL**：`rl_service.h`（详见 [rl/README.md](https://github.com/spacemit-com/model_zoo_rl/blob/main/README.md) 的「详细使用」章节）
 
-如果你的目标是做“对话式应用”，建议直接从 `omni_agent` 入手：先跑通 `voice_chat`，再按需替换/裁剪 ASR、TTS、LLM 后端或接入 MCP 工具。
+开发对话式应用时，可先运行 [LLM 示例](#35-llm) 中的 `llm_chat` 验证文本对话，再按需接入 ASR 和 TTS。
 
 ### 5.2 HTTP/WS 服务化集成
 
@@ -669,5 +680,5 @@ SpacemiT AI SDK 各组件面向应用侧提供 **稳定的 C++ 头文件入口**
 
 ## 6. 性能数据
 
-- AI SDK 模型测试结果见 [ONNX Runtime](../inference_frameworks/onnxruntime.md) 和 [llama.cpp](../inference_frameworks/llama.cpp.md)。
+- K3 模型推理测试结果见 [ONNX Runtime](../inference_frameworks/onnxruntime.md) 和 [llama.cpp](../inference_frameworks/llama.cpp.md)。
 - 推理引擎基准测试见计算软件栈的 [ModelZoo](../../compute_stack/ai_compute_stack/modelzoo.md)。

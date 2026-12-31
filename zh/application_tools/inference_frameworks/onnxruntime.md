@@ -8,18 +8,20 @@ SpacemiT ONNX Runtime 通过 SpacemiT 执行提供程序（EP）加速 ONNX 模�
 
 ## 版本说明与代码下载
 
-| 版本 | 主要变化 |
+| 发布项 | 版本与说明 |
 | --- | --- |
-| 2.0.9（含 SpacemiT EP） | 优化注意力头并行、KV 路由、BatchGemm 残差融合和一维 NWC 池化调度。修复 3×3 卷积尾块越界，以及 opset 12 及以下的 Split 结果错误。该版本的 LightGlue FP16 八核测试为 32.37 FPS。 |
-| 1.32.0+spacemit.a0 | 对齐上游 ONNX Runtime 1.32.0 的 API 和 ABI，提供 RISC-V Linux 与 OpenHarmony 移植。 |
+| [预编译包 2.0.9](https://github.com/spacemit-com/onnxruntime/releases/tag/2.0.9) | 修复 3×3 卷积尾块越界、部分卷积的中间缓冲区分配不足、opset 12 及以下的 Split 不等长拆分错误，以及未配置日志时的 EP 初始化崩溃。 |
+| [Python wheel](https://git.spacemit.com/api/v4/projects/33/packages/pypi/simple/onnxruntime/) | `1.32.0+spacemit.a0` 提供适用于 Linux riscv64 的 CPython 3.12、3.13 和 3.14 安装包。 |
+
+预编译包、EP 和 Python wheel 的版本号含义不同。例如，2.0.9 预编译包包含 `libonnxruntime.so.1.24.2+spacemit.a2` 和 `libspacemit_ep.so.2.0.9`。
 
 [版本说明与发布包](https://github.com/spacemit-com/onnxruntime/releases) · [ONNX Runtime 源代码](https://github.com/spacemit-com/onnxruntime) · [SpacemiT EP 源代码](https://github.com/spacemit-com/spacemit-ep)
 
 ## 核心模型性能数据
 
-以下数据来自 [AI Infra 2026-12-15 发布包](https://archive.spacemit.com/spacemit-ai/ai-infra/ai-infra-20261215.tar.gz) 中的详细测试报告，涵盖 ONNX Runtime 的 121 个模型，4 线程和 8 线程各 121 条记录。测试平台为 K3，系统为 Bianbu 4.0.9。
+数据来自 [AI Infra 2026-12-15 发布包](https://archive.spacemit.com/spacemit-ai/ai-infra/ai-infra-20261215.tar.gz) 的 EP 测试报告（提交 `4c0a10be`）。该批次提供的 ONNX Runtime 系统包版本为 `2.0.8+20261215`。
 
-每个视觉模型均以相同输入规格分别测试 4 线程和 8 线程。可直接查看 [4 线程明细](#4-线程)和 [8 线程明细](#8-线程)。
+[4 线程](#4-线程)在 K3 Com260 上测试，[8 线程](#8-线程)在 K3 Pico-ITX 上测试。两组各覆盖 121 个模型，各有 117 条有效推理计时。下表并列展示两组结果。若要判断增加线程的收益，请在同一块板上固定其他条件复测。
 
 | 模型 | 数据类型 | 输入规格 | 4 线程推理 (ms) | 8 线程推理 (ms) | 8 线程吞吐 |
 | --- | --- | --- | --- | --- | --- |
@@ -44,15 +46,17 @@ SpacemiT ONNX Runtime 通过 SpacemiT 执行提供程序（EP）加速 ONNX 模�
 
 ## 完整性能数据
 
-加载与推理分别计时。吞吐量按任务以帧、调用次数、图片对数或题数每秒表示。请在相同模型、数据类型和输入规格下比较线程数。评测条件和复测方法见 [AI Benchmark](../toolchain/ai-benchmark.md)，引擎级基准见 [ModelZoo](../../compute_stack/ai_compute_stack/modelzoo.md)。
+加载与推理分别计时。吞吐量按任务以帧、调用次数、图片对数或题数每秒表示。报告采用 3 轮测试的中位数。评测条件和复测方法见 [AI Benchmark](../toolchain/ai-benchmark.md)，引擎级基准见 [ModelZoo](../../compute_stack/ai_compute_stack/modelzoo.md)。
 
 表格按模型类型分组，组内按模型名称排序。破折号表示报告未提供有效数值。各项指标的单位见表头。
 
-各表列出数据类型、输入规格、加载耗时、推理耗时和吞吐量。
+输入规格中，`1×100×560（4 个）` 表示第一个输入张量的形状为 `1×100×560`，模型共有 4 个输入张量。吞吐量按每次推理处理的样本数除以推理耗时（秒）计算，不计入加载时间。
+
+两组中均无有效计时的 4 项为 SenseVoice、两个 LightGlue FP16 变体和 `yoloe26n_vpe_sim.fp16`。这些记录不能按零耗时或零吞吐参与比较。
 
 ### 4 线程
 
-共 121 个模型。
+K3 Com260，共 121 条记录，其中 117 条提供了有效推理计时。
 
 **视觉** · 109 个模型
 
@@ -1096,7 +1100,7 @@ SpacemiT ONNX Runtime 通过 SpacemiT 执行提供程序（EP）加速 ONNX 模�
 
 ### 8 线程
 
-共 121 个模型。
+K3 Pico-ITX，共 121 条记录，其中 117 条提供了有效推理计时。
 
 **视觉** · 109 个模型
 
@@ -2139,23 +2143,24 @@ SpacemiT ONNX Runtime 通过 SpacemiT 执行提供程序（EP）加速 ONNX 模�
 
 ## 获取与安装
 
-在 RISC-V 64 位 glibc 环境中，以 2.0.9 预编译包为例，下载后解压并查找动态库。
+Bianbu 用户可先按[软件栈总览](../overview.md#预装组件与版本发布时维护)检查系统包。复测本页数据时，优先核对 [AI Benchmark](../toolchain/ai-benchmark.md) 中的发布批次和测试配置。
+
+如需单独使用 C/C++ 预编译包，以下以 RISC-V 64 位 Linux（glibc）上的 2.0.9 为例。在同一目录下载并解压，使用包内的库运行测试工具。
 
 ```bash
 wget https://github.com/spacemit-com/onnxruntime/releases/download/2.0.9/spacemit-ort.riscv64.2.0.9.tar.gz
 tar -xf spacemit-ort.riscv64.2.0.9.tar.gz
-find . -name 'libonnxruntime.so*'
+(
+  ort_dir="$PWD/spacemit-ort.riscv64.2.0.9"
+  export LD_LIBRARY_PATH="$ort_dir/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  "$ort_dir/bin/onnxruntime_perf_test" -h
+)
 ```
 
-将实际库目录加入当前终端的 `LD_LIBRARY_PATH`。例如，库位于 `./spacemit_ort/lib` 时执行以下命令。
+如需单独使用 Python wheel，请选择上表支持的 Python 版本，确保已安装 `venv` 且包源可提供所需依赖。以下命令在独立虚拟环境中安装并列出可用的执行提供程序。
 
 ```bash
-export LD_LIBRARY_PATH="$PWD/spacemit_ort/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-```
-
-如需 Python 接口，可在独立虚拟环境中查询并安装与模型依赖匹配的 wheel。以下命令未固定版本，安装后请核对版本号。
-
-```bash
-python3 -m pip install --index-url https://git.spacemit.com/api/v4/projects/33/packages/pypi/simple onnxruntime
-python3 -c "import onnxruntime as ort; print(ort.__version__, ort.get_available_providers())"
+python3 -m venv .venv-ort
+.venv-ort/bin/python -m pip install --index-url https://git.spacemit.com/api/v4/projects/33/packages/pypi/simple 'onnxruntime==1.32.0+spacemit.a0'
+.venv-ort/bin/python -c "import onnxruntime as ort; print(ort.__version__, ort.get_available_providers())"
 ```
