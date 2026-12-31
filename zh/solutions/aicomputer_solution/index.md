@@ -27,7 +27,7 @@ AI Computer 基于进迭时空 K 系列 RISC-V AI CPU。开发者可以按任务
 | --- | --- |
 | 场景解决方案 | 提供视觉分析、语音交互、本地知识库、AI NAS 和数字人应用。 |
 | [Bianbu Agentic](solutions/bianbu_agentic/index.md) 与 [AI SDK](../../application_tools/service_stack/ai-sdk.md) | 管理智能体任务、记忆和权限，为应用提供模型和工具调用接口。 |
-| [AI Infra](../../application_tools/ai-infra.md) | 管理模型，调度推理引擎。 |
+| [AI Infra](../../application_tools/overview.md) | 管理模型，调度推理引擎。 |
 | 芯片算力 | K 系列 RISC-V AI CPU 提供计算和多媒体处理能力。 |
 
 ## 解决方案与应用 Demo

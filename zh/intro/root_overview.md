@@ -24,7 +24,7 @@ sidebar_position: 1
 ## 文档结构
 
 - [第一章 解决方案](../solutions/index.md)
-- [第二章 AI Infra 软件栈](../application_tools/index.md)
+- [第二章 应用软件栈](../application_tools/index.md)
 - [第三章 计算软件栈](../compute_stack/index.md)
 - [第四章 计算架构](../architecture/index.md)
 
@@ -51,11 +51,11 @@ sidebar_position: 1
         - [AI Agent 应用](../solutions/aicomputer_solution/demos/ai_agent/index.md)
         - [其他应用 Demo](../solutions/aicomputer_solution/demos/other/index.md)
 
-## 第二章 AI Infra 软件栈
+## 第二章 应用软件栈
 
 本章介绍 AI 服务、应用开发组件和性能分析工具。开发者可以查阅 [AI SDK（能力组件）](../application_tools/service_stack/ai-sdk.md) 的编译和调用示例，或按推理框架查看模型性能数据。
 
-- [AI Infra 总览](../application_tools/ai-infra.md)
+- [软件栈总览](../application_tools/overview.md)
 - [框架说明（架构与分层）](../application_tools/architecture.md)
 - [AI Service Stack · 服务栈](../application_tools/service_stack/index.md)
 - [AI Infra Toolchain · 工具链](../application_tools/toolchain/index.md)
