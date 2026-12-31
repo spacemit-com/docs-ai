@@ -7,7 +7,7 @@ sidebar_position: 1
 
 **数字人（Avatar）** 在 SpacemiT K3 本地用语音驱动人物口型，生成带声音的 MP4 视频。可以选择函姐或进迭小哥作为讲解人物，用于产品讲解、展厅播报和课程制作。
 
-首次体验时，可用项目自带的测试语音[生成视频](#快速开始)。制作自己的视频时，可录制讲解语音，也可用 [AI SDK](../../../../application_tools/ai-sdk.md) 的 TTS 组件从文字合成。语音文件须为 16 kHz、单声道、PCM16 格式的 WAV，转换方法见[使用自己的语音](#使用自己的语音)。
+首次体验时，可用项目自带的测试语音[生成视频](#快速开始)。制作自己的视频时，可录制讲解语音，也可用 [AI SDK](../../../../application_tools/service_stack/ai-sdk.md) 的 TTS 组件从文字合成。语音文件须为 16 kHz、单声道、PCM16 格式的 WAV，转换方法见[使用自己的语音](#使用自己的语音)。
 
 ## 产品特点
 
@@ -118,7 +118,7 @@ cmake --build build -j4
 
 ### 在 AI SDK 中编译（可选）
 
-本组件也是 [AI SDK](../../../../application_tools/ai-sdk.md) 的 `avatar` 子模块。已经获取 AI SDK 代码时，可以在 SDK 根目录下执行：
+本组件也是 [AI SDK](../../../../application_tools/service_stack/ai-sdk.md) 的 `avatar` 子模块。已经获取 AI SDK 代码时，可以在 SDK 根目录下执行：
 
 ```bash
 source build/envsetup.sh

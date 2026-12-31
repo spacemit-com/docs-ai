@@ -126,7 +126,7 @@ python3 -c 'import onnxruntime as ort; import spacemit_ort; print(ort.get_availa
 
 ### AI 功能
 
-开发者可参考 SpacemiT 的 [AI SDK 文档](https://www.spacemit.com/community/document/info?lang=zh&nodepath=ai/application_tools/ai-sdk.md)，实现以下 AI 功能。
+开发者可参考 SpacemiT 的 [AI SDK 文档](../../../../application_tools/service_stack/ai-sdk.md)，实现以下 AI 功能。
 
 #### 智能媒体库
 
