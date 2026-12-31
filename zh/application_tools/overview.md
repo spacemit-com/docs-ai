@@ -1,4 +1,6 @@
 ---
+title: 软件栈总览
+sidebar_label: 软件栈总览
 sidebar_position: 1
 ---
 

@@ -28,7 +28,7 @@ sidebar_position: 2
 
 ## 快速上手
 
-1. 在 Bianbu 上[安装组件并检查服务](overview.md)，确认健康检查成功。
+1. 按照[软件栈总览](overview.md)中的步骤在 Bianbu 上安装组件，确认健康检查成功。
 2. 在 [AI SDK 模型库](service_stack/model-zoo.md) 核对芯片、依赖和模型格式，按模型卡准备文件。在控制台确认模型可用并记下模型 ID。
 3. 按 [AI Gateway 示例](service_stack/ai-gateway.md) 发送对话请求。使用 C++ 或 Python 在进程内集成时，可直接参阅 [AI SDK](service_stack/ai-sdk.md)。
 
