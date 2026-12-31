@@ -19,8 +19,8 @@ Skills 将模型下载、部署和评测组织为智能体可以执行的任务�
 
 ## 示例：比较同一模型的两种线程配置
 
-以 K3 上的 `yolov8n.q` 为例，先核对模型文件、静态 INT8 量化和 `1×3×640×640` 输入规格。保持模型和输入不变，分别以 4 线程和 8 线程运行，记录加载耗时、推理耗时和吞吐量。
+以 K3 上的 `yolov8n.q` 为例，先核对模型文件、静态 INT8 量化和 `1×3×640×640` 输入规格。在同一块板上固定系统版本、频率、模型和输入，分别以 4 线程和 8 线程运行，记录加载耗时、推理耗时和吞吐量。
 
-如果实测结果与 [ONNX Runtime 性能表](../inference_frameworks/onnxruntime.md) 差异较大，先检查运行环境，再比较两次执行的时间线。没有安装对应工具时，也可以按上述步骤手动复测。
+[ONNX Runtime 性能表](../inference_frameworks/onnxruntime.md)中的 4 线程和 8 线程数据来自不同板型。对照时请先核对板型和测试配置，再比较同板两次执行的时间线。没有安装对应工具时，也可以按上述步骤手动复测。
 
 智能体运行环境见 [Bianbu Agentic](../../solutions/aicomputer_solution/solutions/bianbu_agentic/index.md)，模型优化与量化见 [XSlim](../../compute_stack/ai_compute_stack/xslim.md)。

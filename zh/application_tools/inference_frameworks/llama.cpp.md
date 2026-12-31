@@ -8,18 +8,18 @@ SpacemiT llama.cpp 支持在 RISC-V 设备上运行 GGUF 模型。多模态应�
 
 ## 版本说明与代码下载
 
-| 版本 | 主要变化 |
+| 版本 | 发布说明 |
 | --- | --- |
-| 0.2.6（SpineRuntime OS） | 上游合入 MXFP4 量化矩阵乘（#31776）、Q4_1 量化矩阵乘（#31929）和 Gated DeltaNet 算子（#31897）的优化。 |
-| 0.2.5 | 修复 Qwen3.5 Softplus 计算误差和 OpenHarmony 库加载问题。支持 Q4_K_M、Q4_0、Q4_1、Q2_K、Q3_K 量化加速，以及 MTMD / SMT 与 ONNX Runtime 协同推理。 |
+| [0.2.6](https://github.com/spacemit-com/llama.cpp/releases/tag/v0.2.6) | 发布 `ggml-spacemit` 后端的基准结果，构建号为 `12644`。其中 K3 测试使用 Pico-ITX 和 Bianbu 4.0.1。 |
+| [0.2.5](https://github.com/spacemit-com/llama.cpp/releases/tag/v0.2.5) | 修复 OpenHarmony 上因缺少 `_ZTIDF16_` 符号导致的库加载失败。 |
 
 [版本说明与发布包](https://github.com/spacemit-com/llama.cpp/releases) · [源代码](https://github.com/spacemit-com/llama.cpp)
 
 ## 核心模型性能数据
 
-以下数据来自 [AI Infra 2026-12-15 发布包](https://archive.spacemit.com/spacemit-ai/ai-infra/ai-infra-20261215.tar.gz) 中的详细测试报告，涵盖 LLAMA 的 64 个模型。测试平台为 K3，系统为 Bianbu 4.0.9。
+下表及后文的完整数据来自 [AI Infra 2026-12-15 发布包](https://archive.spacemit.com/spacemit-ai/ai-infra/ai-infra-20261215.tar.gz) 的 LLAMA 看板（提交 `a9963c43`），共 64 条 K3 测试记录。发布包中的 `llama.cpp-tools-spacemit` 版本为 `0.2.6+20261215`。该批次与上方 GitHub 发布说明中的基准使用不同构建。
 
-下表中的语言模型均使用 8 线程。`pp1k` 和 `pp10k` 对应不同提示长度下的预填充吞吐，`tg512@1k` 和 `tg512@10k` 对应生成 512 个 token 的吞吐。
+下表选取 4 个语言模型，均以 8 线程运行 `llama-server`。`pp1k` 和 `pp10k` 分别表示输入 1,024 和 10,240 个 token 时的预填充吞吐量。`tg512@1k` 和 `tg512@10k` 表示在相应提示长度下生成 512 个 token 的吞吐量。
 
 | 模型 | 线程 | pp1k (t/s) | tg512@1k (t/s) | pp10k (t/s) | tg512@10k (t/s) |
 | --- | --- | --- | --- | --- | --- |
@@ -45,15 +45,15 @@ SpacemiT llama.cpp 支持在 RISC-V 设备上运行 GGUF 模型。多模态应�
 
 pp 表示预填充吞吐，tg 表示生成吞吐，单位为 token/s。TTFT 为服务端首个 token 的等待时间。实时率 RTF 为处理耗时除以音频时长，识别按输入时长计算，合成按输出时长计算。评测条件和复测方法见 [AI Benchmark](../toolchain/ai-benchmark.md)，引擎级基准见 [ModelZoo](../../compute_stack/ai_compute_stack/modelzoo.md)。
 
-表格按模型类型分组，组内按模型名称排序。破折号表示报告未提供有效数值。各项指标的单位见表头。
+表格按模型类型分组，组内按模型名称排序。破折号表示报告未提供有效数值。例如，`glm-edge-1.5b-chat-q4_0` 只有 1k 提示下的结果，比较 10k 提示下的吞吐量时应跳过该项。
 
-`耗时 (s)` 是一次任务从开始处理输入到完整输出生成的墙钟时间，包含该任务实际执行的预处理、编码和推理或生成时间。各类任务的输入输出口径如下。
+`耗时 (s)` 的计时范围随任务和工具而变化。LLM、VLM、ASR、VL Embed 和 VL Rerank 使用 `llama-server`，TTS 使用 `llama-tts`，Embed、Rerank 和 Intent 使用 `llama-bench`。这些结果不包含应用经 AI Gateway 调用时的全部开销。
 
 - LLM：输入规模见 `pp1k` / `pp10k`，生成规模见 `tg512@1k` / `tg512@10k`。
 - VLM：输入为图片和文本提示，输出为生成文本。`分辨率`、`vision_tokens`、`text_tokens` 和 `output_tokens` 分别说明图片尺寸、图片 token、提示文本 token 和生成 token 数。
 - ASR：输入为音频，输出为识别文本。`耗时 (s)` 从提交音频开始计，到识别文本完整返回为止。`音频长度 (s)` 是输入音频时长，token 列记录本次任务的音频、文本和输出 token 数。
 - TTS：输入为固定文本“今天天气不错，我们一起去公园散步吧。”和参考音色 WAV，输出为合成语音 WAV。`耗时 (s)` 是从开始合成到 WAV 完成的时间；`audio_s` 是生成语音的时长，`frames` 是生成帧数，`rtf` 为耗时除以生成语音时长。
-- Embed、Rerank、Intent 及 VL Embed / VL Rerank：输入规模由 `pp512`、`vision_tokens` 和 `text_tokens` 等字段说明。
+- Embed、Rerank 和 Intent 的 `pp512` 表示 512 个输入 token 的编码吞吐量。VL Embed 和 VL Rerank 的输入规模见 `vision_tokens` 和 `text_tokens`。
 
 ### LLM（32 个模型）
 
@@ -828,12 +828,16 @@ pp 表示预填充吞吐，tg 表示生成吞吐，单位为 token/s。TTFT 为�
 
 ## 获取与安装
 
-以 0.2.5 的 RISC-V 64 位预编译包为例，下载后解压并定位 `llama-server`。
+Bianbu 用户可按[软件栈总览](../overview.md)安装系统工具包。复测性能数据时，请核对 [AI Benchmark](../toolchain/ai-benchmark.md) 中的发布批次。以下独立安装示例使用 0.2.5 的 RISC-V 64 位预编译包，在解压目录的上一级运行版本检查。
 
 ```bash
 wget https://github.com/spacemit-com/llama.cpp/releases/download/v0.2.5/spacemit-llama.cpp.riscv64.0.2.5.tar.gz
 tar -xf spacemit-llama.cpp.riscv64.0.2.5.tar.gz
-find . -name llama-server
+(
+  llama_dir="$PWD/spacemit-llama.cpp.riscv64.0.2.5"
+  export LD_LIBRARY_PATH="$llama_dir/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  "$llama_dir/bin/llama-server" --version
+)
 ```
 
-按[模型卡](../service_stack/model-zoo.md)准备 GGUF 文件及配套编码器，使用与所下载版本一致的启动参数。独立启动与 API 调用示例见 [llama.cpp 使用指南](../../compute_stack/ai_compute_stack/llama.cpp.md)。
+上述库路径只在括号内生效。启动独立服务时，在同一命令块中将 `--version` 换成模型参数。按[模型库说明](../service_stack/model-zoo.md)准备 GGUF 文件，多模态任务还需按模型要求准备配套编码器，使用与所下载版本一致的启动参数。独立启动与 API 调用示例见 [llama.cpp 使用指南](../../compute_stack/ai_compute_stack/llama.cpp.md)。
