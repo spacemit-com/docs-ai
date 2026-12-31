@@ -4,15 +4,46 @@ sidebar_position: 2
 
 # llama.cpp
 
+SpacemiT llama.cpp 支持在 RISC-V 设备上运行 GGUF 模型。多模态应用可以配合 ONNX 视觉编码器处理图像。编译参数、硬件加速与多模态实现见[计算软件栈](../../compute_stack/ai_compute_stack/llama.cpp.md)。
+
 ## 版本说明与代码下载
 
-- [版本说明与发布包](https://github.com/spacemit-com/llama.cpp/releases)
-- [源代码](https://github.com/spacemit-com/llama.cpp)
-- [计算软件栈中的 llama.cpp 文档](../../compute_stack/ai_compute_stack/llama.cpp.md)
+| 版本 | 主要变化 |
+| --- | --- |
+| 0.2.6（SpineRuntime OS） | 上游合入 MXFP4 量化矩阵乘（#31776）、Q4_1 量化矩阵乘（#31929）和 Gated DeltaNet 算子（#31897）的优化。 |
+| 0.2.5 | 修复 Qwen3.5 Softplus 计算误差和 OpenHarmony 库加载问题。支持 Q4_K_M、Q4_0、Q4_1、Q2_K、Q3_K 量化加速，以及 MTMD / SMT 与 ONNX Runtime 协同推理。 |
+
+[版本说明与发布包](https://github.com/spacemit-com/llama.cpp/releases) · [源代码](https://github.com/spacemit-com/llama.cpp)
 
 ## 核心模型性能数据
 
 以下数据来自 [AI Infra 2026-12-15 发布包](https://archive.spacemit.com/spacemit-ai/ai-infra/ai-infra-20261215.tar.gz) 中的详细测试报告，涵盖 LLAMA 的 64 个模型。测试平台为 K3，系统为 Bianbu 4.0.9。
+
+下表中的语言模型均使用 8 线程。`pp1k` 和 `pp10k` 对应不同提示长度下的预填充吞吐，`tg512@1k` 和 `tg512@10k` 对应生成 512 个 token 的吞吐。
+
+| 模型 | 线程 | pp1k (t/s) | tg512@1k (t/s) | pp10k (t/s) | tg512@10k (t/s) |
+| --- | --- | --- | --- | --- | --- |
+| qwen2.5-0.5b-instruct-q4_0 | 8 | 1133.7 | 46.64 | 222.91 | 17.61 |
+| Qwen3-0.6B-Q4_0 | 8 | 1212.46 | 34.64 | 254.97 | 13.01 |
+| deepseek-r1-distill-qwen-1.5b-q4_0 | 8 | 334.76 | 20.46 | 122.29 | 10.18 |
+| qwen2.5-7b-instruct-q4_0 | 8 | 127.21 | 5.49 | 55.97 | 4.01 |
+
+## 项目 Model Zoo 支持的模型性能数据
+
+下表按实际测试的模型变体列出结果。图文生成使用 768×768 图片和 19 个文本 token，语音识别的输入时长均为 2.32 秒。部署前请在 [AI SDK 模型库](../service_stack/model-zoo.md) 核对模型变体和依赖。
+
+| 报告中的模型 | 任务 | 线程 | 输入或输出 | 耗时 (s) | 关键指标 |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3.5-0.8B-Q4_1 | 图文生成 | 8 | 768×768，输出 64 个 token | 4.01 | TTFT 1.92 s，生成 30.12 t/s |
+| Qwen3.5-2B-Q4_1 | 图文生成 | 8 | 768×768，输出 64 个 token | 8.059 | TTFT 3.89 s，生成 15.1 t/s |
+| Qwen3.5-4B-Q4_1 | 图文生成 | 8 | 768×768，输出 64 个 token | 14.271 | TTFT 5.81 s，生成 7.45 t/s |
+| Qwen3-ASR-0.6B-Q4_0-IMAT | 语音识别 | 8 | 输入 2.32 s | 0.388 | RTF 0.167 |
+| Qwen3-ASR-0.6B-Q8_0 | 语音识别 | 8 | 输入 2.32 s | 0.508 | RTF 0.218 |
+| Qwen3-TTS-12Hz-0.6B-Base | 语音合成 | 4 | 输出 3.2 s | 2.64 | RTF 0.825 |
+
+## 完整性能数据
+
+pp 表示预填充吞吐，tg 表示生成吞吐，单位为 token/s。TTFT 为服务端首个 token 的等待时间。实时率 RTF 为处理耗时除以音频时长，识别按输入时长计算，合成按输出时长计算。评测条件和复测方法见 [AI Benchmark](../toolchain/ai-benchmark.md)，引擎级基准见 [ModelZoo](../../compute_stack/ai_compute_stack/modelzoo.md)。
 
 表格按模型类型分组，组内按模型名称排序。破折号表示报告未提供有效数值。各项指标的单位见表头。
 
@@ -795,6 +826,14 @@ sidebar_position: 2
   </tbody>
 </table>
 
-## 项目 Model Zoo 支持的模型性能数据
+## 获取与安装
 
-即将更新，敬请期待
+以 0.2.5 的 RISC-V 64 位预编译包为例，下载后解压并定位 `llama-server`。
+
+```bash
+wget https://github.com/spacemit-com/llama.cpp/releases/download/v0.2.5/spacemit-llama.cpp.riscv64.0.2.5.tar.gz
+tar -xf spacemit-llama.cpp.riscv64.0.2.5.tar.gz
+find . -name llama-server
+```
+
+按[模型卡](../service_stack/model-zoo.md)准备 GGUF 文件及配套编码器，使用与所下载版本一致的启动参数。独立启动与 API 调用示例见 [llama.cpp 使用指南](../../compute_stack/ai_compute_stack/llama.cpp.md)。

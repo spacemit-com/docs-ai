@@ -4,15 +4,47 @@ sidebar_position: 1
 
 # ONNX Runtime
 
+SpacemiT ONNX Runtime 通过 SpacemiT 执行提供程序（EP）加速 ONNX 模型推理。本页列出版本要点、K3 实测数据和预编译包的获取方式。EP 配置、算子支持和编译方法见[计算软件栈](../../compute_stack/ai_compute_stack/onnxruntime.md)。
+
 ## 版本说明与代码下载
 
-- [版本说明与发布包](https://github.com/spacemit-com/onnxruntime/releases)
-- [源代码](https://github.com/spacemit-com/onnxruntime)
-- [计算软件栈中的 ONNX Runtime 文档](../../compute_stack/ai_compute_stack/onnxruntime.md)
+| 版本 | 主要变化 |
+| --- | --- |
+| 2.0.9（含 SpacemiT EP） | 优化注意力头并行、KV 路由、BatchGemm 残差融合和一维 NWC 池化调度。修复 3×3 卷积尾块越界，以及 opset 12 及以下的 Split 结果错误。该版本的 LightGlue FP16 八核测试为 32.37 FPS。 |
+| 1.32.0+spacemit.a0 | 对齐上游 ONNX Runtime 1.32.0 的 API 和 ABI，提供 RISC-V Linux 与 OpenHarmony 移植。 |
+
+[版本说明与发布包](https://github.com/spacemit-com/onnxruntime/releases) · [ONNX Runtime 源代码](https://github.com/spacemit-com/onnxruntime) · [SpacemiT EP 源代码](https://github.com/spacemit-com/spacemit-ep)
 
 ## 核心模型性能数据
 
 以下数据来自 [AI Infra 2026-12-15 发布包](https://archive.spacemit.com/spacemit-ai/ai-infra/ai-infra-20261215.tar.gz) 中的详细测试报告，涵盖 ONNX Runtime 的 121 个模型，4 线程和 8 线程各 121 条记录。测试平台为 K3，系统为 Bianbu 4.0.9。
+
+每个视觉模型均以相同输入规格分别测试 4 线程和 8 线程。可直接查看 [4 线程明细](#4-线程)和 [8 线程明细](#8-线程)。
+
+| 模型 | 数据类型 | 输入规格 | 4 线程推理 (ms) | 8 线程推理 (ms) | 8 线程吞吐 |
+| --- | --- | --- | --- | --- | --- |
+| arcface_mobilefacenet_cut.q | INT8 静态 | 1×3×112×112 | 2.8981 | 2.1887 | 456.89 FPS |
+| yolov8n.q | INT8 静态 | 1×3×640×640 | 14.0696 | 10.1112 | 98.90 FPS |
+| resnet50.q | INT8 静态 | 1×3×224×224 | 7.3513 | 5.4645 | 183.00 FPS |
+| genderage.q | INT8 静态 | 1×3×96×96 | 0.5315 | 0.5486 | 1822.82 FPS |
+
+## 项目 Model Zoo 支持的模型性能数据
+
+下表列出视觉、语音和文本分类中的代表模型。SenseVoice Optimized 与 SenseVoice 是两项独立记录，后者缺少有效计时。部署前请在 [AI SDK 模型库](../service_stack/model-zoo.md) 核对模型变体和依赖。
+
+| 模型 | 数据类型 | 输入规格 | 4 线程推理 (ms) | 8 线程推理 (ms) | 8 线程吞吐 |
+| --- | --- | --- | --- | --- | --- |
+| mobilenet_v3_small.fp16 | FP16 | 1×3×224×224 | 3.0801 | 2.7686 | 361.19 FPS |
+| SenseVoice Optimized | INT8 静态 | 1×100×560（4 个） | 167.9832 | 172.9706 | 5.78 次/秒 |
+| ctc-epoch-20-avg-1-chunk-16-left-128.q | INT8 静态 | 1×45×80（99 个） | 98.1087 | 97.6418 | 10.24 次/秒 |
+| kokoro-v1.1-zh.q | INT8 静态 | 1×40（3 个） | 4835.5494 | 4164.4512 | 0.24 次/秒 |
+| matcha-icefall-zh-baker · model-steps-3.q | INT8 静态 | 1×48（4 个） | 579.1148 | 559.556 | 1.79 次/秒 |
+| vocos-16khz-univ.q | INT8 静态 | 1×80×200 | 11.8961 | 10.1505 | 98.52 次/秒 |
+| Laya 多语言 | INT8 静态 | 2×96（5 个） | 297.7464 | 259.19 | 7.72 题/秒 |
+
+## 完整性能数据
+
+加载与推理分别计时。吞吐量按任务以帧、调用次数、图片对数或题数每秒表示。请在相同模型、数据类型和输入规格下比较线程数。评测条件和复测方法见 [AI Benchmark](../toolchain/ai-benchmark.md)，引擎级基准见 [ModelZoo](../../compute_stack/ai_compute_stack/modelzoo.md)。
 
 表格按模型类型分组，组内按模型名称排序。破折号表示报告未提供有效数值。各项指标的单位见表头。
 
@@ -2105,6 +2137,25 @@ sidebar_position: 1
   </tbody>
 </table>
 
-## 项目 Model Zoo 支持的模型性能数据
+## 获取与安装
 
-即将更新，敬请期待
+在 RISC-V 64 位 glibc 环境中，以 2.0.9 预编译包为例，下载后解压并查找动态库。
+
+```bash
+wget https://github.com/spacemit-com/onnxruntime/releases/download/2.0.9/spacemit-ort.riscv64.2.0.9.tar.gz
+tar -xf spacemit-ort.riscv64.2.0.9.tar.gz
+find . -name 'libonnxruntime.so*'
+```
+
+将实际库目录加入当前终端的 `LD_LIBRARY_PATH`。例如，库位于 `./spacemit_ort/lib` 时执行以下命令。
+
+```bash
+export LD_LIBRARY_PATH="$PWD/spacemit_ort/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+```
+
+如需 Python 接口，可在独立虚拟环境中查询并安装与模型依赖匹配的 wheel。以下命令未固定版本，安装后请核对版本号。
+
+```bash
+python3 -m pip install --index-url https://git.spacemit.com/api/v4/projects/33/packages/pypi/simple onnxruntime
+python3 -c "import onnxruntime as ort; print(ort.__version__, ort.get_available_providers())"
+```

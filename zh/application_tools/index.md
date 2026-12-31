@@ -14,11 +14,11 @@ sidebar_position: 3
  * @Description:
 -->
 
-# AI Infra 软件栈
+# 应用软件栈
 
 SpacemiT AI Infra 面向进迭时空 K 系列芯片，提供 AI 服务、应用开发组件和性能分析工具。
 
-- [AI Infra 总览](ai-infra.md)
+- [软件栈总览](overview.md)
 - [框架说明（架构与分层）](architecture.md)
 - [AI Service Stack · 服务栈](service_stack/index.md)
     - [AI Gateway](service_stack/ai-gateway.md)
