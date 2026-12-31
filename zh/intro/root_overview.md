@@ -24,7 +24,7 @@ sidebar_position: 1
 ## 文档结构
 
 - [第一章 解决方案](../solutions/index.md)
-- [第二章 应用软件栈](../application_tools/index.md)
+- [第二章 AI Infra 软件栈](../application_tools/index.md)
 - [第三章 计算软件栈](../compute_stack/index.md)
 - [第四章 计算架构](../architecture/index.md)
 
@@ -51,12 +51,15 @@ sidebar_position: 1
         - [AI Agent 应用](../solutions/aicomputer_solution/demos/ai_agent/index.md)
         - [其他应用 Demo](../solutions/aicomputer_solution/demos/other/index.md)
 
-## 第二章 应用软件栈
+## 第二章 AI Infra 软件栈
 
-本章旨在系统介绍AI应用软件栈，通过展示其集成流程，帮助开发者快速掌握应用部署落地的完整路径，显著降低开发门槛，提升创新效率，最终赋能多样化的端侧AI应用创新。
+本章介绍 AI 服务、应用开发组件和性能分析工具。开发者可以查阅 [AI SDK（能力组件）](../application_tools/service_stack/ai-sdk.md) 的编译和调用示例，或按推理框架查看模型性能数据。
 
-- [SpacemiT AI SDK](../application_tools/ai-sdk.md)
-
+- [AI Infra 总览](../application_tools/ai-infra.md)
+- [框架说明（架构与分层）](../application_tools/architecture.md)
+- [AI Service Stack · 服务栈](../application_tools/service_stack/index.md)
+- [AI Infra Toolchain · 工具链](../application_tools/toolchain/index.md)
+- [推理框架 · 版本与性能](../application_tools/inference_frameworks/index.md)
 
 ## 第三章 计算软件栈
 
