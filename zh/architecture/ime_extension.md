@@ -4,9 +4,9 @@ sidebar_position: 3
 
 **`Zvvm_spacemit` Profile**
 
-版本：0.6
+版本：0.7
 状态：对外发布版  
-更新日期：2026 年 4 月 13 日
+更新日期：2026 年 12 月 9 日
 
 ## 目录
 
@@ -1031,7 +1031,7 @@ int main()
 
 ### 5.4.1 功能概述
 
-高精度恢复指令先进行整数点积，再乘以浮点 scale 参数，最后累加到浮点目标：
+每个输出元素将缩放后的整数点积与原浮点目标值相加，具体舍入步骤见 §5.4.6。
 
 $$
 C \leftarrow (A \times B) \times S + C
@@ -1056,6 +1056,8 @@ $$
 
 ### 5.4.3 程序可见语义
 
+两种输入位宽均使用 §5.4.6 定义的 `scaled_accumulate`。
+
 #### Int8 路径
 
 ```c
@@ -1075,13 +1077,11 @@ for (p = 0; p < (VLEN / 16); p++) {
         tmp = tmp + vs1[i + q] * vs2[j + q];
     }
 
-    vd[p] += (fp16_or_bf16)tmp * scale;
+    vd[p] = scaled_accumulate(tmp, scale, vd[p]);
 }
 ```
 
 #### Int4 路径
-
-以下语义依据现有实现资料整理；若后续实现文档给出更细粒度定义，则应以实现定义为准。
 
 ```c
 if (LMUL != 1) {
@@ -1100,7 +1100,7 @@ for (p = 0; p < (VLEN / 16); p++) {
         tmp = tmp + vs1[i + q] * vs2[j + q];
     }
 
-    vd[p] += (fp16_or_bf16)tmp * scale;
+    vd[p] = scaled_accumulate(tmp, scale, vd[p]);
 }
 ```
 
@@ -1122,11 +1122,15 @@ for (p = 0; p < (VLEN / 16); p++) {
 
 ### 5.4.6 算术说明
 
-- 目标累加数据类型为 FP16 / BF16，而非 Int32；
-- 累加在目标位宽内进行，软件应按 16 位结果解释最终值；
-- `V0` / `V1` 作为分块量化路径的 scale 参数寄存器；
-- 是“整数输入 + 浮点恢复”的混合路径，而不是普通整数累加路径。
+`scaled_accumulate` 将整数点积与选定的缩放因子相乘，再加上原目标元素。`MCPM.BF16` 决定缩放因子和目标元素的格式。
 
+- **FP16 模式**（`MCPM.BF16 = 0`）。Int4 或 Int8 的整数点积可精确转换为 FP32。将缩放因子和原目标元素扩展为 FP32，执行一次 FP32 融合乘加，再将结果窄化为 FP16。
+- **BF16 模式**（`MCPM.BF16 = 1`）。先将整数点积转换为 BF16，再按 BF16 精度执行乘法和加法。
+
+**K3 A100 的 FP16 实现**
+
+- 若 FP16 缩放因子或原目标元素为非正规数，则将该操作数按同符号零处理。窄化后的 FP16 结果保留非正规数。
+- FP32 融合乘加与 FP16 窄化均采用就近舍入、遇中点取偶数（RNE），与 `frm` 选择的标准舍入模式无关。两步产生的异常标志均累积到 `fflags`。
 
 ### 5.4.7 应用举例
 
@@ -1243,7 +1247,7 @@ int main()
 
 ### 6.1.1 功能概述
 
-`smt.vfwmadot` 执行 FP16 / BF16 输入、FP32 累加的浮点矩阵乘法：
+`smt.vfwmadot` 对 FP16 或 BF16 矩阵执行乘法，并更新 FP32 目标矩阵。
 
 $$
 C \leftarrow C + A \times B^T
@@ -1251,10 +1255,10 @@ $$
 图 8 给出了该路径的计算流程。
 
 ![图8：`smt.vfwmadot` 浮点矩阵乘法示意图。](images/ime_extension_png/fig7fwmadot.png)
-*图 8. 在 VLEN=1024、λ=8、W=2、LMUL=1 条件下，`smt.vfwmadot v16, v2, v8` 的计算流程示意。*
+*图 8. 在 VLEN=1024、λ=4、W=2、LMUL=1 条件下，`smt.vfwmadot v16, v2, v8` 的计算流程示意。*
 ### 6.1.2 指令成员
 
-|指令|汇编格式|数据类型路径|tile|控制|
+|指令|汇编格式|数据类型路径|K3 A100 tile（`M × K × N`）|控制|
 |---|---|---|---|---|
 |`smt.vfwmadot`|`smt.vfwmadot vd, vs1, vs2`|`FP16 × FP16 → FP32`<br>`BF16 × BF16 → FP32`|`8 × 8 × 8`|`MCPM.BF16`|
 
@@ -1269,18 +1273,22 @@ $$
 
 ### 6.1.4 程序可见语义
 
+`M × K × N` 为实现的 tile 形状，`K` 为点积长度（见 §1.5 和 §2.5）。
+
 ```c
 if (LMUL != 1) {
     illegal_instruction();
 }
 
-M = N = 8; K = 8;
-
-for (p = 0; p < (2 * VLEN / 32); p++) {
-    i = (p / M) * K;
+for (p = 0; p < M * N; p++) {
+    i = (p / N) * K;
     j = (p % N) * K;
-    for (q = 0; q < K; q++) {
-        vd[p] = vd[p] + (fp32)vs1[i + q] * (fp32)vs2[j + q];
+    if (MCPM.BF16 == 0) {
+        vd[p] = fp16_dot(vd[p], &vs1[i], &vs2[j], K);
+    } else {
+        for (q = 0; q < K; q++) {
+            vd[p] = vd[p] + (fp32)vs1[i + q] * (fp32)vs2[j + q];
+        }
     }
 }
 ```
@@ -1294,8 +1302,16 @@ for (p = 0; p < (2 * VLEN / 32); p++) {
 
 ### 6.1.6 算术说明
 
-- 目标累加数据类型为 FP32；
-- 累加在目标位宽内进行，软件应按 32 位结果解释最终值；
+- 目标元素为 FP32。
+- 在 FP16 模式下，将各对输入元素的乘积与原 FP32 目标值一起归约，结果舍入一次并写回 FP32。
+
+**K3 A100 的 FP16 归约**
+
+1. 将非正规的 FP16 输入和非正规的原 FP32 目标值转换为同符号零。对有限输入，精确计算八个乘积，并将原目标值作为第九项。
+2. 若存在非零项，取所有非零项中最大的最高有效位指数 `E`。将各项分别向零截断到 `2^(E−46)` 的整数倍，即按共同指数保留 47 位有效数。对齐时丢弃低位不置位 `NX`。
+3. 对齐后精确求和，按 RNE 舍入到 FP32，与 `frm` 选择的标准舍入模式无关。若最终舍入不精确，则置位 `NX`。若对齐后的非零项完全相消，结果为 +0。若九项全为零，仅当九项均为 −0 时返回 −0。
+
+输入含信号 NaN、零与无穷相乘，或归约项同时含正无穷和负无穷时，结果为规范 FP32 NaN，并置位 `NV`。输入含静默 NaN 且没有无效运算时，结果也为规范 NaN，`NV` 保持原值。指令保留 `fflags` 中已置位的标志。
 
 ### 6.1.7 应用举例
 
@@ -1336,18 +1352,19 @@ for (p = 0; p < (2 * VLEN / 32); p++) {
 #include <stdint.h>
 
 void gemm(const _Float16 *feature, const _Float16 *weight, float *output) {
-    __asm__ volatile(
-        "vsetvli    t0, zero, e16, m1        \n\t"
-        "vmv.v.i    v16, 0                   \n\t"
-        "vle16.v    v2, (%[A])               \n\t"
-        "vle16.v    v8, (%[B])               \n\t"
-        "smt.vfwmadot   v16, v2, v8              \n\t"
-        "vsetvli    t0, zero, e32, m2        \n\t"
-        "vse32.v    v16, (%[C])              \n\t"
-
-        :
-        : [A] "r"(feature), [ B ] "r"(weight), [ C ] "r"(output)
-        : "cc", "memory", "t0");
+  /* 将 FP32 目标寄存器组 v16:v17 清零。 */
+  __asm__ volatile(
+    "vsetvli               t0, zero, e32, m2, ta, ma \n\t"
+    "vmv.v.i               v16, 0                    \n\t"
+    "vsetvli               t0, zero, e16, m1, ta, ma \n\t"
+    "vle16.v               v2, (%[A])                \n\t"
+    "vle16.v               v8, (%[B])                \n\t"
+    "smt.vfwmadot          v16, v2, v8               \n\t"
+    "vsetvli               t0, zero, e32, m2, ta, ma \n\t"
+    "vse32.v               v16, (%[C])               \n\t"
+    :
+    : [A] "r" (feature), [B] "r" (weight), [C] "r" (output)
+    : "t0", "v2", "v8", "v16", "v17", "memory");
 }
 
 int main()
@@ -1402,11 +1419,11 @@ int main()
 `smt.vfwmadot1`、`smt.vfwmadot2`、`smt.vfwmadot3` 与 `smt.vfwmadot` 的计算类型相同，但在 `A` 的读取侧附加滑窗位移。
 
 ![图9：浮点滑窗矩阵乘法（`smt.vfwmadot1`）示意图。](images/ime_extension_png/fig8fwmadotslide.png)
-*图 9. 在 VLEN=1024、λ=8、W=2、LMUL=1 条件下，`smt.vfwmadot1 v16, v2, v8` 的滑窗计算示意。*
+*图 9. 在 VLEN=1024、λ=4、W=2、LMUL=1 条件下，`smt.vfwmadot1 v16, v2, v8` 的滑窗计算示意。*
 
 ### 6.2.2 指令成员
 
-|指令|汇编格式|slide|数据类型路径|tile|控制|
+|指令|汇编格式|slide|数据类型路径|K3 A100 tile（`M × K × N`）|控制|
 |---|---|---|---|---|---|
 |`smt.vfwmadot1`|`smt.vfwmadot1 vd, vs1, vs2`|1|`FP16 × FP16 → FP32`<br>`BF16 × BF16 → FP32`|`8 × 8 × 8`|`MCPM.BF16`|
 |`smt.vfwmadot2`|`smt.vfwmadot2 vd, vs1, vs2`|2|`FP16 × FP16 → FP32`<br>`BF16 × BF16 → FP32`|`8 × 8 × 8`|`MCPM.BF16`|
@@ -1414,19 +1431,24 @@ int main()
 
 ### 6.2.3 程序可见语义
 
+tile 维度 `M`、`K`、`N` 与 §6.1.4 相同。
+
 ```c
 if (LMUL != 1) {
     illegal_instruction();
 }
 
-M = N = 8; K = 8;
 slide *= K;
 
-for (p = 0; p < (2 * VLEN * LMUL / 32); p++) {
-    i = (p / M) * K;
+for (p = 0; p < M * N; p++) {
+    i = (p / N) * K;
     j = (p % N) * K;
-    for (q = 0; q < K; q++) {
-        vd[p] = vd[p] + (fp32)vs1[i + q + slide] * (fp32)vs2[j + q];
+    if (MCPM.BF16 == 0) {
+        vd[p] = fp16_dot(vd[p], &vs1[i + slide], &vs2[j], K);
+    } else {
+        for (q = 0; q < K; q++) {
+            vd[p] = vd[p] + (fp32)vs1[i + q + slide] * (fp32)vs2[j + q];
+        }
     }
 }
 ```
@@ -1440,8 +1462,8 @@ for (p = 0; p < (2 * VLEN * LMUL / 32); p++) {
 
 ### 6.2.5 算术说明
 
-- 目标累加数据类型为 FP32；
-- 根据指令名中的数字 `N`，确定参与运算的 `A` 矩阵滑动 `N` 行。
+- `smt.vfwmadotN` 的后缀 `N` 指定矩阵 `A` 的读取窗口向后移动的行数。
+- 所选窗口与 `smt.vfwmadot` 使用相同的运算规则。目标元素为 FP32，FP16 归约与舍入规则见 §6.1.6。
 
 ### 6.2.6 与 `smt.vfwmadot` 的区别
 
@@ -1517,22 +1539,23 @@ for (p = 0; p < (2 * VLEN * LMUL / 32); p++) {
 #include <stdint.h>
 
 void conv1d(const _Float16 *feature, const _Float16 *weight, float *output) {
-    __asm__ volatile(
-        "vsetvli    t0, zero, e16, m1        \n\t"
-        "vle16.v     v0, (%[A])              \n\t"
-        "addi       %[A], %[A], 8*16         \n\t"
-        "vle16.v     v1, (%[A])              \n\t"
-        "addi       %[A], %[A], 8*16         \n\t"
-        "vle16.v     v8, (%[B])              \n\t"
-        "smt.vfwmadot     v16, v0, v8            \n\t"
-        "smt.vfwmadot1    v16, v0, v8            \n\t"
-        "smt.vfwmadot2    v16, v0, v8            \n\t"
-        "vsetvli    t0, zero, e32, m2        \n\t"
-        "vse32.v    v16, (%[C])              \n\t"
-        
-        : [A] "+r"(feature), [ B ] "+r"(weight), [ C ] "+r"(output)
-        :
-        : "cc");
+  /* 将 FP32 目标寄存器组 v16:v17 清零。 */
+  __asm__ volatile(
+    "vsetvli               t0, zero, e32, m2, ta, ma \n\t"
+    "vmv.v.i               v16, 0                    \n\t"
+    "vsetvli               t0, zero, e16, m1, ta, ma \n\t"
+    "vle16.v               v0, (%[A])                \n\t"
+    "addi                  %[A], %[A], 8*16          \n\t"
+    "vle16.v               v1, (%[A])                \n\t"
+    "vle16.v               v8, (%[B])                \n\t"
+    "smt.vfwmadot          v16, v0, v8               \n\t"
+    "smt.vfwmadot1         v16, v0, v8               \n\t"
+    "smt.vfwmadot2         v16, v0, v8               \n\t"
+    "vsetvli               t0, zero, e32, m2, ta, ma \n\t"
+    "vse32.v               v16, (%[C])               \n\t"
+    : [A] "+&r" (feature)
+    : [B] "r" (weight), [C] "r" (output)
+    : "t0", "v0", "v1", "v8", "v16", "v17", "memory");
 }
 
 int main()
@@ -1631,10 +1654,12 @@ int main()
 
 |`imm2`|`pack_len`|说明|
 |---|---|---|
-|`00`|32 bit|按 32-bit 块缩位后交织 / 打包|
-|`01`|64 bit|按 64-bit 块缩位后交织 / 打包|
-|`10`|128 bit|按 128-bit 块缩位后交织 / 打包|
-|`11`|256 bit|按 256-bit 块缩位后交织 / 打包|
+|`00`|64 bit|按 64 位输入块窄化后交织|
+|`01`|128 bit|按 128 位输入块窄化后交织|
+|`10`|256 bit|按 256 位输入块窄化后交织|
+|`11`|512 bit|按 512 位输入块窄化后交织|
+
+每次从两个源寄存器各取一个 `pack_len` 位的输入块。`vs1` 的窄化结果占输出块的前一半，`vs2` 的窄化结果占后一半。
 
 对所有数据布局变换指令，若 `pack_len > VLEN × LMUL`，则该指令非法。
 
@@ -1670,17 +1695,13 @@ SCLIP_EEW(x) =
                              x
 ```
 
-若对应实现将源元素按无符号解释，则应采用无符号饱和截断规则；本文正文中的 `SCLIP()` 仅用于表达“先饱和、后缩位”的语义。
+`smt.vnspack.vv` 和 `smt.vnspack4.vv` 将源元素解释为有符号补码整数。窄化指令保留 `vxsat` 原值，即使一个或多个元素发生饱和也不改变该标志。
 
 ## 7.3 `smt.vpack.vv`
 
-`smt.vpack.vv` 将 `vs1` 与 `vs2` 按指定 `pack_len` 交织写入目标：
+`smt.vpack.vv` 按 `pack_len` 位分块交织 `vs1` 和 `vs2`。伪代码将目标寄存器对 `Vd`、`Vd+1` 依次视为一个元素数组 `vd`，每块含 `n = pack_len / SEW` 个元素。
 
 ```c
-if (pack_len > VLEN * LMUL) {
-    illegal_instruction();
-}
-
 switch (imm2) {
     case 0: pack_len = SEW;     break;
     case 1: pack_len = 128;     break;
@@ -1688,15 +1709,20 @@ switch (imm2) {
     case 3: pack_len = 512;     break;
 }
 
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
+if (pack_len > VLEN * LMUL) {
+    illegal_instruction();
+}
 
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[2 * p * pack_len / SEW + i] = vs1[q + i];
+n = pack_len / SEW;
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    q = p * n;
+
+    for (i = 0; i < n; i++) {
+        vd[2 * q + i] = vs1[q + i];
     }
 
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[2 * p * pack_len / SEW + pack_len / SEW + i] = vs2[q + i];
+    for (i = 0; i < n; i++) {
+        vd[2 * q + n + i] = vs2[q + i];
     }
 }
 ```
@@ -1719,19 +1745,15 @@ add     a0, a0, matrix_row_stride
 vsetvli  t0, x0, e64, m1, tu, mu
 smt.vpack.vv v8, v0, v1, 0             // abab
 smt.vpack.vv v10, v2, v3, 0            // cdcd
-smt.vpack.vv v4, v8, v10, 0            // abcd
-smt.vpack.vv v6, v9, v11, 0            // abcd
+smt.vpack.vv v4, v8, v10, 1            // abcd
+smt.vpack.vv v6, v9, v11, 1            // abcd
 ```
 
 ## 7.4 `smt.vupack.vv`
 
-`smt.vupack.vv` 对交织布局进行逆变换，将流拆分回扩展后的目标布局：
+`smt.vupack.vv` 将每个源中交替排列的块分别写入 `Vd`（`vd0`）和 `Vd+1`（`vd1`）。每个目标寄存器的前半部分来自 `vs1`，后半部分来自 `vs2`。
 
 ```c
-if (pack_len > VLEN * LMUL) {
-    illegal_instruction();
-}
-
 switch (imm2) {
     case 0: pack_len = SEW;     break;
     case 1: pack_len = 128;     break;
@@ -1739,160 +1761,134 @@ switch (imm2) {
     case 3: pack_len = 512;     break;
 }
 
-for (p = 0; p < (VLEN * LMUL / (pack_len * 2)); p++) {
-    q = 2 * p * pack_len;
+if (pack_len > VLEN * LMUL) {
+    illegal_instruction();
+}
 
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len + i] = vs1[q / SEW + i];
-        vd+1[p * pack_len + i] = vs1[q / SEW + pack_len / SEW + i];
-        vd[(VLEN/SEW)/2 + p * pack_len + i] = vs2[q / SEW + i];
-        vd+1[(VLEN/SEW)/2 + p * pack_len + i] = vs2[q / SEW + pack_len / SEW + i];
+n = pack_len / SEW;
+half = (VLEN * LMUL / SEW) / 2;
+for (p = 0; p < half / n; p++) {
+    dst = p * n;
+    src = 2 * dst;
+
+    for (i = 0; i < n; i++) {
+        vd0[dst + i]        = vs1[src + i];
+        vd1[dst + i]        = vs1[src + n + i];
+        vd0[half + dst + i] = vs2[src + i];
+        vd1[half + dst + i] = vs2[src + n + i];
     }
 }
 ```
 
 ## 7.5 `smt.vnpack.vv` 与 `smt.vnspack.vv`
 
-这两条指令均将输入元素缩位到原位宽的一半，然后按 `pack_len` 交织写入目标。
+这两条指令将每个 `2 × SEW` 位源元素窄化为 `SEW` 位目标元素，然后按 `pack_len` 交织写入目标。支持的 `SEW` 为 8、16 和 32。`SEW=64` 时，两条指令对任意 `imm2` 均触发非法指令异常。源下标均指向寄存器的原始内容。
 
 ### 7.5.1 `smt.vnpack.vv`
 
-`smt.vnpack.vv` 先截取输入低半位宽，再执行交织：
+`smt.vnpack.vv` 保留每个输入元素的低 `SEW` 位。
 
 ```c
-if (pack_len > VLEN * LMUL) {
+pack_len = 64 << imm2;
+if ((SEW != 8 && SEW != 16 && SEW != 32) || pack_len > VLEN * LMUL) {
     illegal_instruction();
 }
 
-switch (imm2) {
-    case 0: pack_len = 32;      break;
-    case 1: pack_len = 64;      break;
-    case 2: pack_len = 128;     break;
-    case 3: pack_len = 256;     break;
-}
-
-SEW = 2 * SEW;
-
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len / (SEW/2) + i] = CLIP(vs1[q + i]);
-    }
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len / (SEW/2) + pack_len / SEW + i] = CLIP(vs2[q + i]);
+n = pack_len / (2 * SEW);
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    src = p * n;
+    dst = 2 * src;
+    for (i = 0; i < n; i++) {
+        vd[dst + i]     = CLIP_SEW(vs1[src + i]);
+        vd[dst + n + i] = CLIP_SEW(vs2[src + i]);
     }
 }
 ```
 
 ### 7.5.2 `smt.vnspack.vv`
 
-`smt.vnspack.vv` 在交织前先做饱和缩位：
+`smt.vnspack.vv` 先将有符号输入钳位到 `SEW` 位有符号整数的范围，再执行交织。
 
 ```c
-if (pack_len > VLEN * LMUL) {
+pack_len = 64 << imm2;
+if ((SEW != 8 && SEW != 16 && SEW != 32) || pack_len > VLEN * LMUL) {
     illegal_instruction();
 }
 
-switch (imm2) {
-    case 0: pack_len = 32;      break;
-    case 1: pack_len = 64;      break;
-    case 2: pack_len = 128;     break;
-    case 3: pack_len = 256;     break;
-}
-
-SEW = 2 * SEW;
-
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len / (SEW/2) + i] = SCLIP(vs1[q + i]);
-    }
-    for (i = 0; i < pack_len / SEW; i++) {
-        vd[p * pack_len / (SEW/2) + pack_len / SEW + i] = SCLIP(vs2[q + i]);
+n = pack_len / (2 * SEW);
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    src = p * n;
+    dst = 2 * src;
+    for (i = 0; i < n; i++) {
+        vd[dst + i]     = SCLIP_SEW(vs1[src + i]);
+        vd[dst + n + i] = SCLIP_SEW(vs2[src + i]);
     }
 }
 ```
 
 ## 7.6 `smt.vnpack4.vv` 与 `smt.vnspack4.vv`
 
-- `smt.vnpack4.vv`：面向 4-bit 输出的 nibble 缩位打包；
-- `smt.vnspack4.vv`：面向 4-bit 输出的 nibble 饱和缩位打包。
+- `smt.vnpack4.vv` 将源字节截断为 4 位，再两两打包。
+- `smt.vnspack4.vv` 先做有符号饱和窄化，再两两打包。
 
-它们可理解为 `smt.vnpack.vv` / `smt.vnspack.vv` 的半字节对应形式，用于 Int4 等低位宽数据准备。
+`SEW` 为 8、16、32 或 64 时，两条指令均按字节读取输入。伪代码以字节为单位索引三个寄存器，读取源寄存器的原始值。
 
 ### 7.6.1 `smt.vnpack4.vv`
 
-`smt.vnpack4.vv` 先将输入元素截断到 4 bit，再按 `pack_len` 为粒度交织，并以每两个 4-bit 元素合成一个字节的方式写入目标。
+`smt.vnpack4.vv` 保留每个源字节的低 4 位。
 
 ```c
+pack_len = 64 << imm2;
 if (pack_len > VLEN * LMUL) {
     illegal_instruction();
 }
 
-switch (imm2) {
-    case 0: pack_len = 32;      break;
-    case 1: pack_len = 64;      break;
-    case 2: pack_len = 128;     break;
-    case 3: pack_len = 256;     break;
-}
+n = pack_len / 8;
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    base = p * n;
+    for (i = 0; i < n / 2; i++) {
+        j = base + 2 * i;
+        lo = CLIP_4(vs1[j]);
+        hi = CLIP_4(vs1[j + 1]);
+        vd[base + i] = lo | (hi << 4);
 
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
-    out = 0;
-
-    for (i = 0; i < pack_len / 8; i++) {
-        lo = CLIP_4(vs1[q / SEW + 2*i + 0]);
-        hi = CLIP_4(vs1[q / SEW + 2*i + 1]);
-        vd[out++] = lo | (hi << 4);
-    }
-
-    for (i = 0; i < pack_len / 8; i++) {
-        lo = CLIP_4(vs2[q / SEW + 2*i + 0]);
-        hi = CLIP_4(vs2[q / SEW + 2*i + 1]);
-        vd[out++] = lo | (hi << 4);
+        lo = CLIP_4(vs2[j]);
+        hi = CLIP_4(vs2[j + 1]);
+        vd[base + n / 2 + i] = lo | (hi << 4);
     }
 }
 ```
 
 ### 7.6.2 `smt.vnspack4.vv`
 
-`smt.vnspack4.vv` 与 `smt.vnpack4.vv` 的流程相同，但在写入前对每个源元素先执行 4-bit 饱和缩位：
+`smt.vnspack4.vv` 将每个有符号源字节钳位到 [−8, 7]，再取其 4 位补码参与打包。
 
 ```c
+pack_len = 64 << imm2;
 if (pack_len > VLEN * LMUL) {
     illegal_instruction();
 }
 
-switch (imm2) {
-    case 0: pack_len = 32;      break;
-    case 1: pack_len = 64;      break;
-    case 2: pack_len = 128;     break;
-    case 3: pack_len = 256;     break;
-}
+n = pack_len / 8;
+for (p = 0; p < VLEN * LMUL / pack_len; p++) {
+    base = p * n;
+    for (i = 0; i < n / 2; i++) {
+        j = base + 2 * i;
+        lo = SCLIP_4(vs1[j]) & 0xf;
+        hi = SCLIP_4(vs1[j + 1]) & 0xf;
+        vd[base + i] = lo | (hi << 4);
 
-for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
-    q = p * pack_len;
-    out = 0;
-
-    for (i = 0; i < pack_len / 8; i++) {
-        lo = SCLIP_4(vs1[q / SEW + 2*i + 0]);
-        hi = SCLIP_4(vs1[q / SEW + 2*i + 1]);
-        vd[out++] = lo | (hi << 4);
-    }
-
-    for (i = 0; i < pack_len / 8; i++) {
-        lo = SCLIP_4(vs2[q / SEW + 2*i + 0]);
-        hi = SCLIP_4(vs2[q / SEW + 2*i + 1]);
-        vd[out++] = lo | (hi << 4);
+        lo = SCLIP_4(vs2[j]) & 0xf;
+        hi = SCLIP_4(vs2[j + 1]) & 0xf;
+        vd[base + n / 2 + i] = lo | (hi << 4);
     }
 }
 ```
 
 ### 7.6.3 补充说明
 
-- 上述 `CLIP_4()` 与 `SCLIP_4()` 分别表示针对 4-bit 目标位宽的直接截断与饱和截断；
-- `smt.vnpack4.vv` / `smt.vnspack4.vv` 的 nibble 顺序与字节内高低半字节定义，系依据现有实现资料整理；若具体实现另有固定约定，应以实现定义为准；
-- 若实现对字节内 nibble 排布另有固定约定，应以实现原始定义为准。
+- 在同一源中，每对字节的第一个元素写入低半字节，第二个元素写入高半字节。
+- 每个目标块内先写入 `vs1` 的打包结果，再写入 `vs2` 的打包结果。
 
 ## 7.7 数据布局变换指令的使用定位
 
@@ -2139,12 +2135,12 @@ for (p = 0; p < (VLEN * LMUL / pack_len); p++) {
 
 - `Vs1`、`Vs2`、`Vd`：任意编号 `0`～`31` 的向量寄存器。
 
-`imm2[13:12]` 指定数据交织粒度：
+`imm2[13:12]` 指定窄化前每个源操作数的分块位数（见 §7.2.1）。
 
-- `00`：按 32-bit 粒度交织数据
-- `01`：按 64-bit 粒度交织数据
-- `10`：按 128-bit 粒度交织数据
-- `11`：按 256-bit 粒度交织数据
+- `00`：64 位输入块
+- `01`：128 位输入块
+- `10`：256 位输入块
+- `11`：512 位输入块
 
 正式编码如下：
 
